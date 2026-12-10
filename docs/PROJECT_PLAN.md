@@ -608,7 +608,7 @@ flowchart LR
 
 ### Phase 1 - Auth v2
 - Goal: production-grade authentication.
-- Tasks: httpOnly cookie access + refresh tokens, logout, refresh rotation, email verification, forgot/reset/change password, `/api/me` (GET/PUT/DELETE, whitelisted fields), reserved usernames, username availability check, login/signup rate limits, suspended/banned block, session list, update Zustand store and axios config to cookie flow, new login/signup/verify/reset pages.
+- Tasks: httpOnly cookie access + refresh tokens, logout, refresh rotation, email verification, forgot/reset/change password, `/api/me` (GET/PUT/DELETE, whitelisted fields), reserved usernames, username availability check, login/signup rate limits, suspended/banned block, session list, update Zustand store and axios config to cookie flow, new login/signup/verify/reset pages, optional Google OAuth (`/api/auth/google`, `/callback`, `User.googleId`).
 - Exit criteria: localStorage tokens removed; email flows work through Mailpit locally; brute-force limited.
 
 ### Phase 2 - Core creator product
@@ -639,7 +639,7 @@ flowchart LR
 
 ### Phase 6 - Themes, templates, SEO, custom domains
 - Goal: differentiation and Pro features.
-- Tasks: theme presets and template gallery (`Theme` collection, admin CRUD, premium locking), custom colors/fonts/backgrounds with live preview, branding badge control, SEO fields, sitemap/robots refinements, custom domains (`Domain` model, DNS verification, Vercel domains API, middleware host -> username rewrite), optional Google login.
+- Tasks: theme presets and template gallery (`Theme` collection, admin CRUD, premium locking), custom colors/fonts/backgrounds with live preview, branding badge control, SEO fields, sitemap/robots refinements, custom domains (`Domain` model, DNS verification, Vercel domains API, middleware host -> username rewrite).
 - Exit criteria: Pro-flagged user can attach a custom domain and use premium themes; Free sees locks.
 
 ### Phase 7 - Support, notifications, legal

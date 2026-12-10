@@ -43,6 +43,7 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 | 2026-12-10 | Local MongoDB maps to host port 27018 because 27017 is used by another local container (`mcp-mongodb`). |
 | 2026-12-10 | Cloudinary env vars are optional (only `/api/upload` needs them), so seeds and auth run without them. |
 | 2026-12-10 | Prices and amounts are stored in minor units; `provider: "manual"` marks admin-granted subscriptions. |
+| 2026-12-10 | Google login moved from Phase 6 to Phase 1 (Auth v2). |
 | open | Razorpay vs Stripe split, tax approach, regional price tiers, trial behavior (decide before Phase 10). |
 
 ---
@@ -149,6 +150,7 @@ Notes:
 - [ ] MongoDB-backed rate limiter (`lib/rate-limit.ts`) on login/signup/forgot-password
 - [ ] Email sending (Mailpit locally) + templates (verify, reset)
 - [ ] Pages: verify-email, forgot-password, reset-password; update login/signup
+- [ ] Optional Google login (`GET /api/auth/google`, `/api/auth/google/callback`, `User.googleId`, password optional for Google-only accounts)
 
 ## Phase 2 - Core creator product
 - [ ] `PUT /api/links/reorder`, `PATCH /api/links/[id]/toggle`, `POST /api/links/[id]/duplicate`
@@ -186,7 +188,6 @@ Notes:
 - [ ] `/api/themes`, `/api/themes/apply`, `/api/public/themes`, `/api/admin/themes`
 - [ ] Custom colors/fonts/backgrounds with live preview
 - [ ] Custom domains: `/api/domains*`, DNS verification, host-to-username middleware rewrite
-- [ ] Optional Google login
 
 ## Phase 7 - Support, notifications, legal
 - [ ] `/api/contact`, `/api/report`, `/api/support/tickets*`, `/api/admin/tickets*`

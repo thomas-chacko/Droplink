@@ -1,88 +1,44 @@
-import { verifyToken } from "@/lib/middleware/auth";
+import { NextRequest } from "next/server";
+import { requireAuth } from "@/lib/auth/guards";
+import { handleError } from "@/lib/errors";
+import { ok } from "@/lib/response";
+import { parseBody } from "@/lib/validators/common";
+import { createLinkSchema } from "@/lib/validators/link";
 import connectDB from "@/server/db/connection";
 import LinkModel from "@/server/models/Link";
-import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
     try {
+        const auth = await requireAuth(request);
         await connectDB();
 
-        const authenticatedUser = await verifyToken(request);
+        const links = await LinkModel.find({ userId: auth.userId }).sort({ order: 1 });
 
-        if (!authenticatedUser) {
-            return NextResponse.json(
-                { success: false, message: 'Unauthorized' },
-                { status: 401 }
-            );
-        }
-
-        const links = await LinkModel.find({ userId: authenticatedUser.userId }).sort({ order: 1 });
-
-        return NextResponse.json({
-            success: true,
-            message: 'Links fetched successfully',
-            data: links
-        }, { status: 200 })
-    } catch (error: any) {
-        return NextResponse.json({
-            success: false,
-            message: 'Internal Server Error',
-            error: error.message
-        }, { status: 500 })
+        return ok(links, "Links fetched successfully");
+    } catch (error) {
+        return handleError(error);
     }
 }
 
 export async function POST(request: NextRequest) {
     try {
+        const auth = await requireAuth(request);
+        const data = await parseBody(request, createLinkSchema);
         await connectDB();
 
-        const authenticatedUser = await verifyToken(request);
-
-        if (!authenticatedUser) {
-            return NextResponse.json(
-                { success: false, message: 'Unauthorized' },
-                { status: 401 }
-            );
-        }
-
-        const { title, url, description, icon, order, isActive } = await request.json();
-
-        if (!title || !url) {
-            return NextResponse.json(
-                { success: false, message: 'Title and URL are required' },
-                { status: 400 }
-            );
-        }
-
         // Auto-calculate order if not provided
-        let linkOrder = order;
-        if (linkOrder === undefined) {
-            const lastLink = await LinkModel.findOne({ userId: authenticatedUser.userId })
+        let order = data.order;
+        if (order === undefined) {
+            const lastLink = await LinkModel.findOne({ userId: auth.userId })
                 .sort({ order: -1 })
-                .select('order');
-            linkOrder = lastLink ? lastLink.order + 1 : 0;
+                .select("order");
+            order = lastLink ? lastLink.order + 1 : 0;
         }
 
-        const link = await LinkModel.create({
-            userId: authenticatedUser.userId,
-            title,
-            url,
-            description,
-            icon,
-            order: linkOrder,
-            isActive
-        })
+        const link = await LinkModel.create({ ...data, userId: auth.userId, order });
 
-        return NextResponse.json({
-            success: true,
-            message: 'Link created successfully',
-            data: link
-        }, { status: 201 })
-    } catch (error: any) {
-        return NextResponse.json({
-            success: false,
-            message: 'Internal Server Error',
-            error: error.message
-        }, { status: 500 })
+        return ok(link, "Link created successfully", { status: 201 });
+    } catch (error) {
+        return handleError(error);
     }
 }

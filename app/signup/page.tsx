@@ -67,9 +67,9 @@ export default function SignupPage() {
     try {
       const data = await authServices.signup({ username, email, password });
 
-      if (data.success && data.token && data.user) {
+      if (data.success && data.user) {
         // Save auth data using service
-        authServices.saveAuthData(data.token, data.user);
+        authServices.saveAuthData(data.user);
 
         // Redirect to dashboard
         router.push('/dashboard');

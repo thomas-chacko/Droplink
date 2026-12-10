@@ -1,148 +1,92 @@
+import { NextRequest } from "next/server";
+import { requireAuth } from "@/lib/auth/guards";
+import { forbidden, handleError, notFound } from "@/lib/errors";
+import { ok } from "@/lib/response";
+import { updateUserSchema } from "@/lib/validators/user";
+import { objectIdSchema, parseBody } from "@/lib/validators/common";
 import connectDB from "@/server/db/connection";
 import UserModel from "@/server/models/User";
-import { NextResponse } from "next/server";
-import { verifyToken } from "@/lib/middleware/auth";
-import { isValidObjectId } from "mongoose";
-import { NextRequest } from "next/server";
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+type Params = Promise<{ id: string }>;
+
+// Self-only: a user can read, edit, and delete only their own account.
+async function authorizeSelf(request: NextRequest, params: Params) {
+    const auth = await requireAuth(request);
+    const { id: rawId } = await params;
+    const id = objectIdSchema.parse(rawId);
+
+    if (auth.userId !== id) {
+        throw forbidden("You can only access your own account", "FORBIDDEN");
+    }
+
+    return id;
+}
+
+export async function GET(request: NextRequest, { params }: { params: Params }) {
     try {
+        const id = await authorizeSelf(request, params);
         await connectDB();
 
-        const authenticatedUser = await verifyToken(request);
-        if (!authenticatedUser) {
-            return NextResponse.json(
-                { success: false, message: 'Unauthorized' },
-                { status: 401 }
-            );
-        }
-
-        const { id } = await params;
-
-        if (!isValidObjectId(id)) {
-            return NextResponse.json({
-                success: false,
-                message: 'Invalid User ID format'
-            }, { status: 400 });
-        }
-
-        const user = await UserModel.findById(id, { password: 0 });
-
+        const user = await UserModel.findById(id).select("-password");
         if (!user) {
-            return NextResponse.json({
-                success: false,
-                message: 'User not found'
-            }, { status: 404 });
+            throw notFound("User not found", "NOT_FOUND");
         }
 
-        return NextResponse.json({
-            success: true,
-            message: 'User fetched successfully',
-            data: user
-        }, { status: 200 });
-
-    } catch (error: any) {
-        return NextResponse.json({
-            success: false,
-            message: 'Internal Server Error',
-            error: error.message
-        }, { status: 500 });
+        return ok(user, "User fetched successfully");
+    } catch (error) {
+        return handleError(error);
     }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function PUT(request: NextRequest, { params }: { params: Params }) {
     try {
+        const id = await authorizeSelf(request, params);
+        const data = await parseBody(request, updateUserSchema);
         await connectDB();
 
-        const authenticatedUser = await verifyToken(request);
-        if (!authenticatedUser) {
-            return NextResponse.json(
-                { success: false, message: 'Unauthorized' },
-                { status: 401 }
-            );
+        // Flatten settings into dotted paths so one setting does not overwrite the whole object.
+        const { settings, ...fields } = data;
+        const $set: Record<string, unknown> = { ...fields };
+        if (settings) {
+            for (const [key, value] of Object.entries(settings)) {
+                $set[`settings.${key}`] = value;
+            }
         }
-
-        const { id } = await params;
-
-        if (!isValidObjectId(id)) {
-            return NextResponse.json({
-                success: false,
-                message: 'Invalid User ID format'
-            }, { status: 400 });
-        }
-
-        const requestData = await request.json();
 
         const updatedUser = await UserModel.findByIdAndUpdate(
             id,
-            { $set: requestData },
-            { new: true, fields: { password: 0 } }
-        );
+            { $set },
+            { new: true, runValidators: true }
+        ).select("-password");
 
         if (!updatedUser) {
-            return NextResponse.json({
-                success: false,
-                message: 'User not found'
-            }, { status: 404 });
+            throw notFound("User not found", "NOT_FOUND");
         }
 
-        return NextResponse.json({
-            success: true,
-            message: 'User updated successfully',
-            data: updatedUser
-        }, { status: 200 });
-
+        return ok(updatedUser, "User updated successfully");
     } catch (error) {
-        return NextResponse.json({
-            success: false,
-            message: 'Internal Server Error',
-            error: (error as Error).message
-        },
-            { status: 500 });
+        return handleError(error);
     }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(request: NextRequest, { params }: { params: Params }) {
     try {
+        const id = await authorizeSelf(request, params);
         await connectDB();
 
-        const authenticatedUser = await verifyToken(request);
-        if (!authenticatedUser) {
-            return NextResponse.json(
-                { success: false, message: 'Unauthorized' },
-                { status: 401 }
-            );
-        }
-
-        const { id } = await params;
-
-        if (!isValidObjectId(id)) {
-            return NextResponse.json({
-                success: false,
-                message: 'Invalid User ID format'
-            }, { status: 400 });
-        }
-        const deletedUser = await UserModel.findByIdAndDelete(id, { projection: { password: 0 } });
+        // Soft delete: guards and login reject accounts with deletedAt set.
+        const deletedUser = await UserModel.findByIdAndUpdate(
+            id,
+            { $set: { deletedAt: new Date() } },
+            { new: true }
+        );
 
         if (!deletedUser) {
-            return NextResponse.json({
-                success: false,
-                message: 'User not found'
-            }, { status: 404 });
+            throw notFound("User not found", "NOT_FOUND");
         }
 
-        return NextResponse.json({
-            success: true,
-            message: 'User deleted successfully',
-            data: deletedUser
-        }, { status: 200 });
-
+        return ok(null, "User deleted successfully");
     } catch (error) {
-        return NextResponse.json({
-            success: false,
-            message: 'Internal Server Error',
-            error: (error as Error).message
-        },
-            { status: 500 });
+        return handleError(error);
     }
 }

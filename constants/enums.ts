@@ -29,3 +29,5 @@ export type UserRole = (typeof USER_ROLES)[number];
 export type UserStatus = (typeof USER_STATUSES)[number];
 export type PlanKey = (typeof PLAN_KEYS)[number];
 export type LinkType = (typeof LINK_TYPES)[number];
+
+export const ADMIN_ROLES: readonly UserRole[] = ["admin", "superadmin"];

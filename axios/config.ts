@@ -1,31 +1,19 @@
-import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios';
+import axios, { AxiosInstance, AxiosError } from 'axios';
 import { useAuthStore } from '@/store/useAuthStore';
 
 // Create axios instance with default config
 const axiosInstance: AxiosInstance = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
   timeout: 10000,
+  withCredentials: true, // session cookie
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// Request interceptor
-axiosInstance.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
-    // Add auth token from Zustand store
-    const token = typeof window !== 'undefined' ? useAuthStore.getState().token : null;
-
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-
-    return config;
-  },
-  (error: AxiosError) => {
-    return Promise.reject(error);
-  }
-);
+// Pages where a 401 means the session is gone; elsewhere (landing page, login form) it must not redirect.
+const isProtectedPath = (pathname: string) =>
+  pathname.startsWith('/dashboard') || pathname.startsWith('/admin');
 
 // Response interceptor
 axiosInstance.interceptors.response.use(
@@ -37,10 +25,11 @@ axiosInstance.interceptors.response.use(
     if (error.response) {
       switch (error.response.status) {
         case 401:
-          // Unauthorized - clear auth and redirect to login
           if (typeof window !== 'undefined') {
             useAuthStore.getState().clearAuth();
-            window.location.href = '/login';
+            if (isProtectedPath(window.location.pathname)) {
+              window.location.href = '/login';
+            }
           }
           break;
         case 403:

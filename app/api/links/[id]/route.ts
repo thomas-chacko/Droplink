@@ -1,148 +1,67 @@
-import { verifyToken } from "@/lib/middleware/auth";
+import { NextRequest } from "next/server";
+import { requireAuth } from "@/lib/auth/guards";
+import { handleError, notFound } from "@/lib/errors";
+import { ok } from "@/lib/response";
+import { objectIdSchema, parseBody } from "@/lib/validators/common";
+import { updateLinkSchema } from "@/lib/validators/link";
 import connectDB from "@/server/db/connection";
 import LinkModel from "@/server/models/Link";
-import { isValidObjectId } from "mongoose";
-import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+type Params = Promise<{ id: string }>;
+
+// Every query filters by owner, so another user's link looks the same as a missing one.
+export async function GET(request: NextRequest, { params }: { params: Params }) {
     try {
+        const auth = await requireAuth(request);
+        const id = objectIdSchema.parse((await params).id);
         await connectDB();
 
-        const authenticatedUser = await verifyToken(request);
-
-        if (!authenticatedUser) {
-            return NextResponse.json(
-                { success: false, message: 'Unauthorized' },
-                { status: 401 }
-            );
-        }
-
-        const { id } = await params;
-
-        if (!isValidObjectId(id)) {
-            return NextResponse.json({
-                success: false,
-                message: 'Invalid Link ID format'
-            }, { status: 400 });
-        }
-
-        const link = await LinkModel.findById(id);
-
+        const link = await LinkModel.findOne({ _id: id, userId: auth.userId });
         if (!link) {
-            return NextResponse.json({
-                success: false,
-                message: 'Link not found'
-            }, { status: 404 });
+            throw notFound("Link not found", "NOT_FOUND");
         }
 
-        return NextResponse.json({
-            success: true,
-            message: 'Link fetched successfully',
-            data: link
-        }, { status: 200 });
-
-    } catch (error: any) {
-        return NextResponse.json({
-            success: false,
-            message: 'Internal Server Error',
-            error: error.message
-        }, { status: 500 })
+        return ok(link, "Link fetched successfully");
+    } catch (error) {
+        return handleError(error);
     }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function PUT(request: NextRequest, { params }: { params: Params }) {
     try {
+        const auth = await requireAuth(request);
+        const id = objectIdSchema.parse((await params).id);
+        const data = await parseBody(request, updateLinkSchema);
         await connectDB();
 
-        const authenticatedUser = await verifyToken(request);
-
-        if (!authenticatedUser) {
-            return NextResponse.json(
-                { success: false, message: 'Unauthorized' },
-                { status: 401 }
-            );
-        }
-
-        const { id } = await params;
-
-        if (!isValidObjectId(id)) {
-            return NextResponse.json({
-                success: false,
-                message: 'Invalid Link ID format'
-            }, { status: 400 });
-        }
-
-        const requestData = await request.json();
-
-        const updatedLink = await LinkModel.findByIdAndUpdate(
-            id,
-            { $set: requestData },
-            { new: true }
+        const updatedLink = await LinkModel.findOneAndUpdate(
+            { _id: id, userId: auth.userId },
+            { $set: data },
+            { new: true, runValidators: true }
         );
-
         if (!updatedLink) {
-            return NextResponse.json({
-                success: false,
-                message: 'Link not found'
-            }, { status: 404 });
+            throw notFound("Link not found", "NOT_FOUND");
         }
 
-        return NextResponse.json({
-            success: true,
-            message: 'Link updated successfully',
-            data: updatedLink
-        }, { status: 200 });
-
-    } catch (error: any) {
-        return NextResponse.json({
-            success: false,
-            message: 'Internal Server Error',
-            error: error.message
-        }, { status: 500 })
+        return ok(updatedLink, "Link updated successfully");
+    } catch (error) {
+        return handleError(error);
     }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(request: NextRequest, { params }: { params: Params }) {
     try {
+        const auth = await requireAuth(request);
+        const id = objectIdSchema.parse((await params).id);
         await connectDB();
 
-        const authenticatedUser = await verifyToken(request);
-
-        if (!authenticatedUser) {
-            return NextResponse.json(
-                { success: false, message: 'Unauthorized' },
-                { status: 401 }
-            );
-        }
-
-        const { id } = await params;
-
-        if (!isValidObjectId(id)) {
-            return NextResponse.json({
-                success: false,
-                message: 'Invalid Link ID format'
-            }, { status: 400 });
-        }
-
-        const deletedLink = await LinkModel.findByIdAndDelete(id);
-
+        const deletedLink = await LinkModel.findOneAndDelete({ _id: id, userId: auth.userId });
         if (!deletedLink) {
-            return NextResponse.json({
-                success: false,
-                message: 'Link not found'
-            }, { status: 404 });
+            throw notFound("Link not found", "NOT_FOUND");
         }
 
-        return NextResponse.json({
-            success: true,
-            message: 'Link deleted successfully',
-        }, { status: 200 });
-
-    } catch (error: any) {
-        return NextResponse.json({
-            success: false,
-            message: 'Internal Server Error',
-            error: error.message
-        }, { status: 500 })
+        return ok(null, "Link deleted successfully");
+    } catch (error) {
+        return handleError(error);
     }
 }

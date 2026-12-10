@@ -5,7 +5,7 @@ import { User, Link as LinkIcon, Palette, LogOut, X, LayoutDashboard, Menu, Sett
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import ProtectedRoute from '@/components/ProtectedRoute';
+import RequireAuth from '@/components/RequireAuth';
 import { authServices } from '@/services/authServices';
 import LogoImage from "@/public/images/logoImage.png";
 import { useAuthStore } from '@/store/useAuthStore';
@@ -22,8 +22,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         setLotoutConformation(true);
     }
 
-    const handleLogout = () => {
-        authServices.logout();
+    const handleLogout = async () => {
+        await authServices.logout();
         router.push('/login');
     };
 
@@ -35,7 +35,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     ];
 
     return (
-        <ProtectedRoute redirectTo="/login">
+        <RequireAuth>
             <div className="min-h-screen bg-[#0B1120] text-white flex font-sans selection:bg-blue-500/30">
                 {/* Mobile Sidebar Overlay */}
                 {sidebarOpen && (
@@ -244,6 +244,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     </div>
                 </div>
             )}
-        </ProtectedRoute>
+        </RequireAuth>
     );
 }

@@ -1,48 +1,37 @@
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
+import type { PlanKey, UserRole, UserStatus } from '@/constants/enums';
 
 export interface User {
     id: string;
     username: string;
     email: string;
     isPremium: boolean;
+    role: UserRole;
+    plan: PlanKey;
+    status: UserStatus;
 }
 
 interface AuthState {
     user: User | null;
-    token: string | null;
     isAuthenticated: boolean;
-    setAuth: (token: string, user: User) => void;
+    // False until the first /api/auth/me call finishes; guards wait on it.
+    isInitialized: boolean;
+    setUser: (user: User) => void;
     clearAuth: () => void;
     updateUser: (user: Partial<User>) => void;
 }
 
-export const useAuthStore = create<AuthState>()(
-    persist(
-        (set) => ({
-            user: null,
-            token: null,
-            isAuthenticated: false,
+// Not persisted: the session lives in an httpOnly cookie and the user is reloaded from /api/auth/me.
+export const useAuthStore = create<AuthState>()((set) => ({
+    user: null,
+    isAuthenticated: false,
+    isInitialized: false,
 
-            setAuth: (token, user) => set({
-                token,
-                user,
-                isAuthenticated: true
-            }),
+    setUser: (user) => set({ user, isAuthenticated: true, isInitialized: true }),
 
-            clearAuth: () => set({
-                token: null,
-                user: null,
-                isAuthenticated: false
-            }),
+    clearAuth: () => set({ user: null, isAuthenticated: false, isInitialized: true }),
 
-            updateUser: (userData) => set((state) => ({
-                user: state.user ? { ...state.user, ...userData } : null
-            }))
-        }),
-        {
-            name: 'auth-storage',
-            storage: createJSONStorage(() => localStorage),
-        }
-    )
-);
+    updateUser: (userData) => set((state) => ({
+        user: state.user ? { ...state.user, ...userData } : null
+    })),
+}));

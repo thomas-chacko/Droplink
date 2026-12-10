@@ -16,7 +16,6 @@ interface SignupCredentials {
 interface AuthResponse {
     success: boolean;
     message: string;
-    token?: string;
     user?: User;
 }
 
@@ -31,16 +30,33 @@ export const authServices = {
         return response.data;
     },
 
-    logout: () => {
-        useAuthStore.getState().clearAuth();
+    logout: async () => {
+        try {
+            await axiosInstance.post(API_ENDPOINTS.AUTH.LOGOUT);
+        } finally {
+            useAuthStore.getState().clearAuth();
+        }
     },
 
-    saveAuthData: (token: string, user: User) => {
-        useAuthStore.getState().setAuth(token, user);
+    // Loads the current user from the session cookie; never throws.
+    fetchSession: async (): Promise<User | null> => {
+        try {
+            const response = await axiosInstance.get<AuthResponse>(API_ENDPOINTS.AUTH.ME);
+            const user = response.data.user ?? null;
+            if (user) {
+                useAuthStore.getState().setUser(user);
+            } else {
+                useAuthStore.getState().clearAuth();
+            }
+            return user;
+        } catch {
+            useAuthStore.getState().clearAuth();
+            return null;
+        }
     },
 
-    getToken: (): string | null => {
-        return useAuthStore.getState().token;
+    saveAuthData: (user: User) => {
+        useAuthStore.getState().setUser(user);
     },
 
     getUser: (): User | null => {

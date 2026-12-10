@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "db:indexes": "tsx --env-file=.env.local scripts/sync-indexes.ts",
     "seed:plans": "tsx --env-file=.env.local scripts/seed-plans.ts",
-    "seed:admin": "tsx --env-file=.env.local scripts/seed-admin.ts"
+    "seed:admin": "tsx --env-file=.env.local scripts/seed-admin.ts",
+    "db:backfill-users": "tsx --env-file=.env.local scripts/backfill-user-defaults.ts"
   },
   "dependencies": {
     "@vercel/analytics": "^1.6.1",

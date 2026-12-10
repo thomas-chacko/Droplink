@@ -8,9 +8,9 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 
 | Item | Value |
 |---|---|
-| Current phase | **Phase 0 - Foundation and security fixes** |
-| Current step | **0C - Role-based backend and security fixes** (next to start) |
-| Last completed step | 0B - Backend models |
+| Current phase | **Phase 0 - Foundation and security fixes** (exit criteria review) |
+| Current step | **Phase 0 exit review**, then Phase 1 - Auth v2 |
+| Last completed step | 0D - Frontend auth and role refactor |
 | Payments | Last phase (10); not before Phase 9 |
 | Last updated | 2026-12-10 |
 
@@ -18,7 +18,7 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 
 | Phase | Name | Status | Progress |
 |---|---|---|---|
-| 0 | Foundation and security fixes | In progress | 0A, 0B done; 0C-0D pending |
+| 0 | Foundation and security fixes | In progress | 0A-0D done; exit criteria review pending |
 | 1 | Auth v2 | Not started | |
 | 2 | Core creator product | Not started | |
 | 3 | Plans, limits, price data | Not started | |
@@ -39,7 +39,12 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 | 2026-12-10 | No Upstash/Redis. Rate limiting uses a MongoDB `RateLimit` collection with a TTL index (built in Phase 1). |
 | 2026-12-10 | Payments are the last phase; admin grants plans manually until then. |
 | 2026-12-10 | Free-plan link limit is admin-configurable (`Plan.limits.maxLinks`, e.g. 2). |
-| 2026-12-10 | Assumed: single httpOnly-cookie JWT in Phase 0D, refresh rotation in Phase 1 (not yet confirmed by the owner). |
+| 2026-12-10 | Single httpOnly cookie `droplink_session` holds the JWT (SameSite=Lax, Secure in production, lifetime = JWT expiry). Refresh rotation comes in Phase 1. |
+| 2026-12-10 | The Bearer header is no longer accepted and login/signup no longer return the token in the body. Server-to-server API access arrives later as API keys (Phase 8). |
+| 2026-12-10 | `proxy.ts` only does an optimistic JWT check (no DB). The real role/status check stays in `requireAuth` on every API call. |
+| 2026-12-10 | `/api/auth/me` clears the cookie on 401 and 403, so a deleted or blocked user cannot loop between `proxy.ts` and the dashboard. |
+| 2026-12-10 | The auth store is no longer persisted. `AuthProvider` reloads the user from `/api/auth/me` on each full page load. |
+| 2026-12-10 | Axios redirects to `/login` on 401 only inside `/dashboard` and `/admin`. Before, a wrong password on the login page caused a full reload that wiped the error message. |
 | 2026-12-10 | Local MongoDB maps to host port 27018 because 27017 is used by another local container (`mcp-mongodb`). |
 | 2026-12-10 | Cloudinary env vars are optional (only `/api/upload` needs them), so seeds and auth run without them. |
 | 2026-12-10 | Prices and amounts are stored in minor units; `provider: "manual"` marks admin-granted subscriptions. |
@@ -47,6 +52,13 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 | 2026-12-10 | Base currency is USD (`regions: ["default"]`). Countries without their own price row see USD. |
 | 2026-12-10 | Provider routing by charge currency: INR goes to Razorpay; USD, AED, EUR, GBP go to Stripe. |
 | 2026-12-10 | Price rows: USD (default), INR (IN), AED (AE). Prices are set manually in admin, never auto-converted. |
+| 2026-12-10 | Role and status are read from the DB on every request (`requireAuth`), so a demoted or blocked user loses access immediately. JWT carries `{userId, role}` only. |
+| 2026-12-10 | Login returns one generic 401 for unknown email, wrong password, or deleted account. Status is checked after the password check. |
+| 2026-12-10 | Signup duplicate returns 409 with one generic message. Password minimum stays at 6 (matches model); raising it is a follow-up. |
+| 2026-12-10 | Self-delete is soft (`deletedAt`). Hard delete is deferred to the GDPR phase (9). |
+| 2026-12-10 | `GET /api/users` is stubbed with 410. The admin list returns in Phase 4 at `/api/admin/users`. |
+| 2026-12-10 | Auth routes keep top-level `token` and `user` because `services/authServices.ts` reads them directly. Changes in 0D. |
+| 2026-12-10 | Uploads require login and accept images only (JPEG, PNG, GIF, WebP; max 5 MB). The MIME check trusts the client `file.type`; content sniffing is not done. |
 | open | Pro draft prices (USD 5, INR 49, AED 4) need owner confirmation; tax approach (Stripe Tax or Merchant of Record); regional price tiers beyond the first rows; trial behavior. Decide before Phase 10. |
 
 ---
@@ -108,37 +120,43 @@ Notes:
 - Existing dev users have no `role`/`plan` in the DB; Mongoose fills defaults on load, but `.lean()` queries and DB filters will not see them until they are saved once.
 - The old user routes still accept arbitrary `$set` bodies (`role`, `plan` can be written) until 0C.
 
-### 0C - Role-based backend and security fixes
-- [ ] `lib/auth/guards.ts`: `requireAuth`, `requireRole`, blocked-status check
-- [ ] JWT payload carries `userId` and `role`
-- [ ] Reserved usernames list + zod schemas for signup/login (`lib/validators/auth.ts`)
-- [ ] `POST /api/auth/signup` - zod, reserved names, uses `ok/fail/handleError`
-- [ ] `POST /api/auth/login` - zod, blocks suspended/banned, updates `lastLoginAt`
-- [ ] `GET /api/users` - removed (moved to `/api/admin/users`)
-- [ ] `GET/PUT/DELETE /api/users/[id]` - self only, whitelisted fields (no `role`, `plan`, `isPremium`, `password`)
-- [ ] `POST /api/upload` - auth required, image types only, 5 MB limit
-- [ ] `GET /api/user/[username]` - respect `isPublic`, suspended users, sort by `order`
-- [ ] `/api/links` and `/api/links/[id]` - move to shared helpers, keep ownership checks
-- [ ] Stop returning raw `error.message` from every route
+### 0C - Role-based backend and security fixes - done
+- [x] `lib/auth/guards.ts`: `requireAuth`, `requireRole`, `isBlocked`, blocked-status check (403 `ACCOUNT_BLOCKED`)
+- [x] JWT payload carries `userId` and `role` (`lib/jwt.ts`)
+- [x] Reserved usernames list (`constants/reserved-usernames.ts`) + zod schemas (`lib/validators/auth.ts`, `user.ts`, `link.ts`)
+- [x] `POST /api/auth/signup` - zod, reserved names, 409 on duplicate, 201
+- [x] `POST /api/auth/login` - zod, generic 401, blocks suspended/banned after password check, updates `lastLoginAt` and `loginCount`
+- [x] `GET /api/users` - stubbed 410 (admin list comes in Phase 4)
+- [x] `GET/PUT/DELETE /api/users/[id]` - self only, whitelisted fields (no `role`, `plan`, `isPremium`, `password`), soft delete
+- [x] `POST /api/upload` - auth required, image types only, 5 MB limit, `resource_type: image`
+- [x] `GET /api/user/[username]` - respects `isPublic`, blocked/deleted/flagged/archived filtered, sorted by `order`
+- [x] `/api/links` and `/api/links/[id]` - zod validation, owner-scoped queries, 201 on create
+- [x] Raw `error.message` no longer returned from the 0C routes (uses `handleError` / `fail`)
+- [x] Profile page upload sends `Authorization: Bearer` header
+- [x] Delete `lib/middleware/auth.ts` (dead code, replaced by `lib/auth/guards.ts`)
+- [x] Cleanup: deleted `lib/validation.ts` (no remaining usages)
+- [x] Old users missing `role`/`status`/`plan`/`emailVerified`/`loginCount`/`settings.isPublic` backfilled by `npm run db:backfill-users` (safe to re-run)
 
-### 0D - Frontend auth and role refactor
-- [ ] `GET /api/auth/me`
-- [ ] `POST /api/auth/logout`
-- [ ] httpOnly cookie session (server sets/clears cookie)
-- [ ] `lib/auth/guards` reads cookie; Bearer header kept only if needed
-- [ ] `useAuthStore`: add `role`, `plan`, `status`; stop persisting tokens in localStorage
-- [ ] `axios/config.ts`: `withCredentials`, remove token header, 401 handling
-- [ ] Replace `ProtectedRoute` / `AuthRedirect` with role-aware guards
-- [ ] `middleware.ts` (`proxy.ts` in Next 16): protect `/dashboard/*` and `/admin/*`
-- [ ] Empty `/admin` layout shell, admin-only
-- [ ] Update login, signup and dashboard layout to the new flow
-- [ ] Update `services/authServices.ts` and `urls/index.ts`
+### 0D - Frontend auth and role refactor - done
+- [x] `GET /api/auth/me`
+- [x] `POST /api/auth/logout`
+- [x] httpOnly cookie session (`lib/auth/session.ts`; login and signup set it, logout and `/me` clear it)
+- [x] `lib/auth/guards` reads the cookie; Bearer header removed
+- [x] `useAuthStore`: added `role`, `plan`, `status`, `isInitialized`; no persistence, no token
+- [x] `axios/config.ts`: `withCredentials`, token header removed, 401 handling scoped to protected paths
+- [x] Replaced `ProtectedRoute` / `AuthRedirect` with `RequireAuth` (role-aware) and `AuthProvider`; deleted `lib/auth.ts`
+- [x] `proxy.ts`: protects `/dashboard/*` and `/admin/*`, sends signed-in users away from `/login` and `/signup`
+- [x] Empty `/admin` layout shell (admin and superadmin only)
+- [x] Login, signup, dashboard layout and profile upload use the cookie flow
+- [x] `services/authServices.ts` and `urls/index.ts` updated
+- [ ] Known: `NEXT_PUBLIC_API_URL` must be the same origin as the page (cookies are not sent cross-origin). Opening the app by the network IP while the URL says `localhost` will not keep a session.
+- [ ] Known: no CSRF token yet; SameSite=Lax blocks cross-site POST/PUT/DELETE. Full CSRF checks are in Phase 9.
 
 **Phase 0 exit criteria**
-- [ ] No route lets a user act on another user's data
+- [~] No route lets a user act on another user's data (verified at runtime for `/api/users/[id]`; links ownership checked in code only)
 - [ ] App refuses to boot with missing secrets (done in 0A, re-verify with real `.env.local`)
-- [ ] Admin user can be seeded and reach `/admin`
-- [ ] `npm run typecheck` and `npm run lint` clean
+- [x] Admin user can be seeded and reach `/admin`
+- [ ] `npm run typecheck` and `npm run lint` clean (typecheck clean; lint has 26 errors and 9 warnings in older files)
 
 ---
 
@@ -230,16 +248,18 @@ Notes:
 
 | Route | Phase that fixes it | Status |
 |---|---|---|
-| POST `/api/auth/signup` | 0C, 1 | Existing, not yet hardened |
-| POST `/api/auth/login` | 0C, 1 | Existing, not yet hardened |
-| GET `/api/user/[username]` | 0C, 2 | Existing, not yet hardened |
-| GET/POST `/api/links` | 0C, 3 | Existing |
-| GET/PUT/DELETE `/api/links/[id]` | 0C | Existing |
-| POST `/api/upload` | 0C | Existing, **no auth** |
-| GET `/api/users` | 0C | Existing, **to be removed** |
-| GET/PUT/DELETE `/api/users/[id]` | 0C | Existing, **any user can edit/delete any user** |
+| POST `/api/auth/signup` | 0C (done), 1 | Hardened in 0C; sets the session cookie in 0D; email verification and rate limit in 1 |
+| POST `/api/auth/login` | 0C (done), 1 | Hardened in 0C; sets the session cookie in 0D; refresh and rate limit in 1 |
+| GET `/api/auth/me` | 0D (done) | New: current user from the cookie |
+| POST `/api/auth/logout` | 0D (done) | New: clears the cookie |
+| GET `/api/user/[username]` | 0C (done), 2 | Filtered in 0C (public only, no blocked/deleted); further SEO work in 2 |
+| GET/POST `/api/links` | 0C (done), 2 | Owner-scoped with zod in 0C; more features in 2 |
+| GET/PUT/DELETE `/api/links/[id]` | 0C (done) | Owner-scoped in 0C |
+| POST `/api/upload` | 0C (done), 2 | Auth and image-only in 0C; replace and delete old asset in 2 |
+| GET `/api/users` | 0C (done) | Stubbed 410; admin list in Phase 4 |
+| GET/PUT/DELETE `/api/users/[id]` | 0C (done) | Self only, whitelisted, soft delete |
 
-Total handlers: 13 existing, about 110 new planned. New handlers are marked per phase above.
+Total handlers: 15 existing, about 108 new planned. New handlers are marked per phase above.
 
 ## Models status
 
@@ -259,3 +279,17 @@ Total handlers: 13 existing, about 110 new planned. New handlers are marked per 
 | 2026-12-10 | 0B | `npm run db:indexes` | All 24 models register, indexes built |
 | 2026-12-10 | 0B | `seed:plans` and `seed:admin`, run twice | Created on first run, unchanged on second; Free `limits.maxLinks = 2`, admin is `superadmin`, `settings.isPublic` defaults true |
 | 2026-12-10 | 0B | `isPremium` virtual | Works on documents and is included in JSON output |
+| 2026-12-10 | 0C | `npx tsc --noEmit` | Exit 0, no errors |
+| 2026-12-10 | 0C | `get_errors` on 16 changed files | No errors |
+| 2026-12-10 | 0C | `npx eslint lib app/api constants services app/dashboard/profile` | 5 errors, 2 warnings, all in `app/dashboard/profile/page.tsx` (`catch (error: any)`, unused `error`). Pre-existing pattern; not from the 0C edit. Fix in a later cleanup. |
+| 2026-12-10 | 0C | Runtime checks (curl signup/login/upload without token, cross-user PUT) | Done during 0D: upload without cookie 401; cross-user PUT 403; self PUT ignores `role`/`plan`; suspended login 403 |
+| 2026-12-10 | 0C | `npx tsc --noEmit` after deleting `lib/middleware/auth.ts` and `lib/validation.ts` | Exit 0 |
+| 2026-12-10 | 0C | `npm run db:backfill-users`, run twice | Exit 0 both times; 0 users updated (local DB has no legacy users). Not yet tested against real legacy data. |
+| 2026-12-10 | 0D | `npx tsc --noEmit` | Exit 0 |
+| 2026-12-10 | 0D | `npx eslint` on all 0D files | Clean. Whole repo: 26 errors, 9 warnings in older files (`any`, unescaped quotes, `<a>` links, setState in effect) |
+| 2026-12-10 | 0D | curl as guest | `/dashboard` and `/admin` 307 to `/login`; `/login` 200; `/api/auth/me` 401 |
+| 2026-12-10 | 0D | curl signup as new user | 201; cookie is `HttpOnly; SameSite=lax; Max-Age=604800`; body has no token; `/me` 200, `/dashboard` 200, `/admin` 307 to `/dashboard`, `/login` 307 to `/dashboard` |
+| 2026-12-10 | 0D | Bearer-only request to `/api/auth/me` | 401 (header no longer accepted) |
+| 2026-12-10 | 0D | Seeded superadmin login | `/admin` 200 |
+| 2026-12-10 | 0D | Logout, then a suspended account | Logout clears the cookie, `/me` 401. Suspended: `/me` 403 and cookie cleared, `/login` stays reachable (no redirect loop), login 403 |
+| 2026-12-10 | 0D | Browser walk-through (login form, dashboard, logout button, profile upload) | Not yet done; checked with curl only |

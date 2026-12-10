@@ -1,80 +1,50 @@
+import { NextResponse } from "next/server";
 import { comparePassword } from "@/lib/bcrypt";
+import { isBlocked } from "@/lib/auth/guards";
+import { forbidden, handleError, unauthorized } from "@/lib/errors";
+import { setSessionCookie } from "@/lib/auth/session";
 import { generateToken } from "@/lib/jwt";
-import { validateEmail } from "@/lib/validation";
+import { toAuthUser } from "@/lib/users/serialize";
+import { loginSchema } from "@/lib/validators/auth";
+import { parseBody } from "@/lib/validators/common";
 import connectDB from "@/server/db/connection";
 import UserModel from "@/server/models/User";
-import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
     try {
+        const { email, password } = await parseBody(req, loginSchema);
         await connectDB();
-        const { email, password } = await req.json();
 
-        // validate email and password
-        if (!email || !password) {
-            return NextResponse.json({
-                success: false,
-                message: "Email and password are required"
-            }, {
-                status: 400
-            });
-        }
-
-        // validate email format
-        if (!validateEmail(email)) {
-            return NextResponse.json({
-                success: false,
-                message: "Please provide a valid email address"
-            }, {
-                status: 400
-            });
-        }
-
-        // check if user exists
         const user = await UserModel.findOne({ email });
-        if (!user) {
-            return NextResponse.json({
-                success: false,
-                message: "Invalid credentials"
-            }, {
-                status: 401
-            });
+        const isPasswordValid = user ? await comparePassword(password, user.password) : false;
+
+        // Same message for unknown email, wrong password, and deleted accounts.
+        if (!user || !isPasswordValid || user.deletedAt) {
+            throw unauthorized("Invalid credentials", "INVALID_CREDENTIALS");
         }
 
-        // validate password
-        const isPasswordValid = await comparePassword(password, user.password);
-        if (!isPasswordValid) {
-            return NextResponse.json({
-                success: false,
-                message: "Invalid credentials"
-            }, {
-                status: 401
-            });
+        // Checked only after the password is verified, so status is not revealed to guessers.
+        if (isBlocked(user.status)) {
+            throw forbidden("Account is not allowed to access this service", "ACCOUNT_BLOCKED");
         }
 
-        // generate token
-        const token = generateToken(user._id.toString());
+        await UserModel.updateOne(
+            { _id: user._id },
+            { $set: { lastLoginAt: new Date() }, $inc: { loginCount: 1 } }
+        );
 
-        return NextResponse.json({
+        const token = generateToken({ userId: user._id.toString(), role: user.role });
+
+        // Top-level user is read by services/authServices.ts; do not wrap in data. The token only travels in the cookie.
+        const response = NextResponse.json({
             success: true,
             message: "Login successful",
-            token,
-            user: {
-                id: user._id,
-                username: user.username,
-                email: user.email,
-                isPremium: user.isPremium
-            }
+            user: toAuthUser(user),
         }, {
             status: 200
         });
-    } catch (error: any) {
-        return NextResponse.json({
-            success: false,
-            message: error.message || "Internal Server Error",
-        },
-            {
-                status: 500
-            });
+        return setSessionCookie(response, token);
+    } catch (error) {
+        return handleError(error);
     }
 }

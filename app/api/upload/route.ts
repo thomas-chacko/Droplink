@@ -1,49 +1,52 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
+import type { UploadApiResponse } from "cloudinary";
 import cloudinary from "@/lib/cloudinary";
+import { requireAuth } from "@/lib/auth/guards";
+import { badRequest, handleError } from "@/lib/errors";
+import { ok } from "@/lib/response";
+
+const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 export async function POST(request: NextRequest) {
     try {
-        const formData = await request?.formData()
-        const file = formData.get('file') as File
+        await requireAuth(request);
 
-        if (!file) {
-            return NextResponse.json({
-                success: false,
-                message: "File is required",
-            }, { status: 400 })
+        const formData = await request.formData();
+        const file = formData.get("file");
+
+        if (!(file instanceof File)) {
+            throw badRequest("File is required", "FILE_REQUIRED");
+        }
+        if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+            throw badRequest("Only JPG, PNG, WEBP, or GIF images are allowed", "INVALID_FILE_TYPE");
+        }
+        if (file.size > MAX_FILE_BYTES) {
+            throw badRequest("Image must be 5 MB or smaller", "FILE_TOO_LARGE");
         }
 
-        const arrayBuffer = await file.arrayBuffer();
-        const buffer = Buffer.from(arrayBuffer);
+        const buffer = Buffer.from(await file.arrayBuffer());
 
-        // Upload using a stream (better for various file types)
-        const result: any = await new Promise((resolve, reject) => {
-            cloudinary.uploader.upload_stream({
-                folder: "drop-link",
-                resource_type: "auto",
-            }, (error, result) => {
-                if (error) reject(error);
-                else resolve(result);
-            }).end(buffer);
+        const result = await new Promise<UploadApiResponse>((resolve, reject) => {
+            cloudinary.uploader.upload_stream(
+                { folder: "drop-link", resource_type: "image" },
+                (error, uploaded) => {
+                    if (error || !uploaded) reject(error ?? new Error("Upload failed"));
+                    else resolve(uploaded);
+                }
+            ).end(buffer);
         });
 
-        return NextResponse.json({
-            success: true,
-            message: "File uploaded successfully",
-            data: {
+        return ok(
+            {
                 public_id: result.public_id,
                 secure_url: result.secure_url,
                 format: result.format,
-                resource_type: result.resource_type
-            }
-        }, { status: 200 })
-
-    } catch (error: any) {
-        console.error("Upload error:", error);
-        return NextResponse.json({
-            success: false,
-            message: "Internal Server Error",
-            error: error.message
-        }, { status: 500 })
+                resource_type: result.resource_type,
+            },
+            "File uploaded successfully"
+        );
+    } catch (error) {
+        return handleError(error);
     }
 }

@@ -1,0 +1,29 @@
+import { z } from "zod";
+
+const optionalUrl = z.union([z.url().max(2048), z.literal("")]).optional();
+
+const themeSchema = z.object({
+    bgColor: z.string().max(20).optional(),
+    textColor: z.string().max(20).optional(),
+    bgStyle: z.enum(["light", "dark", "gradient"]).optional(),
+    buttonStyle: z.enum(["rounded", "square", "outline"]).optional(),
+});
+
+// Only self-editable settings; plan-gated fields (hideBranding, customDomain) are added in their phases.
+const settingsSchema = z.object({
+    isPublic: z.boolean(),
+    seoTitle: z.string().trim().max(70),
+    seoDescription: z.string().trim().max(160),
+}).partial();
+
+// Unknown keys (role, plan, password, status, ...) are stripped, never written.
+export const updateUserSchema = z.object({
+    name: z.union([z.string().trim().min(3).max(30), z.literal("")]).optional(),
+    bio: z.string().trim().max(300).optional(),
+    location: z.string().trim().max(100).optional(),
+    avatar: optionalUrl,
+    coverImage: optionalUrl,
+    socialLinks: z.record(z.string().max(30), z.string().max(2048)).optional(),
+    theme: themeSchema.optional(),
+    settings: settingsSchema.optional(),
+});

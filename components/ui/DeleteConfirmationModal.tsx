@@ -20,17 +20,21 @@ export default function DeleteConfirmationModal({
     message = "Are you sure you want to delete this item? This action cannot be undone.",
     isLoading = false
 }: DeleteConfirmationModalProps) {
-    const [isVisible, setIsVisible] = useState(false);
+    const [isVisible, setIsVisible] = useState(isOpen);
+    const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
+
+    // Adjust state during render when `isOpen` changes (avoids setState inside the effect).
+    if (isOpen !== prevIsOpen) {
+        setPrevIsOpen(isOpen);
+        if (isOpen) setIsVisible(true);
+    }
 
     useEffect(() => {
-        if (isOpen) {
-            setIsVisible(true);
-            document.body.style.overflow = 'hidden';
-        } else {
-            const timer = setTimeout(() => setIsVisible(false), 300);
-            document.body.style.overflow = 'unset';
-            return () => clearTimeout(timer);
-        }
+        document.body.style.overflow = isOpen ? 'hidden' : 'unset';
+        if (isOpen) return;
+        // Keep the modal mounted for the 300ms close animation.
+        const timer = setTimeout(() => setIsVisible(false), 300);
+        return () => clearTimeout(timer);
     }, [isOpen]);
 
     if (!isVisible && !isOpen) return null;

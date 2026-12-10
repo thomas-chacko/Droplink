@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Instagram, Facebook, Twitter, Youtube, Github, Linkedin, Globe, ExternalLink } from 'lucide-react';
+import { Instagram, Facebook, Twitter, Youtube, Github, Linkedin, Globe, ExternalLink, type LucideIcon } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import Image from 'next/image';
+import Link from 'next/link';
 import { LIVE_URL } from '@/constants/constant';
 
 // Types
@@ -19,7 +20,7 @@ interface UserData {
     primaryColor?: string;
     bgStyle?: 'light' | 'dark' | 'gradient';
   };
-  socialLinks?: any;
+  socialLinks?: unknown;
 }
 
 interface LinkData {
@@ -39,7 +40,7 @@ interface ApiResponse {
   };
 }
 
-const iconMap: Record<string, any> = {
+const iconMap: Record<string, LucideIcon> = {
   globe: Globe,
   instagram: Instagram,
   facebook: Facebook,
@@ -74,8 +75,8 @@ export default function PublicProfilePage() {
 
         setUserData(data.data.user);
         setLinks(data.data.links);
-      } catch (err: any) {
-        setError(err.message || 'Something went wrong');
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : 'Something went wrong');
         console.error('Error fetching user profile:', err);
       } finally {
         setLoading(false);
@@ -109,9 +110,9 @@ export default function PublicProfilePage() {
           </div>
           <h1 className="text-3xl font-bold text-white mb-2">Profile Not Found</h1>
           <p className="text-blue-200 mb-6">{error || 'The user you are looking for does not exist.'}</p>
-          <a href="/" className="inline-block px-6 py-3 bg-white text-blue-900 rounded-xl font-semibold hover:bg-blue-50 transition">
+          <Link href="/" className="inline-block px-6 py-3 bg-white text-blue-900 rounded-xl font-semibold hover:bg-blue-50 transition">
             Go to Homepage
-          </a>
+          </Link>
         </div>
       </div>
     );
@@ -183,9 +184,9 @@ export default function PublicProfilePage() {
         <div className="text-center mt-12">
           <p className={`text-sm ${subtextClass}`}>
             Create your own Droplink →{' '}
-            <a href="/" className="font-semibold hover:underline text-white">
+            <Link href="/" className="font-semibold hover:underline text-white">
               {LIVE_URL}
-            </a>
+            </Link>
           </p>
         </div>
       </div>

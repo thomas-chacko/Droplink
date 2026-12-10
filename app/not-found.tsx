@@ -32,9 +32,9 @@ export default function NotFound() {
 
                 {/* Description */}
                 <p className="text-xl text-blue-200 mb-12 max-w-2xl leading-relaxed">
-                    The page you're looking for seems to have wandered off.
+                    The page you&apos;re looking for seems to have wandered off.
                     <br className="hidden md:block" />
-                    Let's get you back to connecting your links!
+                    Let&apos;s get you back to connecting your links!
                 </p>
 
                 {/* Action Buttons */}

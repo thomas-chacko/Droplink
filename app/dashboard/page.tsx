@@ -221,7 +221,7 @@ export default function DashboardPage() {
                 <Crown className="w-3 h-3 text-blue-300" />
                 <span className="text-xs font-semibold text-blue-300">PRO MEMBER</span>
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">You're a Pro!</h3>
+              <h3 className="text-xl font-bold text-white mb-2">You&apos;re a Pro!</h3>
               <p className="text-sm text-slate-400 mb-4">
                 Thanks for supporting us. Enjoy all premium features!
               </p>

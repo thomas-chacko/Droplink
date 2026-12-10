@@ -9,7 +9,7 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 | Item | Value |
 |---|---|
 | Current phase | **Phase 0 - Foundation and security fixes** (exit criteria review) |
-| Current step | **Phase 0 exit review**, then Phase 1 - Auth v2 |
+| Current step | Phase 0 exit review done; next is **Phase 1 - Auth v2** |
 | Last completed step | 0D - Frontend auth and role refactor |
 | Payments | Last phase (10); not before Phase 9 |
 | Last updated | 2026-12-10 |
@@ -49,6 +49,10 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 | 2026-12-10 | Cloudinary env vars are optional (only `/api/upload` needs them), so seeds and auth run without them. |
 | 2026-12-10 | Prices and amounts are stored in minor units; `provider: "manual"` marks admin-granted subscriptions. |
 | 2026-12-10 | Google login moved from Phase 6 to Phase 1 (Auth v2). |
+| 2026-12-10 | Signup and login use email and password. Email is verified with a 6-digit code, not a link. |
+| 2026-12-10 | Email sending uses Nodemailer over SMTP: Mailpit locally, Brevo free SMTP in production. Resend is dropped. |
+| 2026-12-10 | Unverified users can log in, but their public page stays hidden and `isPublic` cannot be turned on until verified (Option A). |
+| 2026-12-10 | Verification codes expire after 10 minutes, are single-use, lock after 5 wrong attempts, and are stored as HMAC hashes. Resend limit: 1 per minute, 5 per day. |
 | 2026-12-10 | Base currency is USD (`regions: ["default"]`). Countries without their own price row see USD. |
 | 2026-12-10 | Provider routing by charge currency: INR goes to Razorpay; USD, AED, EUR, GBP go to Stripe. |
 | 2026-12-10 | Price rows: USD (default), INR (IN), AED (AE). Prices are set manually in admin, never auto-converted. |
@@ -149,27 +153,30 @@ Notes:
 - [x] Empty `/admin` layout shell (admin and superadmin only)
 - [x] Login, signup, dashboard layout and profile upload use the cookie flow
 - [x] `services/authServices.ts` and `urls/index.ts` updated
-- [ ] Known: `NEXT_PUBLIC_API_URL` must be the same origin as the page (cookies are not sent cross-origin). Opening the app by the network IP while the URL says `localhost` will not keep a session.
-- [ ] Known: no CSRF token yet; SameSite=Lax blocks cross-site POST/PUT/DELETE. Full CSRF checks are in Phase 9.
+- [x] Known: `NEXT_PUBLIC_API_URL` same-origin issue fixed. `axios/config.ts` uses a relative base URL in the browser, so requests always go to the page's origin (works on `localhost` and the network IP). `NEXT_PUBLIC_API_URL` is only used outside the browser.
+- [~] Known: no CSRF token yet; SameSite=Lax blocks cross-site POST/PUT/DELETE. Deferred to Phase 9 (by plan), not a Phase 0 blocker.
 
 **Phase 0 exit criteria**
-- [~] No route lets a user act on another user's data (verified at runtime for `/api/users/[id]`; links ownership checked in code only)
-- [ ] App refuses to boot with missing secrets (done in 0A, re-verify with real `.env.local`)
+- [x] No route lets a user act on another user's data (verified at runtime for `/api/users/[id]` and `/api/links/[id]`)
+- [x] App refuses to boot with missing secrets (re-verified: missing or short `JWT_SECRET` is refused, `.env.local` boots)
 - [x] Admin user can be seeded and reach `/admin`
-- [ ] `npm run typecheck` and `npm run lint` clean (typecheck clean; lint has 26 errors and 9 warnings in older files)
+- [x] `npm run typecheck` and `npm run lint` clean (0 errors, 0 warnings; one `<img>` warning suppressed with a reason in `TestimonialsSection.tsx`)
 
 ---
 
 ## Phase 1 - Auth v2
 - [ ] Refresh token rotation (`RefreshToken` in use), access token short-lived
 - [ ] `POST /api/auth/refresh`
-- [ ] `POST /api/auth/verify-email`, `POST /api/auth/resend-verification`
+- [ ] `POST /api/auth/verify-email` (6-digit code), `POST /api/auth/resend-verification` (flow in PROJECT_PLAN section 6.3)
 - [ ] `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `POST /api/auth/change-password`
 - [ ] `GET /api/auth/sessions`, `DELETE /api/auth/sessions/[id]`
 - [ ] `GET/PUT/DELETE /api/me`
 - [ ] `GET /api/me/username-available`
 - [ ] MongoDB-backed rate limiter (`lib/rate-limit.ts`) on login/signup/forgot-password
-- [ ] Email sending (Mailpit locally) + templates (verify, reset)
+- [ ] Email sending via Nodemailer SMTP (Mailpit locally, Brevo in production) + templates (verify code, reset)
+- [ ] Owner: create Brevo account, verify sender, put `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` in `.env.local`
+- [ ] `VerificationToken.attempts` field; codes hashed with `EMAIL_VERIFY_SECRET`, 10-minute expiry, 5-attempt lock
+- [ ] Unverified users: public page hidden and `isPublic` toggle blocked until `emailVerified`
 - [ ] Pages: verify-email, forgot-password, reset-password; update login/signup
 - [ ] Optional Google login (`GET /api/auth/google`, `/api/auth/google/callback`, `User.googleId`, password optional for Google-only accounts)
 
@@ -248,7 +255,7 @@ Notes:
 
 | Route | Phase that fixes it | Status |
 |---|---|---|
-| POST `/api/auth/signup` | 0C (done), 1 | Hardened in 0C; sets the session cookie in 0D; email verification and rate limit in 1 |
+| POST `/api/auth/signup` | 0C (done), 1 | Hardened in 0C; sets the session cookie in 0D; 6-digit email code and rate limit in 1 |
 | POST `/api/auth/login` | 0C (done), 1 | Hardened in 0C; sets the session cookie in 0D; refresh and rate limit in 1 |
 | GET `/api/auth/me` | 0D (done) | New: current user from the cookie |
 | POST `/api/auth/logout` | 0D (done) | New: clears the cookie |
@@ -293,3 +300,8 @@ Total handlers: 15 existing, about 108 new planned. New handlers are marked per 
 | 2026-12-10 | 0D | Seeded superadmin login | `/admin` 200 |
 | 2026-12-10 | 0D | Logout, then a suspended account | Logout clears the cookie, `/me` 401. Suspended: `/me` 403 and cookie cleared, `/login` stays reachable (no redirect loop), login 403 |
 | 2026-12-10 | 0D | Browser walk-through (login form, dashboard, logout button, profile upload) | Not yet done; checked with curl only |
+| 2026-12-10 | 0 exit | Boot check: `lib/env.ts` with `JWT_SECRET` unset, and with a 5-char secret | Refused with `Invalid environment variables` (JWT_SECRET must be 32+ chars) |
+| 2026-12-10 | 0 exit | Boot check: `lib/env.ts` with `--env-file=.env.local` | Boots |
+| 2026-12-10 | 0 exit | Curl as two new users (A and B): B GET/PUT/DELETE on A's link | 404 each; B's list is empty; A's GET/PUT 200; A's DELETE 200, second DELETE 404; anon GET 401. Test users removed from DB |
+| 2026-12-10 | 0 exit | `npx tsc --noEmit` and `npx eslint .` after lint cleanup | Exit 0 both; ESLint reports 0 problems |
+| 2026-12-10 | 0 exit | Curl smoke after edits: `/`, `/login`, `/signup` | 200 each; `/dashboard` 307 to `/login` as guest |

@@ -19,11 +19,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     try {
         await connectDB()
-        const users = await UserModel.find({ 'settings.isPublic': true }).select('username updatedAt').lean()
+        // Timestamps are added by Mongoose at runtime (schema has `timestamps: true`), so type them here.
+        const users = await UserModel.find({ 'settings.isPublic': true })
+            .select('username updatedAt')
+            .lean<{ username: string; updatedAt?: Date }[]>()
 
         const userRoutes = users.map((user) => ({
             url: `${baseUrl}/${user.username}`,
-            lastModified: (user as any).updatedAt ? new Date((user as any).updatedAt) : new Date(),
+            lastModified: user.updatedAt ? new Date(user.updatedAt) : new Date(),
             changeFrequency: 'weekly' as const,
             priority: 0.6,
         }))

@@ -24,12 +24,12 @@ export default function LinksPage() {
     linkId: null
   });
 
-  const { isLoading, error, fetchLinks, links, addLink, updateLink, deleteLink } = useLinkStore()
+  const { isLoading, fetchLinks, links, addLink, updateLink, deleteLink } = useLinkStore()
   console.log(links);
 
   useEffect(() => {
     fetchLinks()
-  }, []);
+  }, [fetchLinks]);
 
   const handleSubmit = async () => {
     if (newLink.title && newLink.url) {

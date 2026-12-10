@@ -44,7 +44,7 @@ export const useLinkStore = create<LinkState>((set) => ({
             if (response.success) {
                 set({ links: response.data });
             }
-        } catch (error) {
+        } catch {
             set({ error: "Failed to fetch links" });
             useToastStore.getState().addToast("Failed to fetch links", "error");
         } finally {
@@ -66,7 +66,7 @@ export const useLinkStore = create<LinkState>((set) => ({
                 set({ links: [...links, response.data] });
                 useToastStore.getState().addToast("Link added successfully", "success");
             }
-        } catch (error) {
+        } catch {
             set({ error: "Failed to add link" });
             useToastStore.getState().addToast("Failed to add link", "error");
         } finally {
@@ -94,7 +94,7 @@ export const useLinkStore = create<LinkState>((set) => ({
                 set({ links });
                 useToastStore.getState().addToast("Failed to update link", "error");
             }
-        } catch (error) {
+        } catch {
             set({ links, error: "Failed to update link" });
             useToastStore.getState().addToast("Failed to update link", "error");
         } finally {
@@ -116,7 +116,7 @@ export const useLinkStore = create<LinkState>((set) => ({
                 set({ links });
                 useToastStore.getState().addToast("Failed to delete link", "error");
             }
-        } catch (error) {
+        } catch {
             set({ links, error: "Failed to delete link" });
             useToastStore.getState().addToast("Failed to delete link", "error");
         } finally {

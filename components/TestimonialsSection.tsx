@@ -72,11 +72,13 @@ export default function TestimonialsSection() {
 
             {/* Content */}
             <p className="text-white text-lg mb-6 leading-relaxed">
-              "{testimonial.content}"
+              &ldquo;{testimonial.content}&rdquo;
             </p>
 
             {/* Author */}
             <div className="flex items-center gap-4">
+              {/* Avatars are external DiceBear SVGs; next/image would need a remotePatterns entry for them. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={testimonial.image}
                 alt={testimonial.name}

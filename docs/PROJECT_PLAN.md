@@ -151,7 +151,7 @@ Yes: `https://<base-url>/<username>` (e.g. `https://droplink-web.vercel.app/thom
 | Validation | `zod` | Request and env validation |
 | Auth | JWT access token (15 min) + refresh token (7-30 d) in httpOnly, Secure, SameSite cookies; `jose` or `jsonwebtoken` | Removes localStorage XSS risk |
 | Authorization | `requireAuth()`, `requireRole('admin')`, `requirePlan('pro')` helpers in `lib/middleware` | Single source of truth |
-| Email | Resend (or Nodemailer + SMTP) | Verification, reset, receipts |
+| Email | Nodemailer over SMTP: Mailpit locally, Brevo free SMTP in production | Free. Verification codes, reset emails, receipts. Resend is not used. |
 | Rate limit | MongoDB-backed counters (`RateLimit` collection with TTL index) | No extra service; works on Vercel serverless |
 | Payments | Provider abstraction: `lib/payments/{razorpay,stripe}.ts` behind one `PaymentProvider` interface | You can ship Razorpay (India) first and add Stripe (global) later without touching business logic |
 | Cron | Vercel Cron -> `/api/cron/*` | Expire trials/subscriptions, aggregate analytics, cleanup |
@@ -165,11 +165,11 @@ Yes: `https://<base-url>/<username>` (e.g. `https://droplink-web.vercel.app/thom
 
 New packages:
 ```bash
-npm i zod jose nanoid slugify resend \
+npm i zod jose nanoid slugify nodemailer \
       razorpay stripe recharts @dnd-kit/core @dnd-kit/sortable \
       @tanstack/react-table react-hook-form @hookform/resolvers \
       ua-parser-js qrcode date-fns cookie
-npm i -D vitest @vitest/coverage-v8 playwright tsx @types/qrcode
+npm i -D vitest @vitest/coverage-v8 playwright tsx @types/qrcode @types/nodemailer
 ```
 
 ---
@@ -182,7 +182,7 @@ npm i -D vitest @vitest/coverage-v8 playwright tsx @types/qrcode
 - Git
 - Stripe CLI (for webhook forwarding) - https://stripe.com/docs/stripe-cli
 - ngrok or Cloudflare Tunnel (for Razorpay webhooks to localhost)
-- Accounts: Cloudinary, Razorpay (test mode), Stripe (test mode), Resend, Google Cloud (only if adding Google login), Sentry (optional)
+- Accounts: Cloudinary, Brevo (free SMTP key, production email), Razorpay (test mode), Stripe (test mode), Google Cloud (only if adding Google login), Sentry (optional)
 
 ### 4.2 Local services via Docker
 Create `docker-compose.yml`:
@@ -219,7 +219,7 @@ JWT_SECRET=                # Phase 0: single token
 JWT_EXPIRES_IN=7d
 # Phase 1 splits into JWT_ACCESS_SECRET / JWT_REFRESH_SECRET with refresh rotation
 COOKIE_DOMAIN=localhost
-EMAIL_VERIFY_SECRET=
+EMAIL_VERIFY_SECRET=       # HMAC key for 6-digit verification codes
 PASSWORD_RESET_SECRET=
 
 # ---------- Seed admin (used by `npm run seed:admin`) ----------
@@ -233,11 +233,13 @@ CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
 
 # ---------- Email ----------
-EMAIL_PROVIDER=smtp               # smtp (local Mailpit) | resend
-EMAIL_FROM="Droplink <no-reply@droplink.local>"
+# Local: Mailpit (no login). Production: Brevo SMTP (smtp-relay.brevo.com, port 587)
+EMAIL_PROVIDER=smtp
+EMAIL_FROM="Droplink <verified-sender@example.com>"   # must be a sender verified in Brevo
 SMTP_HOST=localhost
 SMTP_PORT=1025
-RESEND_API_KEY=
+SMTP_USER=                        # Brevo SMTP login (production only)
+SMTP_PASS=                        # Brevo SMTP key (production only)
 
 # ---------- Payments ----------
 PAYMENT_PROVIDER=razorpay          # razorpay | stripe
@@ -335,7 +337,7 @@ isArchived, isFlagged
 | `ClickEvent` | linkId, userId, visitorHash, referrer, country, device, createdAt (TTL) |
 | `AnalyticsDaily` | userId, date, views, uniqueVisitors, clicks, byLink{}, byCountry{}, byReferrer{} |
 | `RefreshToken` | userId, tokenHash, userAgent, ip, expiresAt, revokedAt |
-| `VerificationToken` | userId, type (`email\|reset`), tokenHash, expiresAt, usedAt |
+| `VerificationToken` | userId, type (`email\|reset`), tokenHash, attempts, expiresAt, usedAt |
 | `Theme` (templates) | name, slug, previewImage, config{}, isPremium, isActive |
 | `Report` | linkId/userId, reporterIp, reason, status, resolvedBy |
 | `SupportTicket` | userId?, email, subject, message, status, priority, replies[] |
@@ -358,7 +360,7 @@ Conventions: all responses `{ success, message, data?, meta? }`; paginated lists
 ### 6.1 Existing - keep or fix
 | Route | Action |
 |---|---|
-| POST `/api/auth/signup` | Add zod, reserved-username check, set cookies, send verification email, start trial |
+| POST `/api/auth/signup` | Add zod, reserved-username check, set cookies, send a 6-digit verification code by email, start trial |
 | POST `/api/auth/login` | Cookie tokens, rate limit, block suspended/banned, update lastLoginAt |
 | GET `/api/user/[username]` | Respect `isPublic`, suspended, schedule, `order`; add SEO fields; cache (ISR/`revalidate`) |
 | `/api/links` + `/api/links/[id]` | Add plan-limit check, scheduling, URL validation (http/https only), ownership already OK |
@@ -372,8 +374,8 @@ Conventions: all responses `{ success, message, data?, meta? }`; paginated lists
 | POST | `/api/auth/logout` | Clear cookies, revoke refresh token |
 | POST | `/api/auth/refresh` | Rotate refresh token |
 | GET | `/api/auth/me` | Current user + plan + entitlements |
-| POST | `/api/auth/verify-email` | Verify token |
-| POST | `/api/auth/resend-verification` | |
+| POST | `/api/auth/verify-email` | Body `{ code }` for the signed-in user; checks the 6-digit code |
+| POST | `/api/auth/resend-verification` | Sends a new code; rate limited (see 6.3) |
 | POST | `/api/auth/forgot-password` | Email reset link |
 | POST | `/api/auth/reset-password` | |
 | POST | `/api/auth/change-password` | |
@@ -383,6 +385,15 @@ Conventions: all responses `{ success, message, data?, meta? }`; paginated lists
 | PUT | `/api/me/theme` | Save theme |
 | PUT | `/api/me/settings` | Public toggle, SEO, branding |
 | GET | `/api/me/username-available?u=` | Live username check |
+
+### 6.3 Email verification flow (email and password)
+1. Signup creates the user with `emailVerified: false`, sets the session cookie, and emails a 6-digit code.
+2. The code is stored as an HMAC hash (`EMAIL_VERIFY_SECRET`) in `VerificationToken` (type `email`) and expires after 10 minutes.
+3. `POST /api/auth/verify-email` with `{ code }` sets `emailVerified` and `emailVerifiedAt`. The code is single-use.
+4. After 5 wrong codes, the code is invalidated and the user must request a new one.
+5. `POST /api/auth/resend-verification` sends a new code and invalidates the old one. Limit: 1 per minute and 5 per day per user.
+6. Login is allowed before verification (Option A). Until verified, the public page `/[username]` stays hidden and `settings.isPublic` cannot be turned on.
+7. Delivery: Mailpit locally (codes visible at http://localhost:8025); Brevo SMTP in production.
 | GET | `/api/me/export` | GDPR data export |
 
 ### 6.3 New - Links
@@ -610,8 +621,8 @@ flowchart LR
 
 ### Phase 1 - Auth v2
 - Goal: production-grade authentication.
-- Tasks: httpOnly cookie access + refresh tokens, logout, refresh rotation, email verification, forgot/reset/change password, `/api/me` (GET/PUT/DELETE, whitelisted fields), reserved usernames, username availability check, login/signup rate limits, suspended/banned block, session list, update Zustand store and axios config to cookie flow, new login/signup/verify/reset pages, optional Google OAuth (`/api/auth/google`, `/callback`, `User.googleId`).
-- Exit criteria: localStorage tokens removed; email flows work through Mailpit locally; brute-force limited.
+- Tasks: httpOnly cookie access + refresh tokens, logout, refresh rotation, email verification by 6-digit code (section 6.3), forgot/reset/change password, `/api/me` (GET/PUT/DELETE, whitelisted fields), reserved usernames, username availability check, login/signup rate limits, suspended/banned block, session list, update Zustand store and axios config to cookie flow, new login/signup/verify/reset pages, optional Google OAuth (`/api/auth/google`, `/callback`, `User.googleId`).
+- Exit criteria: localStorage tokens removed; email flows work through Mailpit locally and Brevo in production; unverified users cannot publish a public page; brute-force limited.
 
 ### Phase 2 - Core creator product
 - Goal: complete link-in-bio experience.

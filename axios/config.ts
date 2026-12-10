@@ -1,9 +1,10 @@
 import axios, { AxiosInstance, AxiosError } from 'axios';
 import { useAuthStore } from '@/store/useAuthStore';
 
-// Create axios instance with default config
+// In the browser use a relative base URL so requests go to the origin the page was served from
+// (cookies only follow same-origin requests). NEXT_PUBLIC_API_URL is used only outside the browser.
 const axiosInstance: AxiosInstance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  baseURL: typeof window !== 'undefined' ? '' : process.env.NEXT_PUBLIC_API_URL,
   timeout: 10000,
   withCredentials: true, // session cookie
   headers: {

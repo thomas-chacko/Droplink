@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Check, Zap } from 'lucide-react';
 
 const plans = [
@@ -99,7 +100,7 @@ export default function PricingSection() {
             </div>
 
             {/* CTA Button */}
-            <a
+            <Link
               href="/signup"
               className={`block w-full py-4 rounded-full font-bold text-center mb-8 transition ${plan.popular
                   ? 'bg-gray-900 text-white hover:bg-gray-800'
@@ -107,7 +108,7 @@ export default function PricingSection() {
                 }`}
             >
               {plan.cta}
-            </a>
+            </Link>
 
             {/* Features */}
             <ul className="space-y-4">

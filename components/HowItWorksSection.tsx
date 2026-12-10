@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { UserPlus, Palette, Share2 } from 'lucide-react';
 
 const steps = [
@@ -69,12 +70,12 @@ export default function HowItWorksSection() {
 
       {/* CTA */}
       <div className="text-center mt-16">
-        <a
+        <Link
           href="/signup"
           className="inline-flex items-center gap-2 px-10 py-5 bg-yellow-400 text-gray-900 text-xl font-bold rounded-full hover:bg-yellow-300 transition shadow-lg hover:shadow-xl"
         >
           Start building now
-        </a>
+        </Link>
         <p className="text-blue-200 mt-4">
           Join 1,000+ creators already using Droplink
         </p>

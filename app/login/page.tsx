@@ -6,6 +6,7 @@ import { Mail, Lock, AlertCircle, Loader2 } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import Image from 'next/image';
 import { authServices } from '@/services/authServices';
+import type { ApiErrorLike } from '@/types/api-error';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -32,9 +33,10 @@ export default function LoginPage() {
         setError(data.message || 'Login failed. Please try again.');
         setIsLoading(false);
       }
-    } catch (err: any) {
+    } catch (err) {
       // Handle axios error response
-      const errorMessage = err.response?.data?.message || err.message || 'An unexpected error occurred. Please try again.';
+      const apiError = err as ApiErrorLike;
+      const errorMessage = apiError.response?.data?.message || apiError.message || 'An unexpected error occurred. Please try again.';
       setError(errorMessage);
       setIsLoading(false);
     }
@@ -152,7 +154,7 @@ export default function LoginPage() {
               </form>
 
               <p className="text-center text-blue-200 mt-6">
-                Don't have an account?{' '}
+                Don&apos;t have an account?{' '}
                 <Link href="/signup" className="text-yellow-400 font-semibold hover:text-yellow-300">
                   Sign up
                 </Link>

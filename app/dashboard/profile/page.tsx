@@ -19,6 +19,7 @@ import {
 import Image from 'next/image';
 import { useAuthStore } from '@/store/useAuthStore';
 import { userServices } from '@/services/userServices';
+import type { ApiErrorLike } from '@/types/api-error';
 import { LIVE_URL } from '@/constants/constant';
 
 export default function ProfilePage() {
@@ -67,8 +68,8 @@ export default function ProfilePage() {
             coverImage: userData.coverImage || ''
           });
         }
-      } catch (error: any) {
-        setError(error.response?.data?.message || 'Failed to fetch profile');
+      } catch (error) {
+        setError((error as ApiErrorLike).response?.data?.message || 'Failed to fetch profile');
       } finally {
         setFetching(false);
       }
@@ -133,8 +134,8 @@ export default function ProfilePage() {
       } else {
         throw new Error(data.message || 'Upload failed');
       }
-    } catch (error: any) {
-      setError(error.message || 'Failed to upload image');
+    } catch (error) {
+      setError((error as ApiErrorLike).message || 'Failed to upload image');
       setTimeout(() => setError(null), 5000);
     } finally {
       if (type === 'avatar') {
@@ -175,7 +176,7 @@ export default function ProfilePage() {
       await userServices.updateUser(user.id, { avatar: '' });
       setSuccess('Profile image removed successfully!');
       setTimeout(() => setSuccess(null), 3000);
-    } catch (error: any) {
+    } catch {
       setError('Failed to remove profile image');
       setTimeout(() => setError(null), 3000);
     }
@@ -189,7 +190,7 @@ export default function ProfilePage() {
       await userServices.updateUser(user.id, { coverImage: '' });
       setSuccess('Cover image removed successfully!');
       setTimeout(() => setSuccess(null), 3000);
-    } catch (error: any) {
+    } catch {
       setError('Failed to remove cover image');
       setTimeout(() => setError(null), 3000);
     }
@@ -231,8 +232,8 @@ export default function ProfilePage() {
         setSuccess('Profile updated successfully!');
         setTimeout(() => setSuccess(null), 3000);
       }
-    } catch (error: any) {
-      setError(error.response?.data?.message || 'Failed to update profile');
+    } catch (error) {
+      setError((error as ApiErrorLike).response?.data?.message || 'Failed to update profile');
       setTimeout(() => setError(null), 5000);
     } finally {
       setLoading(false);

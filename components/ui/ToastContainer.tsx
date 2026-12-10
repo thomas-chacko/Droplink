@@ -2,15 +2,14 @@
 
 import { useToastStore } from '@/store/useToastStore';
 import { X, CheckCircle, AlertCircle, Info } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
+
+// False during server render and hydration, true on the client afterwards (no effect needed).
+const subscribeNoop = () => () => {};
 
 export default function ToastContainer() {
     const { toasts, removeToast } = useToastStore();
-    const [mounted, setMounted] = useState(false);
-
-    useEffect(() => {
-        setMounted(true);
-    }, []);
+    const mounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
     if (!mounted) return null;
 

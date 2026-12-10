@@ -40,23 +40,29 @@ A modern link-in-bio platform that allows users to consolidate multiple links in
    ```
 
 3. **Environment Setup**
-   Create a `.env.local` file in the root directory with the following variables:
-   ```env
-   MONGODB_URI=your_mongodb_connection_string
-   JWT_SECRET=your_jwt_secret_key
-   CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
-   CLOUDINARY_API_KEY=your_cloudinary_api_key
-   CLOUDINARY_API_SECRET=your_cloudinary_api_secret
-   NEXTAUTH_SECRET=your_nextauth_secret
-   NEXTAUTH_URL=http://localhost:3333
+   ```bash
+   cp .env.example .env.local
+   openssl rand -base64 48   # paste the output into JWT_SECRET
+   ```
+   Fill in the Cloudinary keys. See [.env.example](.env.example) for all variables.
+   The app refuses to start if a required variable is missing.
+
+4. **Start local services (MongoDB and Mailpit)**
+   ```bash
+   docker compose up -d
    ```
 
-4. **Run the development server**
+5. **Run the development server**
    ```bash
    npm run dev
    ```
 
    Open [http://localhost:3333](http://localhost:3333) in your browser.
+
+## 📚 Docs
+
+- [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md) - architecture, models, API inventory, phases
+- [docs/PHASE_TRACKER.md](docs/PHASE_TRACKER.md) - current phase and completed tasks
 
 ## 🚀 Deployment
 

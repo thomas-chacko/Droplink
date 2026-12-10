@@ -1,5 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 import { Settings, Theme, User } from "@/types/user";
+import { PLAN_KEYS, USER_ROLES, USER_STATUSES } from "@/constants/enums";
+import { planLimitFields } from "@/server/models/helpers";
 
 const ThemeSchema = new Schema<Theme>({
     bgColor: {
@@ -31,20 +33,41 @@ const ThemeSchema = new Schema<Theme>({
 const SettingsSchema = new Schema<Settings>({
     isPublic: {
         type: Boolean,
-        required: false,
+        default: true,
+    },
+    hideBranding: {
+        type: Boolean,
+        default: false,
+    },
+    seoTitle: {
+        type: String,
+        trim: true,
+        maxlength: 70,
+    },
+    seoDescription: {
+        type: String,
+        trim: true,
+        maxlength: 160,
+    },
+    ogImage: {
+        type: String,
     },
     customDomain: {
         type: String,
-        required: false,
+        trim: true,
+        lowercase: true,
     },
-    showPremiumBadge: {
+    customDomainVerified: {
         type: Boolean,
-        required: false,
+        default: false,
     }
 },
     {
         _id: false
     })
+
+// Per-user overrides of the plan limits (set by admin); only provided fields override.
+const LimitOverridesSchema = new Schema(planLimitFields(false), { _id: false })
 
 const UsersSchema = new Schema<User>({
     username: {
@@ -87,11 +110,6 @@ const UsersSchema = new Schema<User>({
         type: String,
         required: false
     },
-    isPremium: {
-        type: Boolean,
-        required: false,
-        default: false
-    },
     location: {
         type: String,
         required: false
@@ -107,17 +125,69 @@ const UsersSchema = new Schema<User>({
     },
     settings: {
         type: SettingsSchema,
-        required: false
+        default: () => ({})
+    },
+
+    role: {
+        type: String,
+        enum: USER_ROLES,
+        default: "user",
+        index: true
+    },
+    status: {
+        type: String,
+        enum: USER_STATUSES,
+        default: "active",
+        index: true
+    },
+    emailVerified: {
+        type: Boolean,
+        default: false
+    },
+    emailVerifiedAt: {
+        type: Date
+    },
+
+    plan: {
+        type: String,
+        enum: PLAN_KEYS,
+        default: "free",
+        index: true
+    },
+    planExpiresAt: {
+        type: Date
+    },
+    trialEndsAt: {
+        type: Date
+    },
+    limitOverrides: {
+        type: LimitOverridesSchema
+    },
+
+    lastLoginAt: {
+        type: Date
+    },
+    loginCount: {
+        type: Number,
+        default: 0
+    },
+    deletedAt: {
+        type: Date
     }
 },
     {
-        timestamps: true
+        timestamps: true,
+        toJSON: { virtuals: true }
     }
 )
 
-// indexes
-UsersSchema.index({ username: 1 }, { unique: true });
-UsersSchema.index({ email: 1 }, { unique: true });
+// Replaces the old stored `isPremium` flag; plan is the single source of truth.
+UsersSchema.virtual("isPremium").get(function () {
+    return this.plan !== "free";
+});
+
+// username and email are already unique via the field definitions
+UsersSchema.index({ createdAt: -1 });
 
 const UserModel = mongoose.models.User ?
     mongoose.model<User>('User') :

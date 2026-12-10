@@ -1,10 +1,5 @@
 import mongoose from "mongoose";
-
-const MONGODB_URI = process.env.MONGODB_URI;
-
-if (!MONGODB_URI) {
-    throw new Error('Please define the MONGODB_URI environment variable inside .env.local');
-}
+import { env } from "@/lib/env";
 
 // Extend the global type to include mongoose
 declare global {
@@ -33,7 +28,7 @@ async function connectDB() {
             bufferCommands: false,
         };
 
-        cached.promise = mongoose.connect(MONGODB_URI as string, opts).then((mongooseInstance) => {
+        cached.promise = mongoose.connect(env.MONGODB_URI, opts).then((mongooseInstance) => {
             console.log('Successfully connected to MongoDB');
             return mongooseInstance.connection;
         }).catch((error) => {

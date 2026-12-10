@@ -1,0 +1,13 @@
+services:
+  mongo:
+    image: mongo:7
+    ports: ["27018:27017"]   # 27018 on host: 27017 is often taken by another local Mongo
+    volumes: ["mongo_data:/data/db"]
+
+  # Catches outgoing emails locally: UI at http://localhost:8025, SMTP on 1025
+  mailpit:
+    image: axllent/mailpit
+    ports: ["8025:8025", "1025:1025"]
+
+volumes:
+  mongo_data:

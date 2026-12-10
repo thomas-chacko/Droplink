@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { Schema } from "mongoose";
 import { Link } from "@/types/link";
+import { LINK_TYPES } from "@/constants/enums";
 
 const LinksSchema = new Schema<Link>(
     {
@@ -18,7 +19,8 @@ const LinksSchema = new Schema<Link>(
         },
         url: {
             type: String,
-            required: true,
+            // headers are label-only
+            required: [function (this: Link) { return this.type !== "header"; }, "URL is required"],
             trim: true,
             maxlength: 2048
         },
@@ -41,6 +43,35 @@ const LinksSchema = new Schema<Link>(
             type: Boolean,
             default: true,
             index: true
+        },
+        type: {
+            type: String,
+            enum: LINK_TYPES,
+            default: "link"
+        },
+        thumbnail: {
+            type: String,
+            trim: true,
+            maxlength: 2048
+        },
+        clickCount: {
+            type: Number,
+            default: 0,
+            min: 0
+        },
+        scheduledStart: {
+            type: Date
+        },
+        scheduledEnd: {
+            type: Date
+        },
+        isArchived: {
+            type: Boolean,
+            default: false
+        },
+        isFlagged: {
+            type: Boolean,
+            default: false
         }
     },
     {
@@ -51,6 +82,8 @@ const LinksSchema = new Schema<Link>(
 LinksSchema.index({ userId: 1, order: 1 });
 
 LinksSchema.index({ userId: 1, isActive: 1 });
+
+LinksSchema.index({ isFlagged: 1, createdAt: -1 });
 
 const LinkModel =
     mongoose.models.Link ||

@@ -1,3 +1,6 @@
+import { PlanKey, UserRole, UserStatus } from "@/constants/enums"
+import { PlanLimits } from "@/types/plan"
+
 export interface Theme {
     bgColor: string
     textColor: string
@@ -6,9 +9,13 @@ export interface Theme {
 }
 
 export interface Settings {
-    isPublic?: boolean
+    isPublic: boolean
+    hideBranding: boolean
+    seoTitle?: string
+    seoDescription?: string
+    ogImage?: string
     customDomain?: string
-    showPremiumBadge?: boolean
+    customDomainVerified: boolean
 }
 
 export interface User {
@@ -21,8 +28,24 @@ export interface User {
     avatar?: string
     coverImage?: string
     bio?: string
-    isPremium: boolean
     location?: string
     socialLinks?: { [key: string]: string }
-    settings?: boolean
+    settings?: Settings
+
+    role: UserRole
+    status: UserStatus
+    emailVerified: boolean
+    emailVerifiedAt?: Date
+
+    plan: PlanKey
+    planExpiresAt?: Date
+    trialEndsAt?: Date
+    limitOverrides?: Partial<PlanLimits>
+
+    lastLoginAt?: Date
+    loginCount: number
+    deletedAt?: Date
+
+    // Virtual: `plan !== "free"`
+    isPremium: boolean
 }

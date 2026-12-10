@@ -1,14 +1,15 @@
 import jwt from "jsonwebtoken";
-
-const JWT_SECRET = process.env.JWT_SECRET || "secret_key";
+import { env } from "@/lib/env";
 
 export const generateToken = (userId: string) => {
-    return jwt.sign({ userId }, JWT_SECRET, { expiresIn: "7d" })
+    return jwt.sign({ userId }, env.JWT_SECRET, {
+        expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions["expiresIn"],
+    })
 }
 
 export const verifyToken = (token: string) => {
     try {
-        return jwt.verify(token, JWT_SECRET);
+        return jwt.verify(token, env.JWT_SECRET);
     } catch (error) {
         return null;
     }

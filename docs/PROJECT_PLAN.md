@@ -125,13 +125,15 @@ Plan.prices = [   // amounts in minor units (cents / paise)
   { currency: "USD", monthly: 900, yearly: 9000, regions: ["default"] },
   { currency: "INR", monthly: 39900, yearly: 399000, regions: ["IN"] },
   { currency: "EUR", monthly: 900, yearly: 9000, regions: ["EU"] },
-  { currency: "GBP", monthly: 800, yearly: 8000, regions: ["GB"] }
+  { currency: "GBP", monthly: 800, yearly: 8000, regions: ["GB"] },
+  { currency: "AED", monthly: 400, yearly: 4000, regions: ["AE"] }
 ]
 Plan.providerPriceIds = { stripe: { USD: "price_...", EUR: "price_..." }, razorpay: { INR: "plan_..." } }
 ```
 - Country detection: Vercel header `x-vercel-ip-country` (fallback `cf-ipcountry`), with a currency switcher on the pricing page. Checkout locks the currency at purchase time.
 - Admin manages a region table: country -> currency -> price tier. You can add purchasing-power tiers (cheaper in low-income countries) without redeploying.
-- Provider routing (decided in the payment phase): India -> Razorpay (INR), rest of world -> Stripe (multi-currency).
+- Base currency: USD. Countries without their own price row see USD.
+- Provider routing (decided): the charge currency picks the provider. INR goes to Razorpay; USD, AED, EUR, and GBP go to Stripe. An Indian visitor who picks USD pays through Stripe.
 - Tax: global sales need VAT/GST/sales tax. Options: Stripe Tax, or use a Merchant of Record (Paddle / Lemon Squeezy) that handles tax for you. Decide before the payment phase.
 - Until payments exist, admin can grant any plan to any user manually, so the whole entitlement system can be built and tested first.
 
@@ -660,7 +662,7 @@ flowchart LR
 ### Phase 10 - Payments (last)
 - Goal: take real money, worldwide.
 - Tasks:
-  - Decide provider split (Razorpay for India/INR, Stripe for global) and tax approach (Stripe Tax or Merchant of Record).
+  - Confirm provider routing (section 2.5) and decide tax approach (Stripe Tax or Merchant of Record).
   - `PaymentProvider` abstraction, `Subscription`, `Payment`, `Invoice`, `Coupon`, `WebhookEvent` models.
   - Create provider products/prices from the admin plan editor (sync button) per currency.
   - Checkout, Razorpay signature verification, Stripe Checkout/portal, change plan, cancel/resume, coupons, invoices.
@@ -743,5 +745,5 @@ Rules:
 2. Rotate any secrets previously committed or shared; set strong `JWT_*` secrets.
 3. Fix critical issues first: lock down `/api/users/*`, `/api/upload`, remove the JWT fallback (Phase 0).
 4. Create Razorpay and/or Stripe **test** accounts later; the keys are only needed in Phase 10.
-5. Decide later (not blocking Phases 0-9): default Free `maxLinks` (set in admin, e.g. 2), trial behavior (card-less 14 days as advertised), base currency and regional price tiers, Razorpay vs Stripe split, tax approach.
+5. Decide later (not blocking Phases 0-9): default Free `maxLinks` (set in admin, e.g. 2), trial behavior (card-less 14 days as advertised), regional price tiers, tax approach.
 6. Start Phase 0, then Phase 1.

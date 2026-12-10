@@ -44,7 +44,10 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 | 2026-12-10 | Cloudinary env vars are optional (only `/api/upload` needs them), so seeds and auth run without them. |
 | 2026-12-10 | Prices and amounts are stored in minor units; `provider: "manual"` marks admin-granted subscriptions. |
 | 2026-12-10 | Google login moved from Phase 6 to Phase 1 (Auth v2). |
-| open | Razorpay vs Stripe split, tax approach, regional price tiers, trial behavior (decide before Phase 10). |
+| 2026-12-10 | Base currency is USD (`regions: ["default"]`). Countries without their own price row see USD. |
+| 2026-12-10 | Provider routing by charge currency: INR goes to Razorpay; USD, AED, EUR, GBP go to Stripe. |
+| 2026-12-10 | Price rows: USD (default), INR (IN), AED (AE). Prices are set manually in admin, never auto-converted. |
+| open | Pro draft prices (USD 5, INR 49, AED 4) need owner confirmation; tax approach (Stripe Tax or Merchant of Record); regional price tiers beyond the first rows; trial behavior. Decide before Phase 10. |
 
 ---
 
@@ -167,6 +170,7 @@ Notes:
 - [ ] Enforce `maxLinks` and other limits in link/theme/domain code paths
 - [ ] Downgrade handling, trial logic, trial-expiry cron
 - [ ] `GET /api/billing/plans`, `GET /api/public/plans` (country-based currency)
+- [ ] Price rows: USD (default), INR (IN), AED (AE); other countries fall back to USD
 - [ ] Pricing page from API; dashboard usage meter ("2 of 2 links")
 - [ ] `POST /api/admin/users/[id]/grant-plan`
 
@@ -208,7 +212,7 @@ Notes:
 - [ ] Indexes review, public page caching, backups, `npm audit`, staging env
 
 ## Phase 10 - Payments
-- [ ] Provider split and tax decision
+- [~] Provider routing decided (INR -> Razorpay, other currencies -> Stripe); tax decision open
 - [ ] `PaymentProvider` abstraction (Razorpay, Stripe)
 - [ ] `/api/billing/*` (checkout, verify, portal, change-plan, cancel, resume, coupon, invoices, start-trial)
 - [ ] `/api/webhooks/razorpay`, `/api/webhooks/stripe`, `/api/cron/subscriptions`

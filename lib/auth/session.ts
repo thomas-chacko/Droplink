@@ -2,6 +2,7 @@ import type { NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 
 export const SESSION_COOKIE = "droplink_session";
+export const REFRESH_COOKIE = "droplink_refresh";
 
 const baseOptions = {
     httpOnly: true,
@@ -10,17 +11,20 @@ const baseOptions = {
     path: "/",
 };
 
-export function setSessionCookie(response: NextResponse, token: string) {
-    // Cookie lifetime follows the JWT's own expiry.
+function getMaxAge(token: string): number | undefined {
     const decoded = jwt.decode(token);
     const exp = typeof decoded === "object" && decoded !== null ? decoded.exp : undefined;
-    const maxAge = exp ? Math.max(exp - Math.floor(Date.now() / 1000), 0) : undefined;
+    return exp ? Math.max(exp - Math.floor(Date.now() / 1000), 0) : undefined;
+}
 
-    response.cookies.set(SESSION_COOKIE, token, { ...baseOptions, maxAge });
+export function setAuthCookies(response: NextResponse, accessToken: string, refreshToken: string) {
+    response.cookies.set(SESSION_COOKIE, accessToken, { ...baseOptions, maxAge: getMaxAge(accessToken) });
+    response.cookies.set(REFRESH_COOKIE, refreshToken, { ...baseOptions, maxAge: getMaxAge(refreshToken) });
     return response;
 }
 
-export function clearSessionCookie(response: NextResponse) {
+export function clearAuthCookies(response: NextResponse) {
     response.cookies.set(SESSION_COOKIE, "", { ...baseOptions, maxAge: 0 });
+    response.cookies.set(REFRESH_COOKIE, "", { ...baseOptions, maxAge: 0 });
     return response;
 }

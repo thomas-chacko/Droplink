@@ -24,7 +24,8 @@ export interface User {
     name?: string
     theme?: Theme
     email: string
-    password: string
+    password?: string
+    googleId?: string
     avatar?: string
     coverImage?: string
     bio?: string

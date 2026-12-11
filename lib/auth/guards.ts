@@ -3,7 +3,7 @@ import { isValidObjectId } from "mongoose";
 import type { UserRole, UserStatus } from "@/constants/enums";
 import { forbidden, unauthorized } from "@/lib/errors";
 import { SESSION_COOKIE } from "@/lib/auth/session";
-import { verifyToken } from "@/lib/jwt";
+import { verifyAccessToken } from "@/lib/jwt";
 import connectDB from "@/server/db/connection";
 import UserModel from "@/server/models/User";
 
@@ -19,7 +19,7 @@ export const isBlocked = (status: UserStatus) => BLOCKED_STATUSES.includes(statu
 // Role and status come from the DB on every request, so a demoted or blocked user loses access before the token expires.
 export async function requireAuth(request: NextRequest): Promise<AuthContext> {
     const token = request.cookies.get(SESSION_COOKIE)?.value;
-    const payload = token ? verifyToken(token) : null;
+    const payload = token ? verifyAccessToken(token) : null;
 
     if (!payload || !isValidObjectId(payload.userId)) {
         throw unauthorized("Unauthorized", "UNAUTHORIZED");

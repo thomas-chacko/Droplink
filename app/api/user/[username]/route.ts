@@ -14,8 +14,8 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
 
         const user = await UserModel.findOne({ username: username.toLowerCase() }, { password: 0, email: 0 });
 
-        // Private, blocked, and deleted profiles all return the same 404.
-        if (!user || !user.settings?.isPublic || isBlocked(user.status) || user.deletedAt) {
+        // Private, unverified, blocked, and deleted profiles all return the same 404.
+        if (!user || !user.emailVerified || !user.settings?.isPublic || isBlocked(user.status) || user.deletedAt) {
             throw notFound("User not found", "NOT_FOUND");
         }
 

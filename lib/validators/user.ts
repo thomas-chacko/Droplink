@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { usernameSchema } from "@/lib/validators/auth";
 
 const optionalUrl = z.union([z.url().max(2048), z.literal("")]).optional();
 
@@ -18,6 +19,7 @@ const settingsSchema = z.object({
 
 // Unknown keys (role, plan, password, status, ...) are stripped, never written.
 export const updateUserSchema = z.object({
+    username: usernameSchema.optional(),
     name: z.union([z.string().trim().min(3).max(30), z.literal("")]).optional(),
     bio: z.string().trim().max(300).optional(),
     location: z.string().trim().max(100).optional(),

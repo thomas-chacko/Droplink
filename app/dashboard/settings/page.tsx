@@ -1,27 +1,172 @@
 'use client';
 
-import { User, Lock, Bell, Trash2, Mail, Globe, Eye, EyeOff } from 'lucide-react';
-import { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import {
+  User,
+  Lock,
+  Trash2,
+  Eye,
+  EyeOff,
+  Monitor,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+} from 'lucide-react';
+import { authServices, SessionItem } from '@/services/authServices';
+import { userServices } from '@/services/userServices';
 import { useAuthStore } from '@/store/useAuthStore';
+import type { ApiErrorLike } from '@/types/api-error';
 
 export default function SettingsPage() {
-  const { user } = useAuthStore();
+  const router = useRouter();
+  const { user, updateUser, clearAuth } = useAuthStore();
+
+  const [username, setUsername] = useState(user?.username || '');
+  const [usernameStatus, setUsernameStatus] = useState<{
+    checking: boolean;
+    available?: boolean;
+    reason?: string;
+  }>({ checking: false });
+  const [savingAccount, setSavingAccount] = useState(false);
+  const [accountMessage, setAccountMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
   const [showPassword, setShowPassword] = useState(false);
-  const [notifications, setNotifications] = useState({
-    email: true,
-    marketing: false,
-  });
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [savingPassword, setSavingPassword] = useState(false);
+  const [passwordMessage, setPasswordMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const [sessions, setSessions] = useState<SessionItem[]>([]);
+  const [loadingSessions, setLoadingSessions] = useState(true);
+  const [revokingId, setRevokingId] = useState<string | null>(null);
+
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    if (user?.username) {
+      setUsername(user.username);
+    }
+  }, [user?.username]);
+
+  useEffect(() => {
+    let active = true;
+    authServices
+      .getSessions()
+      .then((res) => {
+        if (active && res.success) setSessions(res.data);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingSessions(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const trimmed = username.trim().toLowerCase();
+    if (!trimmed || trimmed === user?.username) {
+      setUsernameStatus({ checking: false });
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      setUsernameStatus({ checking: true });
+      try {
+        const res = await userServices.checkUsernameAvailable(trimmed);
+        setUsernameStatus({
+          checking: false,
+          available: res.data.available,
+          reason: res.data.reason,
+        });
+      } catch {
+        setUsernameStatus({ checking: false });
+      }
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [username, user?.username]);
+
+  const handleSaveAccount = async () => {
+    setAccountMessage(null);
+    setSavingAccount(true);
+    try {
+      const res = await userServices.updateMe({ username: username.trim().toLowerCase() });
+      if (res.success && res.data) {
+        updateUser({ username: res.data.username });
+        setAccountMessage({ type: 'success', text: 'Account settings saved.' });
+      }
+    } catch (err) {
+      const apiError = err as ApiErrorLike;
+      setAccountMessage({
+        type: 'error',
+        text: apiError.response?.data?.message || 'Failed to update account.',
+      });
+    } finally {
+      setSavingAccount(false);
+    }
+  };
+
+  const handleChangePassword = async () => {
+    setPasswordMessage(null);
+    if (newPassword.length < 6) {
+      setPasswordMessage({ type: 'error', text: 'New password must be at least 6 characters.' });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordMessage({ type: 'error', text: 'New passwords do not match.' });
+      return;
+    }
+
+    setSavingPassword(true);
+    try {
+      const res = await authServices.changePassword({
+        ...(currentPassword ? { currentPassword } : {}),
+        newPassword,
+      });
+      setPasswordMessage({ type: 'success', text: res.message || 'Password updated successfully.' });
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (err) {
+      const apiError = err as ApiErrorLike;
+      setPasswordMessage({
+        type: 'error',
+        text: apiError.response?.data?.message || 'Failed to update password.',
+      });
+    } finally {
+      setSavingPassword(false);
+    }
+  };
+
+  const handleRevokeSession = async (id: string) => {
+    setRevokingId(id);
+    try {
+      await authServices.revokeSession(id);
+      setSessions((prev) => prev.filter((s) => s.id !== id));
+    } finally {
+      setRevokingId(null);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    setDeleting(true);
+    try {
+      await userServices.deleteMe();
+      clearAuth();
+      router.push('/login');
+    } catch {
+      setDeleting(false);
+    }
+  };
 
   return (
     <div className="space-y-8">
-      {/* Header */}
-      {/* <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold text-white">Settings</h2>
-          <p className="text-slate-400">Manage your account settings and preferences</p>
-        </div>
-      </div> */}
-
       {/* Account Information */}
       <div className="bg-[#1E293B]/50 backdrop-blur-sm rounded-xl border border-white/5 overflow-hidden">
         <div className="p-6 border-b border-white/5">
@@ -33,24 +178,65 @@ export default function SettingsPage() {
           </div>
         </div>
         <div className="p-6 space-y-4">
+          {accountMessage && (
+            <div
+              className={`flex items-center gap-2 p-3 rounded-lg text-sm ${
+                accountMessage.type === 'success'
+                  ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                  : 'bg-red-500/15 text-red-300 border border-red-500/30'
+              }`}
+            >
+              {accountMessage.type === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0" />
+              )}
+              <span>{accountMessage.text}</span>
+            </div>
+          )}
+
           <div className="grid md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">Username</label>
               <input
                 type="text"
-                defaultValue={user?.username || ''}
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
                 className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
               />
-              <p className="text-xs text-slate-500 mt-1">Your profile will be available at droplink.com/{user?.username || 'username'}</p>
+              {usernameStatus.checking && (
+                <p className="text-xs text-slate-400 mt-1">Checking availability...</p>
+              )}
+              {!usernameStatus.checking && usernameStatus.available === true && (
+                <p className="text-xs text-emerald-400 mt-1">Username is available</p>
+              )}
+              {!usernameStatus.checking && usernameStatus.available === false && (
+                <p className="text-xs text-red-400 mt-1">{usernameStatus.reason || 'Username is unavailable'}</p>
+              )}
             </div>
 
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">Email Address</label>
-              <input
-                type="email"
-                defaultValue={user?.email || ''}
-                className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
-              />
+              <div className="flex items-center gap-2">
+                <input
+                  type="email"
+                  value={user?.email || ''}
+                  disabled
+                  className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-lg text-slate-400 cursor-not-allowed"
+                />
+                {user?.emailVerified ? (
+                  <span className="shrink-0 text-xs bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full">
+                    Verified
+                  </span>
+                ) : (
+                  <Link
+                    href="/verify-email"
+                    className="shrink-0 text-xs bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-full hover:bg-amber-500/25"
+                  >
+                    Verify
+                  </Link>
+                )}
+              </div>
             </div>
           </div>
 
@@ -59,13 +245,19 @@ export default function SettingsPage() {
             <div className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-lg text-white flex items-center justify-between">
               <span>{user?.isPremium ? 'Premium Account' : 'Free Account'}</span>
               {!user?.isPremium && (
-                <span className="text-xs bg-blue-600 px-3 py-1 rounded-full">Upgrade Available</span>
+                <span className="text-xs bg-blue-600 px-3 py-1 rounded-full">Upgrade Coming Soon</span>
               )}
             </div>
           </div>
 
           <div className="pt-2">
-            <button className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium rounded-lg transition-all shadow-lg shadow-blue-900/20">
+            <button
+              type="button"
+              onClick={handleSaveAccount}
+              disabled={savingAccount || usernameStatus.available === false}
+              className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-medium rounded-lg transition-all shadow-lg shadow-blue-900/20 inline-flex items-center gap-2"
+            >
+              {savingAccount && <Loader2 className="w-4 h-4 animate-spin" />}
               Save Changes
             </button>
           </div>
@@ -83,15 +275,35 @@ export default function SettingsPage() {
           </div>
         </div>
         <div className="p-6 space-y-4">
+          {passwordMessage && (
+            <div
+              className={`flex items-center gap-2 p-3 rounded-lg text-sm ${
+                passwordMessage.type === 'success'
+                  ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                  : 'bg-red-500/15 text-red-300 border border-red-500/30'
+              }`}
+            >
+              {passwordMessage.type === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0" />
+              )}
+              <span>{passwordMessage.text}</span>
+            </div>
+          )}
+
           <div>
             <label className="block text-sm font-medium text-slate-300 mb-2">Current Password</label>
             <div className="relative">
               <input
                 type={showPassword ? 'text' : 'password'}
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Enter current password"
                 className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all pr-12"
               />
               <button
+                type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
               >
@@ -105,6 +317,8 @@ export default function SettingsPage() {
               <label className="block text-sm font-medium text-slate-300 mb-2">New Password</label>
               <input
                 type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Enter new password"
                 className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
               />
@@ -114,6 +328,8 @@ export default function SettingsPage() {
               <label className="block text-sm font-medium text-slate-300 mb-2">Confirm New Password</label>
               <input
                 type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Confirm new password"
                 className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
               />
@@ -121,63 +337,66 @@ export default function SettingsPage() {
           </div>
 
           <div className="pt-2">
-            <button className="px-6 py-2.5 bg-purple-600 hover:bg-purple-500 text-white font-medium rounded-lg transition-all shadow-lg shadow-purple-900/20">
+            <button
+              type="button"
+              onClick={handleChangePassword}
+              disabled={savingPassword}
+              className="px-6 py-2.5 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white font-medium rounded-lg transition-all shadow-lg shadow-purple-900/20 inline-flex items-center gap-2"
+            >
+              {savingPassword && <Loader2 className="w-4 h-4 animate-spin" />}
               Update Password
             </button>
           </div>
         </div>
       </div>
 
-      {/* Notifications */}
+      {/* Active Sessions */}
       <div className="bg-[#1E293B]/50 backdrop-blur-sm rounded-xl border border-white/5 overflow-hidden">
         <div className="p-6 border-b border-white/5">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-emerald-500/10 rounded-lg">
-              <Bell className="w-5 h-5 text-emerald-400" />
+              <Monitor className="w-5 h-5 text-emerald-400" />
             </div>
-            <h3 className="text-lg font-semibold text-white">Notifications</h3>
+            <h3 className="text-lg font-semibold text-white">Active Sessions</h3>
           </div>
         </div>
-        <div className="p-6 space-y-4">
-          <div className="flex items-center justify-between p-4 bg-[#0B1120]/50 rounded-lg border border-white/5">
-            <div className="flex items-center gap-3">
-              <Mail className="w-5 h-5 text-slate-400" />
-              <div>
-                <p className="text-sm font-medium text-white">Email Notifications</p>
-                <p className="text-xs text-slate-500">Receive email updates about your account</p>
-              </div>
-            </div>
-            <button
-              onClick={() => setNotifications({ ...notifications, email: !notifications.email })}
-              className={`relative w-12 h-6 rounded-full transition-colors ${notifications.email ? 'bg-blue-600' : 'bg-slate-700'
-                }`}
-            >
+        <div className="p-6 space-y-3">
+          {loadingSessions ? (
+            <p className="text-sm text-slate-400">Loading sessions...</p>
+          ) : sessions.length === 0 ? (
+            <p className="text-sm text-slate-400">No active sessions found.</p>
+          ) : (
+            sessions.map((session) => (
               <div
-                className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${notifications.email ? 'translate-x-6' : 'translate-x-0'
-                  }`}
-              ></div>
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between p-4 bg-[#0B1120]/50 rounded-lg border border-white/5">
-            <div className="flex items-center gap-3">
-              <Globe className="w-5 h-5 text-slate-400" />
-              <div>
-                <p className="text-sm font-medium text-white">Marketing Emails</p>
-                <p className="text-xs text-slate-500">Receive tips, updates and special offers</p>
+                key={session.id}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-[#0B1120]/50 rounded-lg border border-white/5"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-medium text-white truncate">{session.userAgent}</p>
+                    {session.isCurrent && (
+                      <span className="shrink-0 text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-semibold">
+                        Current
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    IP: {session.ip} · Signed in {new Date(session.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+                {!session.isCurrent && (
+                  <button
+                    type="button"
+                    onClick={() => handleRevokeSession(session.id)}
+                    disabled={revokingId === session.id}
+                    className="shrink-0 px-3 py-1.5 bg-white/5 hover:bg-red-500/20 text-slate-300 hover:text-red-300 text-xs font-medium rounded-lg border border-white/10 transition"
+                  >
+                    {revokingId === session.id ? 'Revoking...' : 'Revoke'}
+                  </button>
+                )}
               </div>
-            </div>
-            <button
-              onClick={() => setNotifications({ ...notifications, marketing: !notifications.marketing })}
-              className={`relative w-12 h-6 rounded-full transition-colors ${notifications.marketing ? 'bg-blue-600' : 'bg-slate-700'
-                }`}
-            >
-              <div
-                className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${notifications.marketing ? 'translate-x-6' : 'translate-x-0'
-                  }`}
-              ></div>
-            </button>
-          </div>
+            ))
+          )}
         </div>
       </div>
 
@@ -192,16 +411,41 @@ export default function SettingsPage() {
           </div>
         </div>
         <div className="p-6 space-y-4">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <p className="text-sm font-medium text-white mb-1">Delete Account</p>
               <p className="text-xs text-slate-400">
-                Once you delete your account, there is no going back. Please be certain.
+                Once you delete your account, your profile is hidden and all sessions are revoked.
               </p>
             </div>
-            <button className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-sm font-medium rounded-lg transition-all whitespace-nowrap">
-              Delete Account
-            </button>
+            {confirmDelete ? (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  disabled={deleting}
+                  className="px-3 py-2 bg-white/5 hover:bg-white/10 text-white text-sm rounded-lg"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDeleteAccount}
+                  disabled={deleting}
+                  className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-sm font-medium rounded-lg whitespace-nowrap"
+                >
+                  {deleting ? 'Deleting...' : 'Confirm Delete'}
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(true)}
+                className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-sm font-medium rounded-lg transition-all whitespace-nowrap"
+              >
+                Delete Account
+              </button>
+            )}
           </div>
         </div>
       </div>

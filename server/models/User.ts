@@ -95,8 +95,13 @@ const UsersSchema = new Schema<User>({
     },
     password: {
         type: String,
-        required: true,
+        required: false,
         minlength: 6
+    },
+    googleId: {
+        type: String,
+        unique: true,
+        sparse: true
     },
     avatar: {
         type: String,

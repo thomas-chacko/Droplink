@@ -6,6 +6,7 @@ export interface User {
     username: string;
     email: string;
     isPremium: boolean;
+    emailVerified: boolean;
     role: UserRole;
     plan: PlanKey;
     status: UserStatus;

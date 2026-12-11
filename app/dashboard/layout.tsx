@@ -183,6 +183,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
                     {/* Page Content */}
                     <div className="flex-1 overflow-y-auto p-6 md:p-8 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
+                        {user && !user.emailVerified && (
+                            <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+                                <span>
+                                    Your email is not verified yet. Verify your email to publish your public profile.
+                                </span>
+                                <Link
+                                    href="/verify-email"
+                                    className="shrink-0 rounded-lg bg-amber-400 px-3.5 py-1.5 font-semibold text-slate-950 hover:bg-amber-300 transition text-center"
+                                >
+                                    Verify email
+                                </Link>
+                            </div>
+                        )}
                         {/* <div className="max-w-6xl mx-auto"> */}
                         {children}
                         {/* </div> */}

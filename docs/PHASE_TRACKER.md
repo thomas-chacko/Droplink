@@ -8,18 +8,18 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 
 | Item | Value |
 |---|---|
-| Current phase | **Phase 0 - Foundation and security fixes** (exit criteria review) |
-| Current step | Phase 0 exit review done; next is **Phase 1 - Auth v2** |
-| Last completed step | 0D - Frontend auth and role refactor |
+| Current phase | **Phase 1 - Auth v2** |
+| Current step | Phase 1 implementation complete; ready for **Phase 2 - Core creator product** |
+| Last completed step | Phase 1 - Auth v2 |
 | Payments | Last phase (10); not before Phase 9 |
-| Last updated | 2026-12-10 |
+| Last updated | 2026-12-11 |
 
 ## Phase overview
 
 | Phase | Name | Status | Progress |
 |---|---|---|---|
-| 0 | Foundation and security fixes | In progress | 0A-0D done; exit criteria review pending |
-| 1 | Auth v2 | Not started | |
+| 0 | Foundation and security fixes | Done | 0A-0D and exit criteria complete |
+| 1 | Auth v2 | Done | Implemented (Brevo prod SMTP keys pending owner) |
 | 2 | Core creator product | Not started | |
 | 3 | Plans, limits, price data | Not started | |
 | 4 | Admin panel | Not started | |
@@ -165,20 +165,20 @@ Notes:
 ---
 
 ## Phase 1 - Auth v2
-- [ ] Refresh token rotation (`RefreshToken` in use), access token short-lived
-- [ ] `POST /api/auth/refresh`
-- [ ] `POST /api/auth/verify-email` (6-digit code), `POST /api/auth/resend-verification` (flow in PROJECT_PLAN section 6.3)
-- [ ] `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `POST /api/auth/change-password`
-- [ ] `GET /api/auth/sessions`, `DELETE /api/auth/sessions/[id]`
-- [ ] `GET/PUT/DELETE /api/me`
-- [ ] `GET /api/me/username-available`
-- [ ] MongoDB-backed rate limiter (`lib/rate-limit.ts`) on login/signup/forgot-password
-- [ ] Email sending via Nodemailer SMTP (Mailpit locally, Brevo in production) + templates (verify code, reset)
+- [x] Refresh token rotation (`RefreshToken` in use), access token short-lived (`JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET`)
+- [x] `POST /api/auth/refresh` (with token family reuse detection)
+- [x] `POST /api/auth/verify-email` (6-digit code), `POST /api/auth/resend-verification` (flow in PROJECT_PLAN section 6.3)
+- [x] `POST /api/auth/forgot-password`, `POST /api/auth/reset-password`, `POST /api/auth/change-password`
+- [x] `GET /api/auth/sessions`, `DELETE /api/auth/sessions/[id]`
+- [x] `GET/PUT/DELETE /api/me`
+- [x] `GET /api/me/username-available`
+- [x] MongoDB-backed rate limiter (`lib/rate-limit.ts`) on login/signup/forgot-password/resend-verification
+- [x] Email sending via Nodemailer SMTP (Mailpit locally, Brevo in production) + templates (verify code, reset)
 - [ ] Owner: create Brevo account, verify sender, put `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` in `.env.local`
-- [ ] `VerificationToken.attempts` field; codes hashed with `EMAIL_VERIFY_SECRET`, 10-minute expiry, 5-attempt lock
-- [ ] Unverified users: public page hidden and `isPublic` toggle blocked until `emailVerified`
-- [ ] Pages: verify-email, forgot-password, reset-password; update login/signup
-- [ ] Optional Google login (`GET /api/auth/google`, `/api/auth/google/callback`, `User.googleId`, password optional for Google-only accounts)
+- [x] `VerificationToken.attempts` field; codes hashed with `EMAIL_VERIFY_SECRET`, 10-minute expiry, 5-attempt lock
+- [x] Unverified users: public page hidden and `isPublic` toggle blocked until `emailVerified`
+- [x] Pages: verify-email, forgot-password, reset-password; update login/signup, dashboard banner, and settings
+- [x] Optional Google login (`GET /api/auth/google`, `/api/auth/google/callback`, `User.googleId`, password optional for Google-only accounts)
 
 ## Phase 2 - Core creator product
 - [ ] `PUT /api/links/reorder`, `PATCH /api/links/[id]/toggle`, `POST /api/links/[id]/duplicate`
@@ -305,3 +305,4 @@ Total handlers: 15 existing, about 108 new planned. New handlers are marked per 
 | 2026-12-10 | 0 exit | Curl as two new users (A and B): B GET/PUT/DELETE on A's link | 404 each; B's list is empty; A's GET/PUT 200; A's DELETE 200, second DELETE 404; anon GET 401. Test users removed from DB |
 | 2026-12-10 | 0 exit | `npx tsc --noEmit` and `npx eslint .` after lint cleanup | Exit 0 both; ESLint reports 0 problems |
 | 2026-12-10 | 0 exit | Curl smoke after edits: `/`, `/login`, `/signup` | 200 each; `/dashboard` 307 to `/login` as guest |
+| 2026-12-11 | 1 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |

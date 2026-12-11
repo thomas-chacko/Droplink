@@ -72,8 +72,8 @@ export default function SignupPage() {
         // Save auth data using service
         authServices.saveAuthData(data.user);
 
-        // Redirect to dashboard
-        router.push('/dashboard');
+        // Redirect to email verification
+        router.push('/verify-email');
       } else {
         setError(data.message || 'Signup failed. Please try again.');
         setIsLoading(false);
@@ -109,7 +109,9 @@ export default function SignupPage() {
               {/* Google Sign In */}
               <button
                 type="button"
-                onClick={() => router.push('/dashboard')}
+                onClick={() => {
+                  window.location.href = '/api/auth/google';
+                }}
                 className="w-full py-3 bg-white text-gray-900 font-semibold rounded-xl hover:bg-gray-100 transition shadow-lg hover:shadow-xl flex items-center justify-center gap-3 mb-6"
               >
                 <svg className="w-5 h-5" viewBox="0 0 24 24">

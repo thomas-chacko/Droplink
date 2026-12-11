@@ -7,6 +7,7 @@ interface UserLike {
     role: UserRole;
     plan: PlanKey;
     status: UserStatus;
+    emailVerified: boolean;
     isPremium: boolean;
 }
 
@@ -17,5 +18,6 @@ export const toAuthUser = (user: UserLike) => ({
     role: user.role,
     plan: user.plan,
     status: user.status,
+    emailVerified: Boolean(user.emailVerified),
     isPremium: user.isPremium,
 });

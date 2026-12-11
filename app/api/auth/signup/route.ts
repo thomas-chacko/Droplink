@@ -1,16 +1,25 @@
 import { NextResponse } from "next/server";
-import connectDB from "@/server/db/connection";
-import UserModel from "@/server/models/User";
+import { verificationCodeEmail } from "@/emails/templates";
 import { hashPassword } from "@/lib/bcrypt";
+import { sendEmail } from "@/lib/email";
 import { conflict, handleError } from "@/lib/errors";
-import { setSessionCookie } from "@/lib/auth/session";
-import { generateToken } from "@/lib/jwt";
+import { setAuthCookies } from "@/lib/auth/session";
+import { createEmailVerificationCode, issueSessionTokens } from "@/lib/auth/tokens";
+import { enforceRateLimit, getClientIp } from "@/lib/rate-limit";
 import { toAuthUser } from "@/lib/users/serialize";
 import { signupSchema } from "@/lib/validators/auth";
 import { parseBody } from "@/lib/validators/common";
+import connectDB from "@/server/db/connection";
+import UserModel from "@/server/models/User";
 
 export async function POST(req: Request) {
     try {
+        const ip = getClientIp(req);
+        await enforceRateLimit(
+            { key: `signup:${ip}`, limit: 5, windowSeconds: 3600 },
+            "Too many signup attempts. Please try again later."
+        );
+
         const { username, email, password } = await parseBody(req, signupSchema);
         await connectDB();
 
@@ -24,19 +33,31 @@ export async function POST(req: Request) {
             username,
             email,
             password: await hashPassword(password),
+            emailVerified: false,
+            settings: { isPublic: false },
         });
 
-        const token = generateToken({ userId: newUser._id.toString(), role: newUser.role });
+        try {
+            const code = await createEmailVerificationCode(newUser._id.toString());
+            const template = verificationCodeEmail({ username: newUser.username, code });
+            await sendEmail({ to: newUser.email, ...template });
+        } catch (emailError) {
+            // Do not fail account creation if SMTP is temporarily unavailable; user can resend from /verify-email.
+            console.error("Failed to send verification email on signup:", emailError);
+        }
 
-        // Top-level user is read by services/authServices.ts; do not wrap in data. The token only travels in the cookie.
-        const response = NextResponse.json({
-            success: true,
-            message: "User registered successfully",
-            user: toAuthUser(newUser),
-        }, {
-            status: 201
-        });
-        return setSessionCookie(response, token);
+        const { accessToken, refreshToken } = await issueSessionTokens(newUser, req);
+
+        // Top-level user is read by services/authServices.ts; do not wrap in data.
+        const response = NextResponse.json(
+            {
+                success: true,
+                message: "User registered successfully",
+                user: toAuthUser(newUser),
+            },
+            { status: 201 }
+        );
+        return setAuthCookies(response, accessToken, refreshToken);
     } catch (error) {
         return handleError(error);
     }

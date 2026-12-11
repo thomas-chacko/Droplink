@@ -44,6 +44,13 @@ export async function PUT(request: NextRequest, { params }: { params: Params }) 
         const data = await parseBody(request, updateUserSchema);
         await connectDB();
 
+        if (data.settings?.isPublic === true) {
+            const currentUser = await UserModel.findById(id).select("emailVerified");
+            if (currentUser && !currentUser.emailVerified) {
+                throw forbidden("Please verify your email before making your profile public", "EMAIL_NOT_VERIFIED");
+            }
+        }
+
         // Flatten settings into dotted paths so one setting does not overwrite the whole object.
         const { settings, ...fields } = data;
         const $set: Record<string, unknown> = { ...fields };

@@ -13,16 +13,20 @@ import {
   Loader2,
   CheckCircle2,
   AlertCircle,
+  Crown,
 } from 'lucide-react';
+import axiosInstance from '@/axios/config';
 import { authServices, SessionItem } from '@/services/authServices';
 import { formatDateDDMMYYYY } from '@/lib/date';
 import { userServices } from '@/services/userServices';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useToastStore } from '@/store/useToastStore';
 import type { ApiErrorLike } from '@/types/api-error';
 
 export default function SettingsPage() {
   const router = useRouter();
-  const { user, updateUser, clearAuth } = useAuthStore();
+  const { user, setUser, updateUser, clearAuth } = useAuthStore();
+  const { addToast } = useToastStore();
 
   const [username, setUsername] = useState(user?.username || '');
   const [isPublic, setIsPublic] = useState(true);
@@ -47,6 +51,8 @@ export default function SettingsPage() {
 
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [confirmCancelPlan, setConfirmCancelPlan] = useState(false);
+  const [cancelingPlan, setCancelingPlan] = useState(false);
 
   useEffect(() => {
     if (user?.username) {
@@ -295,16 +301,6 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-2">Account Type</label>
-            <div className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-lg text-white flex items-center justify-between">
-              <span>{user?.isPremium ? 'Premium Account' : 'Free Account'}</span>
-              {!user?.isPremium && (
-                <span className="text-xs bg-blue-600 px-3 py-1 rounded-full">Upgrade Coming Soon</span>
-              )}
-            </div>
-          </div>
-
           <div className="pt-2">
             <button
               type="button"
@@ -451,6 +447,110 @@ export default function SettingsPage() {
                 )}
               </div>
             ))
+          )}
+        </div>
+      </div>
+
+      {/* Plan & Subscription */}
+      <div className="bg-[#1E293B]/50 backdrop-blur-sm rounded-xl border border-white/5 overflow-hidden">
+        <div className="p-6 border-b border-white/5">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-purple-500/10 rounded-lg">
+              <Crown className="w-5 h-5 text-purple-400" />
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold text-white">Plan &amp; Subscription</h3>
+              <p className="text-xs text-slate-400">Manage your active plan or trial</p>
+            </div>
+          </div>
+        </div>
+        <div className="p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold text-white uppercase">
+                  {user?.plan || 'free'} Plan
+                </span>
+                {Boolean(user?.isPremium || (user?.plan && user.plan !== 'free')) && user?.trialEndsAt && (
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 font-semibold">
+                    FREE TRIAL
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-slate-400 mt-1">
+                {Boolean(user?.isPremium || (user?.plan && user.plan !== 'free'))
+                  ? user?.planExpiresAt
+                    ? `Active until ${formatDateDDMMYYYY(user.planExpiresAt)}. You can deactivate anytime.`
+                    : 'Active paid plan. You can deactivate anytime.'
+                  : user?.trialEndsAt
+                    ? 'Your free trial has been used. Choose a paid plan to upgrade.'
+                    : 'You are on the Free plan.'}
+              </p>
+            </div>
+
+            {Boolean(user?.isPremium || (user?.plan && user.plan !== 'free')) ? (
+              confirmCancelPlan ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmCancelPlan(false)}
+                    disabled={cancelingPlan}
+                    className="px-3 py-2 bg-white/5 hover:bg-white/10 text-white text-xs sm:text-sm rounded-lg"
+                  >
+                    Keep Plan
+                  </button>
+                  <button
+                    type="button"
+                    disabled={cancelingPlan}
+                    onClick={async () => {
+                      setCancelingPlan(true);
+                      try {
+                        const res = await axiosInstance.post('/api/billing/cancel-plan');
+                        const data = res.data;
+                        if (data?.success && data.data?.user) {
+                          setUser(data.data.user);
+                          setConfirmCancelPlan(false);
+                          addToast(data.message || 'Plan deactivated', 'success');
+                        } else {
+                          addToast(data?.message || 'Failed to deactivate plan', 'error');
+                        }
+                      } catch (err) {
+                        const apiErr = err as ApiErrorLike;
+                        addToast(apiErr.response?.data?.message || 'Failed to deactivate plan', 'error');
+                      } finally {
+                        setCancelingPlan(false);
+                      }
+                    }}
+                    className="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-medium rounded-lg whitespace-nowrap disabled:opacity-50"
+                  >
+                    {cancelingPlan ? 'Deactivating...' : 'Confirm Deactivate'}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmCancelPlan(true)}
+                  className="px-4 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-sm font-medium rounded-lg transition whitespace-nowrap"
+                >
+                  Deactivate Plan
+                </button>
+              )
+            ) : (
+              <Link
+                href="/pricing"
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition whitespace-nowrap text-center"
+              >
+                View Plans
+              </Link>
+            )}
+          </div>
+
+          {confirmCancelPlan && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-200 leading-relaxed">
+              Deactivating immediately switches your account to the Free plan (2 active links, no
+              custom gradients). If you are on a free trial, you will not be able to claim the
+              free trial offer again.
+            </div>
           )}
         </div>
       </div>

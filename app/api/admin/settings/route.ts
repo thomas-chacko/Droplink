@@ -7,6 +7,7 @@ import { handleError } from "@/lib/errors";
 import { ok } from "@/lib/response";
 import { parseBody } from "@/lib/validators/common";
 import connectDB from "@/server/db/connection";
+import PlanModel from "@/server/models/Plan";
 import SettingModel from "@/server/models/Setting";
 
 const DEFAULT_SETTINGS = {
@@ -51,15 +52,23 @@ export async function PUT(request: NextRequest) {
         await connectDB();
 
         const entries = Object.entries(data);
-        await Promise.all(
-            entries.map(([key, value]) =>
+        await Promise.all([
+            ...entries.map(([key, value]) =>
                 SettingModel.updateOne(
                     { key },
                     { $set: { value, updatedBy: auth.userId } },
                     { upsert: true }
                 )
-            )
-        );
+            ),
+            ...(typeof data.defaultTrialDays === "number"
+                ? [
+                      PlanModel.updateMany(
+                          { key: { $in: ["pro", "business"] } },
+                          { $set: { trialDays: data.defaultTrialDays } }
+                      ),
+                  ]
+                : []),
+        ]);
 
         await writeAuditLog({
             auth,

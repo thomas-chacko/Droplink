@@ -148,23 +148,29 @@ export default function AdminUserDetailPage() {
       {/* Grant Plan */}
       <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-6 space-y-4">
         <h2 className="text-lg font-semibold text-white">Grant / Change Plan</h2>
-        <div className="grid sm:grid-cols-3 gap-3">
-          <select
-            value={grantPlan}
-            onChange={(e) => setGrantPlan(e.target.value as PlanKey)}
-            className="px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
-          >
-            {PLAN_KEYS.map((p) => (
-              <option key={p} value={p}>{p}</option>
-            ))}
-          </select>
-          <input
-            type="number"
-            placeholder="Duration days (optional)"
-            value={durationDays}
-            onChange={(e) => setDurationDays(e.target.value)}
-            className="px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
-          />
+        <div className="grid sm:grid-cols-3 gap-3 items-end">
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">Plan Tier</label>
+            <select
+              value={grantPlan}
+              onChange={(e) => setGrantPlan(e.target.value as PlanKey)}
+              className="w-full px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
+            >
+              {PLAN_KEYS.map((p) => (
+                <option key={p} value={p}>{p}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">Duration in Days (optional)</label>
+            <input
+              type="number"
+              placeholder="Leave blank for no expiry"
+              value={durationDays}
+              onChange={(e) => setDurationDays(e.target.value)}
+              className="w-full px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
+            />
+          </div>
           <button
             type="button"
             onClick={() =>
@@ -186,15 +192,23 @@ export default function AdminUserDetailPage() {
 
       {/* Limit Overrides */}
       <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-6 space-y-4">
-        <h2 className="text-lg font-semibold text-white">Per-User Limit Overrides</h2>
-        <div className="flex flex-wrap items-center gap-3">
-          <input
-            type="number"
-            placeholder="maxLinks override (-1 = unlimited)"
-            value={maxLinksOverride}
-            onChange={(e) => setMaxLinksOverride(e.target.value)}
-            className="px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white w-64"
-          />
+        <div>
+          <h2 className="text-lg font-semibold text-white">Per-User Limit Overrides</h2>
+          <p className="text-xs text-slate-400 mt-0.5">
+            Override the user&apos;s plan link limit (enter -1 for unlimited, or leave blank to use plan default).
+          </p>
+        </div>
+        <div className="flex flex-wrap items-end gap-3">
+          <div>
+            <label className="block text-xs text-slate-400 mb-1">Max Links Override</label>
+            <input
+              type="number"
+              placeholder="e.g. 10 or -1"
+              value={maxLinksOverride}
+              onChange={(e) => setMaxLinksOverride(e.target.value)}
+              className="px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white w-64"
+            />
+          </div>
           <button
             type="button"
             onClick={() =>

@@ -117,7 +117,10 @@ export default function AdminSettingsPage() {
         </label>
 
         <div>
-          <label className="block text-xs text-slate-400 mb-1">Default Trial Days</label>
+          <label className="block text-sm font-medium text-white mb-1">Default Trial Days</label>
+          <p className="text-xs text-slate-400 mb-2">
+            Number of free trial days applied to Pro &amp; Business plans across Pricing and Dashboard.
+          </p>
           <input
             type="number"
             value={defaultTrialDays}
@@ -127,13 +130,17 @@ export default function AdminSettingsPage() {
         </div>
 
         <div>
-          <label className="block text-xs text-slate-400 mb-1">
-            Extra Reserved Usernames (comma-separated)
+          <label className="block text-sm font-medium text-white mb-1">
+            Extra Reserved Usernames
           </label>
+          <p className="text-xs text-slate-400 mb-2">
+            Comma-separated usernames blocked from signup (e.g. brand names or internal routes).
+          </p>
           <textarea
             rows={3}
             value={reservedText}
             onChange={(e) => setReservedText(e.target.value)}
+            placeholder="support, billing, official"
             className="w-full px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
           />
         </div>
@@ -150,25 +157,36 @@ export default function AdminSettingsPage() {
 
       {user?.role === 'superadmin' && (
         <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-6 space-y-4">
-          <h2 className="text-lg font-semibold text-white">Admin Management (Superadmin)</h2>
+          <div>
+            <h2 className="text-lg font-semibold text-white">Admin Management (Superadmin)</h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Promote an existing registered user to Admin/Superadmin, or demote back to User.
+            </p>
+          </div>
 
-          <div className="grid sm:grid-cols-3 gap-3">
-            <input
-              type="email"
-              placeholder="User email..."
-              value={promoteEmail}
-              onChange={(e) => setPromoteEmail(e.target.value)}
-              className="px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
-            />
-            <select
-              value={promoteRole}
-              onChange={(e) => setPromoteRole(e.target.value as 'admin' | 'superadmin' | 'user')}
-              className="px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
-            >
-              <option value="admin">admin</option>
-              <option value="superadmin">superadmin</option>
-              <option value="user">user (demote)</option>
-            </select>
+          <div className="grid sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">User Email</label>
+              <input
+                type="email"
+                placeholder="user@example.com"
+                value={promoteEmail}
+                onChange={(e) => setPromoteEmail(e.target.value)}
+                className="w-full px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">Assign Role</label>
+              <select
+                value={promoteRole}
+                onChange={(e) => setPromoteRole(e.target.value as 'admin' | 'superadmin' | 'user')}
+                className="w-full px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
+              >
+                <option value="admin">admin</option>
+                <option value="superadmin">superadmin</option>
+                <option value="user">user (demote)</option>
+              </select>
+            </div>
             <button
               type="button"
               onClick={handleManageAdmin}

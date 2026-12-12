@@ -92,16 +92,17 @@ export default function AdminPlansPage() {
 
             <div className="grid sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Display Name</label>
+                <label className="block text-xs font-medium text-slate-300 mb-1">Display Name</label>
                 <input
                   type="text"
                   value={plan.name}
                   onChange={(e) => updatePlanState(plan._id, (p) => ({ ...p, name: e.target.value }))}
                   className="w-full px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
                 />
+                <p className="text-[11px] text-slate-500 mt-1">Shown on Pricing cards</p>
               </div>
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Trial Days</label>
+                <label className="block text-xs font-medium text-slate-300 mb-1">Trial Days</label>
                 <input
                   type="number"
                   value={plan.trialDays}
@@ -110,9 +111,10 @@ export default function AdminPlansPage() {
                   }
                   className="w-full px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
                 />
+                <p className="text-[11px] text-slate-500 mt-1">Free trial length (0 = no trial)</p>
               </div>
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Max Links (-1 = unlimited)</label>
+                <label className="block text-xs font-medium text-slate-300 mb-1">Max Links</label>
                 <input
                   type="number"
                   value={plan.limits.maxLinks}
@@ -124,6 +126,7 @@ export default function AdminPlansPage() {
                   }
                   className="w-full px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
                 />
+                <p className="text-[11px] text-slate-500 mt-1">Active links limit (-1 = unlimited)</p>
               </div>
             </div>
 

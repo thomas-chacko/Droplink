@@ -25,11 +25,14 @@ import {
   Sparkles,
   User,
   Users,
+  X,
 } from 'lucide-react';
 import axiosInstance from '@/axios/config';
 import { LIVE_URL } from '@/constants/constant';
 import { formatDateDDMMYYYY } from '@/lib/date';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useToastStore } from '@/store/useToastStore';
+import type { ApiErrorLike } from '@/types/api-error';
 
 interface ActivityItem {
   id: string;
@@ -64,12 +67,15 @@ function formatRelativeTime(iso: string): string {
 export default function DashboardPage() {
   const [copied, setCopied] = useState(false);
   const [startingTrial, setStartingTrial] = useState(false);
+  const [trialModalOpen, setTrialModalOpen] = useState(false);
   const [analytics, setAnalytics] = useState({ views: 0, clicks: 0, uniqueVisitors: 0, ctr: 0 });
   const [activity, setActivity] = useState<ActivityItem[]>([]);
   const [topLinks, setTopLinks] = useState<TopLink[]>([]);
   const [series, setSeries] = useState<SeriesPoint[]>([]);
+  const [proTrialDays, setProTrialDays] = useState<number>(14);
 
   const { user, setUser } = useAuthStore();
+  const { addToast } = useToastStore();
   const username = user?.username || 'user';
   const isPremium = user?.isPremium || false;
   const linkCount = user?.usage?.links ?? 0;
@@ -83,8 +89,9 @@ export default function DashboardPage() {
       axiosInstance.get('/api/analytics/activity'),
       axiosInstance.get('/api/analytics/links?range=7d'),
       axiosInstance.get('/api/analytics/timeseries?range=7d'),
+      axiosInstance.get('/api/public/plans'),
     ])
-      .then(([ovRes, actRes, linksRes, tsRes]) => {
+      .then(([ovRes, actRes, linksRes, tsRes, plansRes]) => {
         if (ovRes.data?.success && ovRes.data.data) {
           setAnalytics({
             views: ovRes.data.data.views ?? 0,
@@ -96,6 +103,12 @@ export default function DashboardPage() {
         if (actRes.data?.success) setActivity(actRes.data.data || []);
         if (linksRes.data?.success) setTopLinks(linksRes.data.data || []);
         if (tsRes.data?.success) setSeries(tsRes.data.data?.series || []);
+        if (plansRes.data?.success && Array.isArray(plansRes.data.data?.plans)) {
+          const pro = plansRes.data.data.plans.find((p: { key: string; trialDays?: number }) => p.key === 'pro');
+          if (typeof pro?.trialDays === 'number') {
+            setProTrialDays(pro.trialDays);
+          }
+        }
       })
       .catch(() => {});
   }, []);
@@ -109,12 +122,19 @@ export default function DashboardPage() {
   const handleStartTrial = async () => {
     setStartingTrial(true);
     try {
-      const res = await fetch('/api/billing/start-trial', { method: 'POST', credentials: 'include' });
-      const data = await res.json();
-      if (data.success && user) {
-        setUser({ ...user, plan: 'pro', isPremium: true, trialEndsAt: data.data?.trialEndsAt });
+      const res = await axiosInstance.post('/api/billing/start-trial');
+      const data = res.data;
+      if (data?.success && data.data?.user) {
+        setUser(data.data.user);
+        addToast(data.message || 'Pro free trial activated!', 'success');
+      } else {
+        addToast(data?.message || 'Could not start free trial', 'error');
       }
+    } catch (err) {
+      const apiErr = err as ApiErrorLike;
+      addToast(apiErr.response?.data?.message || 'Failed to start free trial', 'error');
     } finally {
+      setTrialModalOpen(false);
       setStartingTrial(false);
     }
   };
@@ -394,20 +414,24 @@ export default function DashboardPage() {
               {!user?.trialEndsAt ? (
                 <button
                   type="button"
-                  onClick={handleStartTrial}
-                  disabled={startingTrial}
+                  onClick={() => setTrialModalOpen(true)}
+                  disabled={startingTrial || proTrialDays <= 0}
                   className="w-full py-2.5 bg-linear-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-sm font-semibold rounded-xl transition disabled:opacity-50"
                 >
-                  {startingTrial ? 'Starting Trial...' : 'Start 14-Day Free Trial'}
+                  {proTrialDays > 0 ? `Start ${proTrialDays}-Day Free Trial` : 'Trial Unavailable'}
                 </button>
               ) : (
-                <button
-                  type="button"
-                  disabled
-                  className="w-full py-2.5 bg-white/10 text-slate-300 text-sm font-semibold rounded-xl"
-                >
-                  Upgrade Coming Soon
-                </button>
+                <div className="space-y-2.5">
+                  <p className="text-xs text-slate-300">
+                    Free trial already used. Choose a paid plan to unlock Pro features.
+                  </p>
+                  <Link
+                    href="/pricing"
+                    className="block w-full py-2.5 text-center bg-white/10 hover:bg-white/15 text-white text-sm font-semibold rounded-xl transition"
+                  >
+                    View Paid Plans
+                  </Link>
+                </div>
               )}
             </div>
           ) : (
@@ -417,19 +441,98 @@ export default function DashboardPage() {
                   <Crown className="w-3.5 h-3.5" />
                   <span>{user?.plan} Plan</span>
                 </div>
-                <p className="text-xs text-slate-400 mt-1">All premium tools unlocked</p>
+                <p className="text-xs text-slate-400 mt-1">
+                  {user?.planExpiresAt
+                    ? `Active until ${formatDateDDMMYYYY(user.planExpiresAt)}`
+                    : 'All premium tools unlocked'}
+                </p>
               </div>
               <Link
                 href="/dashboard/settings"
-                className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white transition"
-                title="Settings"
+                className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 hover:text-white transition inline-flex items-center gap-1.5"
+                title="Manage or Cancel Plan"
               >
-                <Settings className="w-4 h-4" />
+                <Settings className="w-3.5 h-3.5" />
+                <span>Manage</span>
               </Link>
             </div>
           )}
         </div>
       </div>
+
+      {/* Free Trial Confirmation Modal */}
+      {trialModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => !startingTrial && setTrialModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-[#0F172A] border border-white/10 p-6 space-y-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center">
+                  <Crown className="w-5 h-5 text-blue-400" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-white">
+                    Start {proTrialDays}-Day Pro Trial?
+                  </h3>
+                  <p className="text-xs text-slate-400">One-time free trial, no card required</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setTrialModalOpen(false)}
+                disabled={startingTrial}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <ul className="space-y-2 text-sm text-slate-300 bg-[#0B1120]/70 border border-white/5 rounded-xl p-4">
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span>Unlimited links &amp; scheduled publishing</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span>Custom gradients, Pro themes &amp; remove branding</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span>90-day analytics &amp; CSV export</span>
+              </li>
+            </ul>
+
+            <p className="text-xs text-amber-300/90 leading-relaxed">
+              You can deactivate your trial anytime from Settings. Once deactivated or expired, the
+              free trial cannot be claimed again.
+            </p>
+
+            <div className="flex items-center justify-end gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setTrialModalOpen(false)}
+                disabled={startingTrial}
+                className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-sm text-slate-200 transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleStartTrial}
+                disabled={startingTrial}
+                className="px-5 py-2 rounded-xl bg-linear-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-sm font-semibold text-white transition disabled:opacity-50"
+              >
+                {startingTrial ? 'Activating...' : 'Confirm & Activate'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

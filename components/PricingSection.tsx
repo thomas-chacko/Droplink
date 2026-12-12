@@ -169,7 +169,9 @@ export default function PricingSection() {
             plan.key === 'free'
               ? 'Get Started'
               : plan.key === 'pro'
-                ? `Start ${plan.trialDays || 14}-Day Free Trial`
+                ? plan.trialDays > 0
+                  ? `Start ${plan.trialDays}-Day Free Trial`
+                  : 'Get Pro'
                 : 'Get Business';
 
           return (
@@ -237,11 +239,18 @@ export default function PricingSection() {
         })}
       </div>
 
-      <div className="text-center mt-16">
-        <p className="text-blue-200 text-lg">
-          All paid plans include a 14-day free trial. No credit card required.
-        </p>
-      </div>
+      {(() => {
+        const proTrialDays = plans.find((p) => p.key === 'pro')?.trialDays ?? 14;
+        return (
+          <div className="text-center mt-16">
+            <p className="text-blue-200 text-lg">
+              {proTrialDays > 0
+                ? `All paid plans include a ${proTrialDays}-day free trial. No credit card required.`
+                : 'Simple plans built for creators. Upgrade or cancel anytime.'}
+            </p>
+          </div>
+        );
+      })()}
     </section>
   );
 }

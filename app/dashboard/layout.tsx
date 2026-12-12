@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { User, Link as LinkIcon, Palette, LogOut, X, LayoutDashboard, Menu, Settings } from 'lucide-react';
+import { User, Link as LinkIcon, Palette, LogOut, X, LayoutDashboard, Menu, Settings, Shield } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -100,6 +100,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
                         <div className="space-y-1.5">
                             <p className="px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Account</p>
+                            {(user?.role === 'admin' || user?.role === 'superadmin') && (
+                                <Link
+                                    href="/admin"
+                                    onClick={() => setSidebarOpen(false)}
+                                    className="group flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-amber-300 hover:bg-amber-500/10 hover:text-amber-200"
+                                >
+                                    <Shield className="w-5 h-5 text-amber-400" />
+                                    <span className="font-medium">Admin Panel</span>
+                                </Link>
+                            )}
                             <Link
                                 href="/dashboard/settings"
                                 onClick={() => setSidebarOpen(false)}

@@ -18,6 +18,7 @@ import {
   X,
   Download,
   MapPin,
+  Flag,
   type LucideIcon,
 } from 'lucide-react';
 import Image from 'next/image';
@@ -79,6 +80,10 @@ export default function PublicProfileClient({
   const [copied, setCopied] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState('spam');
+  const [reportDetails, setReportDetails] = useState('');
+  const [reportMsg, setReportMsg] = useState('');
 
   useEffect(() => {
     fetch('/api/track/view', {
@@ -284,14 +289,94 @@ export default function PublicProfileClient({
       </div>
 
       {/* Footer */}
-      {!userData.settings?.hideBranding && (
-        <div className="text-center mt-12">
+      <div className="text-center mt-12 space-y-2">
+        {!userData.settings?.hideBranding && (
           <p className={`text-sm ${subtextClass}`}>
             Powered by{' '}
             <Link href="/" className="font-semibold hover:underline">
               Droplink
             </Link>
           </p>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            setReportMsg('');
+            setReportOpen(true);
+          }}
+          className={`text-xs opacity-60 hover:opacity-100 inline-flex items-center gap-1 ${subtextClass}`}
+        >
+          <Flag className="w-3 h-3" />
+          Report profile
+        </button>
+      </div>
+
+      {/* Report Modal */}
+      {reportOpen && (
+        <div
+          className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+          onClick={() => setReportOpen(false)}
+        >
+          <div
+            className="bg-slate-900 border border-white/10 rounded-2xl p-6 max-w-sm w-full text-white shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-lg">Report @{userData.username}</h3>
+              <button
+                type="button"
+                onClick={() => setReportOpen(false)}
+                className="text-slate-400 hover:text-white p-1 rounded-lg"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            {reportMsg ? (
+              <p className="text-sm text-emerald-300">{reportMsg}</p>
+            ) : (
+              <>
+                <select
+                  value={reportReason}
+                  onChange={(e) => setReportReason(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-800 border border-white/10 rounded-xl text-sm text-white"
+                >
+                  <option value="spam">Spam</option>
+                  <option value="phishing">Phishing / Scam</option>
+                  <option value="adult">Adult Content</option>
+                  <option value="illegal">Illegal Content</option>
+                  <option value="impersonation">Impersonation</option>
+                  <option value="other">Other</option>
+                </select>
+                <textarea
+                  rows={3}
+                  value={reportDetails}
+                  onChange={(e) => setReportDetails(e.target.value)}
+                  placeholder="Optional details..."
+                  className="w-full px-3 py-2 bg-slate-800 border border-white/10 rounded-xl text-sm text-white"
+                />
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const res = await fetch('/api/report', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        username: userData.username,
+                        reason: reportReason,
+                        details: reportDetails || undefined,
+                      }),
+                    });
+                    const json = await res.json();
+                    setReportMsg(json.message || 'Report submitted.');
+                    setReportDetails('');
+                  }}
+                  className="w-full py-2.5 bg-red-600 hover:bg-red-500 text-white font-semibold rounded-xl text-sm"
+                >
+                  Submit Report
+                </button>
+              </>
+            )}
+          </div>
         </div>
       )}
 

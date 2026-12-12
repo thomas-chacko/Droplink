@@ -45,11 +45,10 @@ export default function Footer() {
           <div>
             <h3 className="text-white font-bold text-lg mb-4">Product</h3>
             <ul className="space-y-3">
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">Features</Link></li>
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">Pricing</Link></li>
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">Templates</Link></li>
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">Integrations</Link></li>
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">Analytics</Link></li>
+              <li><Link href="/#features" className="text-blue-200 hover:text-yellow-400 transition">Features</Link></li>
+              <li><Link href="/pricing" className="text-blue-200 hover:text-yellow-400 transition">Pricing</Link></li>
+              <li><Link href="/dashboard/theme" className="text-blue-200 hover:text-yellow-400 transition">Templates</Link></li>
+              <li><Link href="/dashboard/analytics" className="text-blue-200 hover:text-yellow-400 transition">Analytics</Link></li>
             </ul>
           </div>
 
@@ -57,11 +56,9 @@ export default function Footer() {
           <div>
             <h3 className="text-white font-bold text-lg mb-4">Company</h3>
             <ul className="space-y-3">
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">About Us</Link></li>
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">Blog</Link></li>
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">Careers</Link></li>
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">Press Kit</Link></li>
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">Contact</Link></li>
+              <li><Link href="/about" className="text-blue-200 hover:text-yellow-400 transition">About Us</Link></li>
+              <li><Link href="/contact" className="text-blue-200 hover:text-yellow-400 transition">Contact</Link></li>
+              <li><Link href="/pricing" className="text-blue-200 hover:text-yellow-400 transition">Plans</Link></li>
             </ul>
           </div>
 
@@ -69,11 +66,9 @@ export default function Footer() {
           <div>
             <h3 className="text-white font-bold text-lg mb-4">Resources</h3>
             <ul className="space-y-3">
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">Help Center</Link></li>
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">Tutorials</Link></li>
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">Community</Link></li>
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">API Docs</Link></li>
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">Status</Link></li>
+              <li><Link href="/help" className="text-blue-200 hover:text-yellow-400 transition">Help Center</Link></li>
+              <li><Link href="/faq" className="text-blue-200 hover:text-yellow-400 transition">FAQs</Link></li>
+              <li><Link href="/dashboard/support" className="text-blue-200 hover:text-yellow-400 transition">Support Tickets</Link></li>
             </ul>
           </div>
 
@@ -81,11 +76,9 @@ export default function Footer() {
           <div>
             <h3 className="text-white font-bold text-lg mb-4">Support</h3>
             <ul className="space-y-3">
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">Contact Us</Link></li>
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">FAQs</Link></li>
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">Live Chat</Link></li>
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">Report Issue</Link></li>
-              <li><Link href="#" className="text-blue-200 hover:text-yellow-400 transition">Feedback</Link></li>
+              <li><Link href="/contact" className="text-blue-200 hover:text-yellow-400 transition">Contact Us</Link></li>
+              <li><Link href="/faq" className="text-blue-200 hover:text-yellow-400 transition">FAQs</Link></li>
+              <li><Link href="/help" className="text-blue-200 hover:text-yellow-400 transition">Help Center</Link></li>
             </ul>
           </div>
         </div>
@@ -113,11 +106,11 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-blue-300 text-sm">© 2024 Droplink. All rights reserved.</p>
+          <p className="text-blue-300 text-sm">© {new Date().getFullYear()} Droplink. All rights reserved.</p>
           <div className="flex gap-6 text-sm text-blue-200">
-            <Link href="#" className="hover:text-yellow-400 transition">Privacy Policy</Link>
-            <Link href="#" className="hover:text-yellow-400 transition">Terms of Service</Link>
-            <Link href="#" className="hover:text-yellow-400 transition">Cookie Policy</Link>
+            <Link href="/privacy" className="hover:text-yellow-400 transition">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-yellow-400 transition">Terms of Service</Link>
+            <Link href="/cookies" className="hover:text-yellow-400 transition">Cookie Policy</Link>
           </div>
         </div>
       </div>

@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { User, Link as LinkIcon, Palette, LogOut, X, LayoutDashboard, Menu, Settings, Shield, BarChart3, Globe } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { User, Link as LinkIcon, Palette, LogOut, X, LayoutDashboard, Menu, Settings, Shield, BarChart3, Globe, LifeBuoy } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -13,10 +13,23 @@ import { useAuthStore } from '@/store/useAuthStore';
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [logoutConformation, setLotoutConformation] = useState<boolean>(false);
+    const [announcements, setAnnouncements] = useState<Array<{ _id: string; title: string; body: string; type: string }>>([]);
 
     const pathname = usePathname();
     const router = useRouter();
     const { user } = useAuthStore();
+
+    useEffect(() => {
+        const audience = user?.plan || 'all';
+        fetch(`/api/public/announcements?audience=${encodeURIComponent(audience)}`)
+            .then((r) => r.json())
+            .then((json) => {
+                if (json.success && Array.isArray(json.data)) {
+                    setAnnouncements(json.data);
+                }
+            })
+            .catch(() => {});
+    }, [user?.plan]);
 
     const showLogoutConformation = () => {
         setLotoutConformation(true);
@@ -113,6 +126,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                 </Link>
                             )}
                             <Link
+                                href="/dashboard/support"
+                                onClick={() => setSidebarOpen(false)}
+                                className={`group flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${pathname === '/dashboard/support'
+                                    ? 'bg-slate-700 text-white'
+                                    : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                                    }`}
+                            >
+                                <LifeBuoy className="w-5 h-5 text-slate-500 group-hover:text-white transition-colors" />
+                                <span className="font-medium">Support</span>
+                            </Link>
+                            <Link
                                 href="/dashboard/settings"
                                 onClick={() => setSidebarOpen(false)}
                                 className={`group flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${pathname === '/dashboard/settings'
@@ -168,6 +192,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                     {pathname === '/dashboard/analytics' && 'Analytics'}
                                     {pathname === '/dashboard/theme' && 'Theme'}
                                     {pathname === '/dashboard/domains' && 'Domains'}
+                                    {pathname === '/dashboard/support' && 'Support'}
                                     {pathname === '/dashboard/settings' && 'Settings'}
                                 </h1>
                                 <div className="flex items-center gap-2 text-sm text-slate-400">
@@ -180,6 +205,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                         {pathname === '/dashboard/analytics' && 'Performance'}
                                         {pathname === '/dashboard/theme' && 'Customization'}
                                         {pathname === '/dashboard/domains' && 'Custom Domains'}
+                                        {pathname === '/dashboard/support' && 'Tickets'}
                                         {pathname === '/dashboard/settings' && 'Account'}
                                     </span>
                                 </div>
@@ -199,6 +225,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
                     {/* Page Content */}
                     <div className="flex-1 overflow-y-auto p-6 md:p-8 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
+                        {announcements.map((ann) => (
+                            <div
+                                key={ann._id}
+                                className="mb-4 rounded-xl border border-blue-500/30 bg-blue-500/10 px-4 py-3 text-sm text-blue-100"
+                            >
+                                <span className="font-semibold text-white">{ann.title}: </span>
+                                <span>{ann.body}</span>
+                            </div>
+                        ))}
                         {user && !user.emailVerified && (
                             <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
                                 <span>

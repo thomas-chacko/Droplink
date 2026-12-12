@@ -8,9 +8,9 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 
 | Item | Value |
 |---|---|
-| Current phase | **Phase 6 - Themes, SEO, domains** |
-| Current step | Phase 6 implementation complete; ready for **Phase 7 - Support, notifications, legal** |
-| Last completed step | Phase 6 - Themes, SEO, domains |
+| Current phase | **Phase 7 - Support, notifications, legal** |
+| Current step | Phase 7 implementation complete; ready for **Phase 8 - Business tier** |
+| Last completed step | Phase 7 - Support, notifications, legal |
 | Payments | Last phase (10); not before Phase 9 |
 | Last updated | 2026-12-12 |
 
@@ -25,7 +25,7 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 | 4 | Admin panel | Done | Complete |
 | 5 | Analytics | Done | Complete |
 | 6 | Themes, SEO, domains | Done | Complete |
-| 7 | Support, notifications, legal | Not started | |
+| 7 | Support, notifications, legal | Done | Complete |
 | 8 | Business tier | Not started | |
 | 9 | Hardening | Not started | |
 | 10 | Payments | Not started | |
@@ -219,10 +219,10 @@ Notes:
 - [x] Custom domains: `/api/domains*`, DNS TXT verification, host-to-username middleware rewrite (`proxy.ts`) + `/dashboard/domains`, `robots.ts` / `sitemap.ts` updates
 
 ## Phase 7 - Support, notifications, legal
-- [ ] `/api/contact`, `/api/report`, `/api/support/tickets*`, `/api/admin/tickets*`
-- [ ] `/api/admin/announcements`, `/api/public/announcements`
-- [ ] Email templates (welcome, trial ending)
-- [ ] Pages: Privacy, Terms, Cookies, About, FAQ, Help, Contact; fix footer links
+- [x] `/api/contact`, `/api/report`, `/api/support/tickets*`, `/api/admin/tickets*`
+- [x] `/api/admin/announcements`, `/api/public/announcements` (+ dashboard banners)
+- [x] Email templates (welcome, trial ending in `emails/templates.ts`)
+- [x] Pages: Privacy, Terms, Cookies, About, FAQ, Help, Contact; fixed footer links; dashboard Support & admin Tickets/Announcements UI
 
 ## Phase 8 - Business tier
 - [ ] Teams and invitations
@@ -311,3 +311,4 @@ Total handlers: 15 existing, about 108 new planned. New handlers are marked per 
 | 2026-12-12 | 4 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |
 | 2026-12-12 | 5 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |
 | 2026-12-12 | 6 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |
+| 2026-12-12 | 7 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |

@@ -16,6 +16,8 @@ import {
   X,
   Shield,
   Palette,
+  MessageSquare,
+  Megaphone,
 } from 'lucide-react';
 import RequireAuth from '@/components/RequireAuth';
 import { ADMIN_ROLES } from '@/constants/enums';
@@ -28,6 +30,8 @@ const NAV_ITEMS = [
   { href: '/admin/themes', icon: Palette, label: 'Themes' },
   { href: '/admin/links', icon: Link2, label: 'Links Moderation' },
   { href: '/admin/reports', icon: Flag, label: 'Reports' },
+  { href: '/admin/tickets', icon: MessageSquare, label: 'Tickets' },
+  { href: '/admin/announcements', icon: Megaphone, label: 'Announcements' },
   { href: '/admin/audit-logs', icon: FileText, label: 'Audit Logs' },
   { href: '/admin/settings', icon: Settings, label: 'Settings' },
 ];

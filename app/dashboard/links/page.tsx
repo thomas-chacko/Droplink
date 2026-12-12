@@ -31,6 +31,7 @@ import {
   Calendar,
   MousePointerClick,
   Sparkles,
+  X,
 } from 'lucide-react';
 import DeleteConfirmationModal from '@/components/ui/DeleteConfirmationModal';
 import { LINK_TYPES, type LinkType } from '@/constants/enums';
@@ -181,10 +182,138 @@ const initialForm = {
   scheduledEnd: '',
 };
 
+type LinkFormState = typeof initialForm;
+
+function LinkFormFields({
+  form,
+  onChange,
+}: {
+  form: LinkFormState;
+  onChange: (next: LinkFormState) => void;
+}) {
+  return (
+    <>
+      <div className="grid md:grid-cols-3 gap-4 mb-4">
+        <div className="space-y-2">
+          <label className="text-xs font-medium text-slate-400 ml-1">Type</label>
+          <select
+            value={form.type}
+            onChange={(e) => onChange({ ...form, type: e.target.value as LinkType })}
+            className="w-full px-4 py-3 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white"
+          >
+            {LINK_TYPES.map((t) => (
+              <option key={t} value={t} className="bg-slate-900">
+                {t.charAt(0).toUpperCase() + t.slice(1)}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <label className="text-xs font-medium text-slate-400 ml-1">Title</label>
+          <div className="relative group">
+            <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+            <input
+              type="text"
+              placeholder={form.type === 'header' ? 'e.g. Socials' : 'e.g. My Portfolio'}
+              value={form.title}
+              onChange={(e) => onChange({ ...form, title: e.target.value })}
+              className="w-full pl-10 pr-4 py-3 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600"
+            />
+          </div>
+        </div>
+
+        {form.type !== 'header' && (
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-slate-400 ml-1">
+              {form.type === 'email' ? 'Email' : form.type === 'phone' ? 'Phone' : 'Destination URL'}
+            </label>
+            <div className="relative group">
+              <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+              <input
+                type="text"
+                placeholder={
+                  form.type === 'email'
+                    ? 'you@example.com'
+                    : form.type === 'phone'
+                      ? '+1 555 123 4567'
+                      : 'https://...'
+                }
+                value={form.url}
+                onChange={(e) => onChange({ ...form, url: e.target.value })}
+                className="w-full pl-10 pr-4 py-3 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600"
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-4 mb-4">
+        <div className="space-y-2">
+          <label className="text-xs font-medium text-slate-400 ml-1">Description (optional)</label>
+          <input
+            type="text"
+            placeholder="Short subtitle under the link"
+            value={form.description}
+            onChange={(e) => onChange({ ...form, description: e.target.value })}
+            className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600 text-sm"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label className="text-xs font-medium text-slate-400 ml-1">Thumbnail URL (optional)</label>
+          <input
+            type="url"
+            placeholder="https://..."
+            value={form.thumbnail}
+            onChange={(e) => onChange({ ...form, thumbnail: e.target.value })}
+            className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600 text-sm"
+          />
+        </div>
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <label className="text-xs font-medium text-slate-400 ml-1">Schedule Start (optional)</label>
+          <input
+            type="datetime-local"
+            value={form.scheduledStart}
+            onChange={(e) => onChange({ ...form, scheduledStart: e.target.value })}
+            className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white text-sm"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label className="text-xs font-medium text-slate-400 ml-1">Schedule End (optional)</label>
+          <input
+            type="datetime-local"
+            value={form.scheduledEnd}
+            onChange={(e) => onChange({ ...form, scheduledEnd: e.target.value })}
+            className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white text-sm"
+          />
+        </div>
+      </div>
+    </>
+  );
+}
+
+function toLinkPayload(f: LinkFormState) {
+  return {
+    title: f.title.trim(),
+    type: f.type,
+    url: f.type === 'header' ? '' : f.url.trim(),
+    description: f.description.trim() || undefined,
+    thumbnail: f.thumbnail.trim() || '',
+    scheduledStart: f.scheduledStart ? new Date(f.scheduledStart).toISOString() : null,
+    scheduledEnd: f.scheduledEnd ? new Date(f.scheduledEnd).toISOString() : null,
+  };
+}
+
 export default function LinksPage() {
   const [form, setForm] = useState(initialForm);
   const [searchQuery, setSearchQuery] = useState('');
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingLink, setEditingLink] = useState<LinkItem | null>(null);
+  const [editForm, setEditForm] = useState<LinkFormState>(initialForm);
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; linkId: string | null }>({
     isOpen: false,
     linkId: null,
@@ -211,39 +340,18 @@ export default function LinksPage() {
     fetchLinks();
   }, [fetchLinks]);
 
-  const handleSubmit = async () => {
+  const handleAdd = async () => {
     if (!form.title.trim()) return;
     if (form.type !== 'header' && !form.url.trim()) return;
-
-    const payload = {
-      title: form.title.trim(),
-      type: form.type,
-      url: form.type === 'header' ? '' : form.url.trim(),
-      description: form.description.trim() || undefined,
-      thumbnail: form.thumbnail.trim() || '',
-      scheduledStart: form.scheduledStart ? new Date(form.scheduledStart).toISOString() : null,
-      scheduledEnd: form.scheduledEnd ? new Date(form.scheduledEnd).toISOString() : null,
-    };
-
-    let ok = false;
-    if (editingId) {
-      const linkToUpdate = links.find((l) => l._id === editingId);
-      if (linkToUpdate) {
-        ok = await updateLink({ ...linkToUpdate, ...payload });
-      }
-      if (ok) setEditingId(null);
-    } else {
-      ok = await addLink({ ...payload, isActive: true });
-    }
-
+    const ok = await addLink({ ...toLinkPayload(form), isActive: true });
     if (ok) {
       setForm(initialForm);
     }
   };
 
   const handleEdit = (link: LinkItem) => {
-    setEditingId(link._id);
-    setForm({
+    setEditingLink(link);
+    setEditForm({
       title: link.title,
       type: link.type || 'link',
       url: link.url || '',
@@ -252,19 +360,22 @@ export default function LinksPage() {
       scheduledStart: toLocalDatetimeValue(link.scheduledStart),
       scheduledEnd: toLocalDatetimeValue(link.scheduledEnd),
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleCancelEdit = () => {
-    setEditingId(null);
-    setForm(initialForm);
+  const handleSaveEdit = async () => {
+    if (!editingLink || !editForm.title.trim()) return;
+    if (editForm.type !== 'header' && !editForm.url.trim()) return;
+    const ok = await updateLink({ ...editingLink, ...toLinkPayload(editForm) });
+    if (ok) {
+      setEditingLink(null);
+    }
   };
 
   const handleConfirmDelete = async () => {
     if (deleteModal.linkId) {
       await deleteLink(deleteModal.linkId);
-      if (editingId === deleteModal.linkId) {
-        handleCancelEdit();
+      if (editingLink?._id === deleteModal.linkId) {
+        setEditingLink(null);
       }
       setDeleteModal({ isOpen: false, linkId: null });
     }
@@ -325,140 +436,26 @@ export default function LinksPage() {
         )}
       </div>
 
-      {/* Add/Edit Link Card */}
+      {/* Add Link Card */}
       <div className="bg-[#1E293B]/50 backdrop-blur-sm rounded-xl border border-white/5 p-6 shadow-xl">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-3">
-            <div className={`p-2 rounded-lg ${editingId ? 'bg-amber-500/10' : 'bg-blue-500/10'}`}>
-              {editingId ? <Edit2 className="w-5 h-5 text-amber-400" /> : <Plus className="w-5 h-5 text-blue-400" />}
-            </div>
-            <h3 className="text-lg font-semibold text-white">{editingId ? 'Edit Link' : 'Add New Link'}</h3>
+        <div className="flex items-center gap-3 mb-6">
+          <div className="p-2 rounded-lg bg-blue-500/10">
+            <Plus className="w-5 h-5 text-blue-400" />
           </div>
-          {editingId && (
-            <button
-              type="button"
-              onClick={handleCancelEdit}
-              className="text-sm text-slate-400 hover:text-white transition-colors"
-            >
-              Cancel Edit
-            </button>
-          )}
+          <h3 className="text-lg font-semibold text-white">Add New Link</h3>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-4 mb-4">
-          <div className="space-y-2">
-            <label className="text-xs font-medium text-slate-400 ml-1">Type</label>
-            <select
-              value={form.type}
-              onChange={(e) => setForm({ ...form, type: e.target.value as LinkType })}
-              className="w-full px-4 py-3 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white"
-            >
-              {LINK_TYPES.map((t) => (
-                <option key={t} value={t} className="bg-slate-900">
-                  {t.charAt(0).toUpperCase() + t.slice(1)}
-                </option>
-              ))}
-            </select>
-          </div>
+        <LinkFormFields form={form} onChange={setForm} />
 
-          <div className="space-y-2">
-            <label className="text-xs font-medium text-slate-400 ml-1">Title</label>
-            <div className="relative group">
-              <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-              <input
-                type="text"
-                placeholder={form.type === 'header' ? 'e.g. Socials' : 'e.g. My Portfolio'}
-                value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className="w-full pl-10 pr-4 py-3 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600"
-              />
-            </div>
-          </div>
-
-          {form.type !== 'header' && (
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-slate-400 ml-1">
-                {form.type === 'email' ? 'Email' : form.type === 'phone' ? 'Phone' : 'Destination URL'}
-              </label>
-              <div className="relative group">
-                <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
-                <input
-                  type="text"
-                  placeholder={
-                    form.type === 'email'
-                      ? 'you@example.com'
-                      : form.type === 'phone'
-                        ? '+1 555 123 4567'
-                        : 'https://...'
-                  }
-                  value={form.url}
-                  onChange={(e) => setForm({ ...form, url: e.target.value })}
-                  className="w-full pl-10 pr-4 py-3 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600"
-                />
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-4 mb-4">
-          <div className="space-y-2">
-            <label className="text-xs font-medium text-slate-400 ml-1">Description (optional)</label>
-            <input
-              type="text"
-              placeholder="Short subtitle under the link"
-              value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
-              className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600 text-sm"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-xs font-medium text-slate-400 ml-1">Thumbnail URL (optional)</label>
-            <input
-              type="url"
-              placeholder="https://..."
-              value={form.thumbnail}
-              onChange={(e) => setForm({ ...form, thumbnail: e.target.value })}
-              className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600 text-sm"
-            />
-          </div>
-        </div>
-
-        <div className="grid md:grid-cols-2 gap-4 mb-5">
-          <div className="space-y-2">
-            <label className="text-xs font-medium text-slate-400 ml-1">Schedule Start (optional)</label>
-            <input
-              type="datetime-local"
-              value={form.scheduledStart}
-              onChange={(e) => setForm({ ...form, scheduledStart: e.target.value })}
-              className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white text-sm"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-xs font-medium text-slate-400 ml-1">Schedule End (optional)</label>
-            <input
-              type="datetime-local"
-              value={form.scheduledEnd}
-              onChange={(e) => setForm({ ...form, scheduledEnd: e.target.value })}
-              className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white text-sm"
-            />
-          </div>
-        </div>
-
-        <div className="flex justify-end">
+        <div className="flex justify-end mt-5">
           <button
             type="button"
-            onClick={handleSubmit}
+            onClick={handleAdd}
             disabled={!form.title.trim() || (form.type !== 'header' && !form.url.trim()) || isLoading}
-            className={`flex items-center gap-2 cursor-pointer px-6 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-all shadow-lg font-medium ${
-              editingId
-                ? 'bg-amber-600 hover:bg-amber-500 shadow-amber-900/20'
-                : 'bg-blue-600 hover:bg-blue-500 shadow-blue-900/20'
-            }`}
+            className="flex items-center gap-2 cursor-pointer px-6 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-all shadow-lg font-medium bg-blue-600 hover:bg-blue-500 shadow-blue-900/20"
           >
-            {editingId ? <Edit2 className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            <span>{editingId ? 'Update Link' : 'Add Link'}</span>
+            <Plus className="w-4 h-4" />
+            <span>Add Link</span>
           </button>
         </div>
       </div>
@@ -515,6 +512,65 @@ export default function LinksPage() {
           </DndContext>
         )}
       </div>
+
+      {/* Edit Link Popup Modal */}
+      {editingLink && (
+        <div
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => !isLoading && setEditingLink(null)}
+        >
+          <div
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0F172A] border border-white/10 p-6 shadow-2xl space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-amber-500/10">
+                  <Edit2 className="w-5 h-5 text-amber-400" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-white">Edit Link</h3>
+                  <p className="text-xs text-slate-400">Update link details and schedule</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingLink(null)}
+                disabled={isLoading}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <LinkFormFields form={editForm} onChange={setEditForm} />
+
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditingLink(null)}
+                disabled={isLoading}
+                className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-sm text-slate-200 transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveEdit}
+                disabled={
+                  !editForm.title.trim() ||
+                  (editForm.type !== 'header' && !editForm.url.trim()) ||
+                  isLoading
+                }
+                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-semibold text-white transition disabled:opacity-50"
+              >
+                <Edit2 className="w-4 h-4" />
+                <span>{isLoading ? 'Saving...' : 'Save Changes'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <DeleteConfirmationModal
         isOpen={deleteModal.isOpen}

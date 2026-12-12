@@ -186,6 +186,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                     {pathname === '/dashboard/links' && 'Links'}
                                     {pathname === '/dashboard/analytics' && 'Analytics'}
                                     {pathname === '/dashboard/theme' && 'Theme'}
+                                    {pathname === '/dashboard/activity' && 'Activity'}
                                     {pathname === '/dashboard/support' && 'Support'}
                                     {pathname === '/dashboard/settings' && 'Settings'}
                                 </h1>
@@ -198,6 +199,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                         {pathname === '/dashboard/links' && 'Management'}
                                         {pathname === '/dashboard/analytics' && 'Performance'}
                                         {pathname === '/dashboard/theme' && 'Customization'}
+                                        {pathname === '/dashboard/activity' && 'Recent Events'}
                                         {pathname === '/dashboard/support' && 'Tickets'}
                                         {pathname === '/dashboard/settings' && 'Account'}
                                     </span>

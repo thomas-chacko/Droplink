@@ -39,6 +39,11 @@ interface ActivityItem {
   type: 'view' | 'click';
   title: string;
   meta?: string;
+  countryName?: string;
+  device?: string;
+  browser?: string;
+  os?: string;
+  referrer?: string;
   createdAt: string;
 }
 
@@ -285,11 +290,18 @@ export default function DashboardPage() {
           </div>
 
           <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-6">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between gap-3 mb-4">
               <div>
                 <h3 className="text-base font-semibold text-white">Recent Activity</h3>
-                <p className="text-xs text-slate-400">Last 5 events (past 5 days)</p>
+                <p className="text-xs text-slate-400">Latest 5 events</p>
               </div>
+              <Link
+                href="/dashboard/activity"
+                className="text-xs font-medium text-blue-400 hover:text-blue-300 inline-flex items-center gap-1 transition"
+              >
+                <span>View more</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
 
             {activity.length === 0 ? (
@@ -319,7 +331,23 @@ export default function DashboardPage() {
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-medium text-white truncate">{item.title}</p>
-                        {item.meta && <p className="text-xs text-slate-500">{item.meta}</p>}
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                          {item.countryName && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">
+                              {item.countryName}
+                            </span>
+                          )}
+                          {(item.browser || item.device) && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">
+                              {[item.browser, item.os].filter(Boolean).join(' · ') || item.device}
+                            </span>
+                          )}
+                          {item.referrer && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-300 border border-blue-500/20 truncate max-w-[180px]">
+                              {item.referrer === 'Direct' ? 'Direct' : `via ${item.referrer}`}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
                     <span className="text-xs text-slate-500 shrink-0">

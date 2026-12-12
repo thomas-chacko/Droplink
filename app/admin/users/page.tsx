@@ -61,13 +61,16 @@ export default function AdminUsersPage() {
           <h1 className="text-2xl font-bold text-white">Users</h1>
           <p className="text-sm text-slate-400">Search, filter, moderate, and manage plans</p>
         </div>
-        <a
-          href="/api/admin/users/export"
+        <button
+          type="button"
+          onClick={() => {
+            window.location.href = '/api/admin/users/export';
+          }}
           className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-sm font-medium inline-flex items-center gap-2 transition"
         >
           <Download className="w-4 h-4" />
           Export CSV
-        </a>
+        </button>
       </div>
 
       {/* Filters */}

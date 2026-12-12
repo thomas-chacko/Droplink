@@ -8,9 +8,9 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 
 | Item | Value |
 |---|---|
-| Current phase | **Phase 3 - Plans, limits, price data** |
-| Current step | Phase 3 implementation complete; ready for **Phase 4 - Admin panel** |
-| Last completed step | Phase 3 - Plans, limits, price data |
+| Current phase | **Phase 4 - Admin panel** |
+| Current step | Phase 4 implementation complete; ready for **Phase 5 - Analytics** |
+| Last completed step | Phase 4 - Admin panel |
 | Payments | Last phase (10); not before Phase 9 |
 | Last updated | 2026-12-12 |
 
@@ -22,7 +22,7 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 | 1 | Auth v2 | Done | Complete (Brevo SMTP verified locally) |
 | 2 | Core creator product | Done | Complete |
 | 3 | Plans, limits, price data | Done | Complete |
-| 4 | Admin panel | Not started | |
+| 4 | Admin panel | Done | Complete |
 | 5 | Analytics | Not started | |
 | 6 | Themes, SEO, domains | Not started | |
 | 7 | Support, notifications, legal | Not started | |
@@ -200,12 +200,12 @@ Notes:
 - [x] `POST /api/admin/users/[id]/grant-plan`
 
 ## Phase 4 - Admin panel
-- [ ] `/admin` layout, KPI dashboard (`GET /api/admin/stats`, `/stats/timeseries`)
-- [ ] Users: list, detail, edit, soft-delete, suspend/unsuspend/ban, role, reset-password, impersonate, export, limit overrides
-- [ ] Plans editor (`/api/admin/plans`) incl. limits and per-currency prices; region table
-- [ ] Links moderation (`/api/admin/links`), reports (`/api/admin/reports`)
-- [ ] Platform settings (`/api/admin/settings`), admin management (`/api/admin/admins`)
-- [ ] Audit log writer + viewer (`/api/admin/audit-logs`)
+- [x] `/admin` layout, KPI dashboard (`GET /api/admin/stats`, `/stats/timeseries`)
+- [x] Users: list, detail, edit, soft-delete, suspend/unsuspend/ban, role, reset-password, impersonate, export, limit overrides
+- [x] Plans editor (`/api/admin/plans`) incl. limits and per-currency prices; region table
+- [x] Links moderation (`/api/admin/links`), reports (`/api/admin/reports`)
+- [x] Platform settings (`/api/admin/settings`), admin management (`/api/admin/admins`)
+- [x] Audit log writer (`lib/audit.ts`) + viewer (`/api/admin/audit-logs`)
 
 ## Phase 5 - Analytics
 - [ ] `POST /api/track/view`, click tracking, bot filter, hashed visitors
@@ -308,3 +308,4 @@ Total handlers: 15 existing, about 108 new planned. New handlers are marked per 
 | 2026-12-11 | 1 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |
 | 2026-12-12 | 2 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |
 | 2026-12-12 | 3 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |
+| 2026-12-12 | 4 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |

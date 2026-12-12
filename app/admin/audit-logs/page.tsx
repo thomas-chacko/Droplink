@@ -19,13 +19,18 @@ export default function AdminAuditLogsPage() {
   const [actionFilter, setActionFilter] = useState('');
 
   useEffect(() => {
-    setLoading(true);
+    let active = true;
     axiosInstance
       .get('/api/admin/audit-logs', { params: actionFilter ? { action: actionFilter } : {} })
       .then((res) => {
-        if (res.data?.success) setLogs(res.data.data);
+        if (active && res.data?.success) setLogs(res.data.data);
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [actionFilter]);
 
   return (

@@ -189,6 +189,8 @@ export default function PublicProfileClient({
           <img
             src={backgroundImage}
             alt=""
+            fetchPriority="high"
+            decoding="async"
             style={{
               filter: backgroundBlur > 0 ? `blur(${backgroundBlur}px)` : undefined,
             }}

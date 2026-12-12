@@ -20,13 +20,18 @@ export async function GET(request: NextRequest) {
         const range = await resolveAnalyticsRange(user, request.nextUrl.searchParams.get("range"));
         const userObjectId = new Types.ObjectId(auth.userId);
 
-        const [views, uniqueHashes, clicks] = await Promise.all([
-            ViewEventModel.countDocuments({ userId: userObjectId, createdAt: { $gte: range.since } }),
-            ViewEventModel.distinct("visitorHash", { userId: userObjectId, createdAt: { $gte: range.since } }),
-            ClickEventModel.countDocuments({ userId: userObjectId, createdAt: { $gte: range.since } }),
+        const match = { userId: userObjectId, createdAt: { $gte: range.since } };
+        const [views, uniqueAgg, clicks] = await Promise.all([
+            ViewEventModel.countDocuments(match),
+            ViewEventModel.aggregate([
+                { $match: { ...match, visitorHash: { $exists: true, $nin: [null, ""] } } },
+                { $group: { _id: "$visitorHash" } },
+                { $count: "count" },
+            ]),
+            ClickEventModel.countDocuments(match),
         ]);
 
-        const uniqueVisitors = uniqueHashes.filter(Boolean).length;
+        const uniqueVisitors = (uniqueAgg[0]?.count as number | undefined) ?? 0;
         const ctr = views > 0 ? Number(((clicks / views) * 100).toFixed(1)) : 0;
 
         return ok(

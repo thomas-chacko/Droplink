@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PublicProfileClient, { PublicLinkData, PublicUserData } from '@/components/PublicProfileClient';
@@ -12,7 +13,7 @@ type PageProps = {
   params: Promise<{ username: string }>;
 };
 
-async function getPublicProfile(username: string) {
+const getPublicProfile = cache(async (username: string) => {
   await connectDB();
   const user = await UserModel.findOne({ username: username.toLowerCase() })
     .select('username name bio avatar coverImage plan location theme socialLinks settings status emailVerified deletedAt')
@@ -63,7 +64,7 @@ async function getPublicProfile(username: string) {
   }));
 
   return { user, userData, linkData };
-}
+});
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { username } = await params;

@@ -209,7 +209,7 @@ export default function ThemePage() {
         {templates.length > 0 && (
           <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-5 space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Quick Presets</h3>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {templates.map((tpl) => {
                 const tplStyle: React.CSSProperties =
                   tpl.config.bgStyle === 'gradient'
@@ -273,98 +273,92 @@ export default function ThemePage() {
             </div>
           </div>
 
-          {/* Gradients: 2 free presets for everyone, remaining presets + custom builder for Pro */}
-          <div>
-            <div className="flex items-center justify-between mb-2.5">
-              <label className="text-xs font-medium text-slate-400">Gradient Presets &amp; Custom</label>
-              {!canUsePremiumThemes && (
-                <span className="text-[10px] bg-amber-400/15 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full font-semibold inline-flex items-center gap-1">
-                  <Lock className="w-3 h-3" />
-                  PRO Custom
-                </span>
+          {/* Custom Gradient Builder (shown when Background Mode is Gradient, no duplicate preset row) */}
+          {theme.bgStyle === 'gradient' && (
+            <div>
+              <div className="flex items-center justify-between mb-2.5">
+                <label className="text-xs font-medium text-slate-400">Custom Gradient</label>
+                {!canUsePremiumThemes && (
+                  <span className="text-[10px] bg-amber-400/15 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full font-semibold inline-flex items-center gap-1">
+                    <Lock className="w-3 h-3" />
+                    PRO
+                  </span>
+                )}
+              </div>
+
+              {templates.length === 0 && (
+                <div className="flex flex-wrap gap-3 mb-3">
+                  {GRADIENT_PRESETS.filter((g) => !g.isPremium).map((g) => {
+                    const isSelected =
+                      theme.gradient === g.value || (!theme.gradient && g.value === GRADIENT_PRESETS[0].value);
+                    return (
+                      <button
+                        key={g.name}
+                        type="button"
+                        onClick={() => setTheme({ ...theme, bgStyle: 'gradient', gradient: g.value })}
+                        style={{ background: g.value }}
+                        title={`${g.name} (Free)`}
+                        className={`w-11 h-11 rounded-xl border transition ${
+                          isSelected
+                            ? 'ring-2 ring-white ring-offset-2 ring-offset-[#0F172A]'
+                            : 'border-white/15'
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
               )}
-            </div>
-            <div className="flex flex-wrap gap-3">
-              {GRADIENT_PRESETS.map((g) => {
-                const isLocked = g.isPremium && !canUsePremiumThemes;
-                const isSelected =
-                  theme.bgStyle === 'gradient' &&
-                  (theme.gradient === g.value || (!theme.gradient && g.value === GRADIENT_PRESETS[0].value));
 
-                return (
-                  <button
-                    key={g.name}
-                    type="button"
-                    onClick={() => {
-                      if (isLocked) {
-                        addToast('Upgrade to Pro to unlock this gradient', 'error');
-                        return;
-                      }
-                      setTheme({ ...theme, bgStyle: 'gradient', gradient: g.value });
-                    }}
-                    style={{ background: g.value }}
-                    title={isLocked ? `${g.name} (Pro)` : `${g.name} (Free)`}
-                    className={`relative w-12 h-12 rounded-xl border flex items-center justify-center transition ${
-                      isSelected && !isLocked
-                        ? 'ring-2 ring-white ring-offset-2 ring-offset-[#0F172A]'
-                        : 'border-white/15'
-                    } ${isLocked ? 'opacity-75' : ''}`}
-                  >
-                    {isLocked && <Lock className="w-4 h-4 text-amber-300 drop-shadow" />}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div
-              onClick={() => {
-                if (!canUsePremiumThemes) {
-                  addToast('Upgrade to Pro to unlock custom gradients', 'error');
-                }
-              }}
-              className={`mt-3 grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 rounded-xl bg-white/[0.02] border border-white/10 ${
-                !canUsePremiumThemes ? 'opacity-65 cursor-not-allowed' : ''
-              }`}
-            >
-              <label className="flex items-center gap-2.5 text-xs text-slate-300">
-                <input
-                  type="color"
-                  value={customStops.from}
-                  disabled={!canUsePremiumThemes}
-                  onChange={(e) => updateCustomGradient({ from: e.target.value })}
-                  aria-label="Gradient start color"
-                  className="w-9 h-9 rounded-lg bg-transparent cursor-pointer disabled:cursor-not-allowed"
-                />
-                <span>Start Color</span>
-              </label>
-
-              <label className="flex items-center gap-2.5 text-xs text-slate-300">
-                <input
-                  type="color"
-                  value={customStops.to}
-                  disabled={!canUsePremiumThemes}
-                  onChange={(e) => updateCustomGradient({ to: e.target.value })}
-                  aria-label="Gradient end color"
-                  className="w-9 h-9 rounded-lg bg-transparent cursor-pointer disabled:cursor-not-allowed"
-                />
-                <span>End Color</span>
-              </label>
-
-              <select
-                value={GRADIENT_ANGLES.some((a) => a.value === customStops.angle) ? customStops.angle : 135}
-                disabled={!canUsePremiumThemes}
-                onChange={(e) => updateCustomGradient({ angle: Number(e.target.value) })}
-                aria-label="Gradient angle"
-                className="col-span-2 sm:col-span-1 px-3 py-2 bg-[#0b1120] border border-white/10 rounded-lg text-xs text-white focus:outline-none focus:border-blue-500 disabled:cursor-not-allowed"
+              <div
+                onClick={() => {
+                  if (!canUsePremiumThemes) {
+                    addToast('Upgrade to Pro to unlock custom gradients', 'error');
+                  }
+                }}
+                className={`grid grid-cols-2 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-white/[0.02] border border-white/10 ${
+                  !canUsePremiumThemes ? 'opacity-65 cursor-not-allowed' : ''
+                }`}
               >
-                {GRADIENT_ANGLES.map((a) => (
-                  <option key={a.value} value={a.value}>
-                    {a.label}
-                  </option>
-                ))}
-              </select>
+                <label className="flex items-center gap-2.5 text-xs text-slate-300">
+                  <input
+                    type="color"
+                    value={customStops.from}
+                    disabled={!canUsePremiumThemes}
+                    onChange={(e) => updateCustomGradient({ from: e.target.value })}
+                    aria-label="Gradient start color"
+                    className="w-9 h-9 rounded-lg bg-transparent cursor-pointer disabled:cursor-not-allowed"
+                  />
+                  <span>Start Color</span>
+                </label>
+
+                <label className="flex items-center gap-2.5 text-xs text-slate-300">
+                  <input
+                    type="color"
+                    value={customStops.to}
+                    disabled={!canUsePremiumThemes}
+                    onChange={(e) => updateCustomGradient({ to: e.target.value })}
+                    aria-label="Gradient end color"
+                    className="w-9 h-9 rounded-lg bg-transparent cursor-pointer disabled:cursor-not-allowed"
+                  />
+                  <span>End Color</span>
+                </label>
+
+                <select
+                  value={GRADIENT_ANGLES.some((a) => a.value === customStops.angle) ? customStops.angle : 135}
+                  disabled={!canUsePremiumThemes}
+                  onChange={(e) => updateCustomGradient({ angle: Number(e.target.value) })}
+                  aria-label="Gradient angle"
+                  className="col-span-2 sm:col-span-1 px-3 py-2 bg-[#0b1120] border border-white/10 rounded-lg text-xs text-white focus:outline-none focus:border-blue-500 disabled:cursor-not-allowed"
+                >
+                  {GRADIENT_ANGLES.map((a) => (
+                    <option key={a.value} value={a.value}>
+                      {a.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
-          </div>
+          )}
 
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-2.5">Accent Color</label>

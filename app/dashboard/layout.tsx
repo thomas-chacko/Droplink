@@ -45,8 +45,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         { href: '/dashboard/profile', icon: User, label: 'Profile' },
         { href: '/dashboard/links', icon: LinkIcon, label: 'My Links' },
         { href: '/dashboard/analytics', icon: BarChart3, label: 'Analytics' },
-        { href: '/dashboard/theme', icon: Palette, label: 'Theme', isPro: true },
-        { href: '/dashboard/domains', icon: Globe, label: 'Domains', isPro: true },
+        { href: '/dashboard/theme', icon: Palette, label: 'Theme' },
+        { href: '/dashboard/domains', icon: Globe, label: 'Domains' },
     ];
 
     return (
@@ -105,9 +105,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                             <Icon className={`w-5 h-5 transition-colors ${isActive ? 'text-white' : 'text-slate-500 group-hover:text-white'}`} />
                                             <span className="font-medium">{item.label}</span>
                                         </div>
-                                        {item.isPro && (
-                                            <span className="text-[10px] bg-linear-to-r from-amber-400 to-orange-500 text-black px-2 py-0.5 rounded-full font-bold shadow-sm">PRO</span>
-                                        )}
                                     </Link>
                                 );
                             })}

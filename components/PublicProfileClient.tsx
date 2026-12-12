@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Instagram,
   Facebook,
@@ -79,6 +79,17 @@ export default function PublicProfileClient({
   const [copied, setCopied] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch('/api/track/view', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: userData.username,
+        referrer: typeof document !== 'undefined' ? document.referrer : undefined,
+      }),
+    }).catch(() => {});
+  }, [userData.username]);
 
   const bgStyle = userData.theme?.bgStyle ?? 'gradient';
   const buttonStyle = userData.theme?.buttonStyle ?? 'rounded';

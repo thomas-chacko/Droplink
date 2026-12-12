@@ -8,9 +8,9 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 
 | Item | Value |
 |---|---|
-| Current phase | **Phase 4 - Admin panel** |
-| Current step | Phase 4 implementation complete; ready for **Phase 5 - Analytics** |
-| Last completed step | Phase 4 - Admin panel |
+| Current phase | **Phase 5 - Analytics** |
+| Current step | Phase 5 implementation complete; ready for **Phase 6 - Themes, SEO, domains** |
+| Last completed step | Phase 5 - Analytics |
 | Payments | Last phase (10); not before Phase 9 |
 | Last updated | 2026-12-12 |
 
@@ -23,7 +23,7 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 | 2 | Core creator product | Done | Complete |
 | 3 | Plans, limits, price data | Done | Complete |
 | 4 | Admin panel | Done | Complete |
-| 5 | Analytics | Not started | |
+| 5 | Analytics | Done | Complete |
 | 6 | Themes, SEO, domains | Not started | |
 | 7 | Support, notifications, legal | Not started | |
 | 8 | Business tier | Not started | |
@@ -208,10 +208,10 @@ Notes:
 - [x] Audit log writer (`lib/audit.ts`) + viewer (`/api/admin/audit-logs`)
 
 ## Phase 5 - Analytics
-- [ ] `POST /api/track/view`, click tracking, bot filter, hashed visitors
-- [ ] Daily aggregation cron (`/api/cron/analytics`)
-- [ ] `/api/analytics/*` (overview, timeseries, links, referrers, countries, devices, export)
-- [ ] Dashboard analytics page with charts; retention by plan
+- [x] `POST /api/track/view`, click tracking (`GET /r/[linkId]`), bot filter, daily-rotating hashed visitors (`lib/analytics.ts`)
+- [x] Daily aggregation cron (`/api/cron/analytics`)
+- [x] `/api/analytics/*` (overview, timeseries, links, referrers, countries, devices, export)
+- [x] Dashboard analytics page (`/dashboard/analytics`) with Recharts charts; retention by plan
 
 ## Phase 6 - Themes, SEO, domains
 - [ ] `/api/themes`, `/api/themes/apply`, `/api/public/themes`, `/api/admin/themes`
@@ -309,3 +309,4 @@ Total handlers: 15 existing, about 108 new planned. New handlers are marked per 
 | 2026-12-12 | 2 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |
 | 2026-12-12 | 3 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |
 | 2026-12-12 | 4 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |
+| 2026-12-12 | 5 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |

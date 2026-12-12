@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { User, Link as LinkIcon, Palette, LogOut, X, LayoutDashboard, Menu, Settings, Shield } from 'lucide-react';
+import { User, Link as LinkIcon, Palette, LogOut, X, LayoutDashboard, Menu, Settings, Shield, BarChart3 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -31,6 +31,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         { href: '/dashboard', icon: LayoutDashboard, label: 'Overview' },
         { href: '/dashboard/profile', icon: User, label: 'Profile' },
         { href: '/dashboard/links', icon: LinkIcon, label: 'My Links' },
+        { href: '/dashboard/analytics', icon: BarChart3, label: 'Analytics' },
         { href: '/dashboard/theme', icon: Palette, label: 'Theme', isPro: true },
     ];
 
@@ -163,6 +164,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                     {pathname === '/dashboard' && 'Dashboard'}
                                     {pathname === '/dashboard/profile' && 'Profile'}
                                     {pathname === '/dashboard/links' && 'Links'}
+                                    {pathname === '/dashboard/analytics' && 'Analytics'}
                                     {pathname === '/dashboard/theme' && 'Theme'}
                                     {pathname === '/dashboard/settings' && 'Settings'}
                                 </h1>
@@ -173,6 +175,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                         {pathname === '/dashboard' && 'Home'}
                                         {pathname === '/dashboard/profile' && 'Settings'}
                                         {pathname === '/dashboard/links' && 'Management'}
+                                        {pathname === '/dashboard/analytics' && 'Performance'}
                                         {pathname === '/dashboard/theme' && 'Customization'}
                                         {pathname === '/dashboard/settings' && 'Account'}
                                     </span>

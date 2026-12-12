@@ -2,18 +2,35 @@
 
 import { Eye, Copy, ArrowUpRight, TrendingUp, MousePointerClick, Link2, Users, Settings, Crown, Sparkles } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import axiosInstance from '@/axios/config';
 import { useAuthStore } from '@/store/useAuthStore';
 import { LIVE_URL } from '@/constants/constant';
 
 export default function DashboardPage() {
   const [copied, setCopied] = useState(false);
   const [startingTrial, setStartingTrial] = useState(false);
+  const [analytics, setAnalytics] = useState({ views: 0, clicks: 0, uniqueVisitors: 0 });
   const { user, setUser } = useAuthStore();
   const username = user?.username || 'user';
   const isPremium = user?.isPremium || false;
   const linkCount = user?.usage?.links ?? 0;
   const maxLinks = user?.limits?.maxLinks ?? 2;
+
+  useEffect(() => {
+    axiosInstance
+      .get('/api/analytics/overview?range=7d')
+      .then((res) => {
+        if (res.data?.success && res.data.data) {
+          setAnalytics({
+            views: res.data.data.views ?? 0,
+            clicks: res.data.data.clicks ?? 0,
+            uniqueVisitors: res.data.data.uniqueVisitors ?? 0,
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const handleStartTrial = async () => {
     setStartingTrial(true);
@@ -48,8 +65,8 @@ export default function DashboardPage() {
               +12%
             </span>
           </div>
-          <p className="text-2xl font-bold text-white">1,234</p>
-          <p className="text-sm text-slate-400">Profile Views</p>
+          <p className="text-2xl font-bold text-white">{analytics.views}</p>
+          <p className="text-sm text-slate-400">Profile Views (7d)</p>
         </div>
 
         <div className="bg-[#1E293B]/50 backdrop-blur-sm rounded-xl border border-white/5 p-6">
@@ -62,8 +79,8 @@ export default function DashboardPage() {
               +8%
             </span>
           </div>
-          <p className="text-2xl font-bold text-white">567</p>
-          <p className="text-sm text-slate-400">Link Clicks</p>
+          <p className="text-2xl font-bold text-white">{analytics.clicks}</p>
+          <p className="text-sm text-slate-400">Link Clicks (7d)</p>
         </div>
 
         <div className="bg-[#1E293B]/50 backdrop-blur-sm rounded-xl border border-white/5 p-6">
@@ -88,8 +105,8 @@ export default function DashboardPage() {
               +24%
             </span>
           </div>
-          <p className="text-2xl font-bold text-white">89</p>
-          <p className="text-sm text-slate-400">Unique Visitors</p>
+          <p className="text-2xl font-bold text-white">{analytics.uniqueVisitors}</p>
+          <p className="text-sm text-slate-400">Unique Visitors (7d)</p>
         </div>
       </div>
 

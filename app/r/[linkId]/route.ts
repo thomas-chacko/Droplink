@@ -1,8 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isValidObjectId } from "mongoose";
+import {
+    extractCountry,
+    extractReferrerHost,
+    getVisitorHash,
+    isBotUserAgent,
+    parseUserAgent,
+} from "@/lib/analytics";
 import { isBlocked } from "@/lib/auth/guards";
+import { getClientIp } from "@/lib/rate-limit";
 import { isSafeHttpUrl } from "@/lib/validators/link";
 import connectDB from "@/server/db/connection";
+import ClickEventModel from "@/server/models/ClickEvent";
 import LinkModel from "@/server/models/Link";
 import UserModel from "@/server/models/User";
 
@@ -17,7 +26,7 @@ function formatDestination(type: string, rawUrl?: string): string | null {
     return isSafeHttpUrl(rawUrl) ? rawUrl : null;
 }
 
-export async function GET(_request: NextRequest, { params }: { params: Promise<{ linkId: string }> }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ linkId: string }> }) {
     const { linkId } = await params;
     if (!isValidObjectId(linkId)) {
         return NextResponse.json({ success: false, message: "Link not found" }, { status: 404 });
@@ -54,7 +63,22 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
         return NextResponse.json({ success: false, message: "Invalid link destination" }, { status: 404 });
     }
 
-    await LinkModel.updateOne({ _id: link._id }, { $inc: { clickCount: 1 } });
+    const ua = request.headers.get("user-agent") ?? "";
+    if (!isBotUserAgent(ua)) {
+        const ip = getClientIp(request);
+        const { device } = parseUserAgent(ua);
+        await Promise.all([
+            LinkModel.updateOne({ _id: link._id }, { $inc: { clickCount: 1 } }),
+            ClickEventModel.create({
+                linkId: link._id,
+                userId: link.userId,
+                visitorHash: getVisitorHash(ip, ua),
+                referrer: extractReferrerHost(request.headers.get("referer")),
+                country: extractCountry(request),
+                device,
+            }),
+        ]);
+    }
 
     return NextResponse.redirect(destination, 307);
 }

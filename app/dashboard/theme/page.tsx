@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Check, Loader2, Lock, Palette, Sparkles, Type } from 'lucide-react';
 import axiosInstance from '@/axios/config';
+import { GRADIENT_PRESETS, isFreeGradientPreset, resolveGradientCss } from '@/lib/theme-presets';
 import { userServices } from '@/services/userServices';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
@@ -26,14 +27,6 @@ interface ThemeTemplate {
   locked: boolean;
   config: Partial<ThemeState>;
 }
-
-const GRADIENT_PRESETS = [
-  { name: 'Droplink Indigo', value: 'linear-gradient(135deg, #312e81 0%, #1e3a8a 50%, #4c1d95 100%)' },
-  { name: 'Ocean Blue', value: 'linear-gradient(135deg, #1d4ed8 0%, #4338ca 50%, #7e22ce 100%)' },
-  { name: 'Sunset Glow', value: 'linear-gradient(135deg, #ea580c 0%, #db2777 55%, #7c3aed 100%)' },
-  { name: 'Emerald Forest', value: 'linear-gradient(135deg, #065f46 0%, #0f766e 50%, #0e7490 100%)' },
-  { name: 'Rose Velvet', value: 'linear-gradient(135deg, #9d174d 0%, #6b21a8 55%, #312e81 100%)' },
-];
 
 const GRADIENT_ANGLES = [
   { label: 'Diagonal ↘ (135°)', value: 135 },
@@ -129,7 +122,9 @@ export default function ThemePage() {
         bgStyle: theme.bgStyle,
         buttonStyle: theme.buttonStyle,
         fontFamily: theme.fontFamily,
-        ...(canUsePremiumThemes && theme.gradient ? { gradient: theme.gradient } : {}),
+        ...(theme.gradient && (canUsePremiumThemes || isFreeGradientPreset(theme.gradient))
+          ? { gradient: theme.gradient }
+          : {}),
       };
       const res = await userServices.updateTheme(payload);
       if (res.success) {
@@ -157,7 +152,10 @@ export default function ThemePage() {
           ...template.config,
           bgStyle: template.config.bgStyle || prev.bgStyle,
           buttonStyle: template.config.buttonStyle || prev.buttonStyle,
-          gradient: template.config.gradient || '',
+          gradient:
+            template.config.bgStyle === 'gradient'
+              ? resolveGradientCss(template.config.gradient || template.name, GRADIENT_PRESETS[1].value)
+              : '',
           fontFamily: template.config.fontFamily || prev.fontFamily,
         }));
         addToast(`Applied "${template.name}"`, 'success');
@@ -176,7 +174,7 @@ export default function ThemePage() {
   const previewBgStyle: React.CSSProperties = {
     fontFamily: theme.fontFamily,
     ...(theme.bgStyle === 'gradient'
-      ? { background: theme.gradient || GRADIENT_PRESETS[0].value }
+      ? { background: resolveGradientCss(theme.gradient, GRADIENT_PRESETS[0].value) }
       : theme.bgStyle === 'dark'
         ? { backgroundColor: '#020617' }
         : { backgroundColor: '#f1f5f9' }),
@@ -215,7 +213,7 @@ export default function ThemePage() {
               {templates.map((tpl) => {
                 const tplStyle: React.CSSProperties =
                   tpl.config.bgStyle === 'gradient'
-                    ? { background: tpl.config.gradient || GRADIENT_PRESETS[1].value }
+                    ? { background: resolveGradientCss(tpl.config.gradient || tpl.name, GRADIENT_PRESETS[1].value) }
                     : tpl.config.bgStyle === 'dark'
                       ? { backgroundColor: '#020617' }
                       : { backgroundColor: '#f8fafc' };
@@ -275,40 +273,47 @@ export default function ThemePage() {
             </div>
           </div>
 
-          {/* Custom Gradients: visible to all, locked for non-Pro */}
+          {/* Gradients: 2 free presets for everyone, remaining presets + custom builder for Pro */}
           <div>
             <div className="flex items-center justify-between mb-2.5">
-              <label className="text-xs font-medium text-slate-400">Custom Gradients</label>
+              <label className="text-xs font-medium text-slate-400">Gradient Presets &amp; Custom</label>
               {!canUsePremiumThemes && (
                 <span className="text-[10px] bg-amber-400/15 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full font-semibold inline-flex items-center gap-1">
                   <Lock className="w-3 h-3" />
-                  PRO
+                  PRO Custom
                 </span>
               )}
             </div>
             <div className="flex flex-wrap gap-3">
-              {GRADIENT_PRESETS.map((g) => (
-                <button
-                  key={g.name}
-                  type="button"
-                  onClick={() => {
-                    if (!canUsePremiumThemes) {
-                      addToast('Upgrade to Pro to unlock custom gradients', 'error');
-                      return;
-                    }
-                    setTheme({ ...theme, bgStyle: 'gradient', gradient: g.value });
-                  }}
-                  style={{ background: g.value }}
-                  title={canUsePremiumThemes ? g.name : `${g.name} (Pro)`}
-                  className={`relative w-12 h-12 rounded-xl border flex items-center justify-center transition ${
-                    theme.gradient === g.value && canUsePremiumThemes
-                      ? 'ring-2 ring-white ring-offset-2 ring-offset-[#0F172A]'
-                      : 'border-white/15'
-                  } ${!canUsePremiumThemes ? 'opacity-75' : ''}`}
-                >
-                  {!canUsePremiumThemes && <Lock className="w-4 h-4 text-amber-300 drop-shadow" />}
-                </button>
-              ))}
+              {GRADIENT_PRESETS.map((g) => {
+                const isLocked = g.isPremium && !canUsePremiumThemes;
+                const isSelected =
+                  theme.bgStyle === 'gradient' &&
+                  (theme.gradient === g.value || (!theme.gradient && g.value === GRADIENT_PRESETS[0].value));
+
+                return (
+                  <button
+                    key={g.name}
+                    type="button"
+                    onClick={() => {
+                      if (isLocked) {
+                        addToast('Upgrade to Pro to unlock this gradient', 'error');
+                        return;
+                      }
+                      setTheme({ ...theme, bgStyle: 'gradient', gradient: g.value });
+                    }}
+                    style={{ background: g.value }}
+                    title={isLocked ? `${g.name} (Pro)` : `${g.name} (Free)`}
+                    className={`relative w-12 h-12 rounded-xl border flex items-center justify-center transition ${
+                      isSelected && !isLocked
+                        ? 'ring-2 ring-white ring-offset-2 ring-offset-[#0F172A]'
+                        : 'border-white/15'
+                    } ${isLocked ? 'opacity-75' : ''}`}
+                  >
+                    {isLocked && <Lock className="w-4 h-4 text-amber-300 drop-shadow" />}
+                  </button>
+                );
+              })}
             </div>
 
             <div

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { resolveGradientCss } from '@/lib/theme-presets';
 import QRCode from 'qrcode';
 import { LIVE_URL } from '@/constants/constant';
 import type { LinkType } from '@/constants/enums';
@@ -167,7 +168,7 @@ export default function PublicProfileClient({
   return (
     <div
       style={{
-        ...(bgStyle === 'gradient' && customGradient ? { background: customGradient } : {}),
+        ...(bgStyle === 'gradient' && customGradient ? { background: resolveGradientCss(customGradient) } : {}),
         ...(fontFamily ? { fontFamily } : {}),
       }}
       className={`min-h-screen ${bgClass} flex flex-col items-center justify-between p-6`}

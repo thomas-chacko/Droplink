@@ -3,6 +3,7 @@ import { requireAuth } from "@/lib/auth/guards";
 import { canUseFeature } from "@/lib/entitlements";
 import { forbidden, handleError, notFound } from "@/lib/errors";
 import { ok } from "@/lib/response";
+import { isFreeGradientPreset } from "@/lib/theme-presets";
 import { parseBody } from "@/lib/validators/common";
 import { themeSchema } from "@/lib/validators/user";
 import connectDB from "@/server/db/connection";
@@ -21,7 +22,11 @@ export async function PUT(request: NextRequest) {
             throw notFound("User not found", "NOT_FOUND");
         }
 
-        if (data.gradient || data.backgroundImage) {
+        const needsPremiumTheme =
+            Boolean(data.backgroundImage) ||
+            (Boolean(data.gradient) && !isFreeGradientPreset(data.gradient));
+
+        if (needsPremiumTheme) {
             const canPremium = await canUseFeature(user, "premiumThemes");
             if (!canPremium) {
                 throw forbidden(

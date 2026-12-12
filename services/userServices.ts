@@ -44,6 +44,29 @@ export const userServices = {
         return response.data;
     },
 
+    updateTheme: async (theme: {
+        bgColor?: string;
+        textColor?: string;
+        bgStyle?: "light" | "dark" | "gradient";
+        buttonStyle?: "rounded" | "square" | "outline";
+    }) => {
+        const response = await axiosInstance.put<{
+            success: boolean;
+            message: string;
+            data: User["theme"];
+        }>(API_ENDPOINTS.ME.THEME, theme);
+        return response.data;
+    },
+
+    updateSettings: async (settings: UpdateUserData["settings"]) => {
+        const response = await axiosInstance.put<{
+            success: boolean;
+            message: string;
+            data: User["settings"];
+        }>(API_ENDPOINTS.ME.SETTINGS, settings);
+        return response.data;
+    },
+
     checkUsernameAvailable: async (username: string) => {
         const response = await axiosInstance.get<{
             success: boolean;

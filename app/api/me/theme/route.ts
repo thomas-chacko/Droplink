@@ -1,0 +1,30 @@
+import { NextRequest } from "next/server";
+import { requireAuth } from "@/lib/auth/guards";
+import { handleError, notFound } from "@/lib/errors";
+import { ok } from "@/lib/response";
+import { parseBody } from "@/lib/validators/common";
+import { themeSchema } from "@/lib/validators/user";
+import connectDB from "@/server/db/connection";
+import UserModel from "@/server/models/User";
+
+export async function PUT(request: NextRequest) {
+    try {
+        const auth = await requireAuth(request);
+        const data = await parseBody(request, themeSchema);
+        await connectDB();
+
+        const updatedUser = await UserModel.findByIdAndUpdate(
+            auth.userId,
+            { $set: { theme: data } },
+            { new: true, runValidators: true }
+        ).select("theme");
+
+        if (!updatedUser) {
+            throw notFound("User not found", "NOT_FOUND");
+        }
+
+        return ok(updatedUser.theme, "Theme updated successfully");
+    } catch (error) {
+        return handleError(error);
+    }
+}

@@ -1,73 +1,261 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Plus, Trash2, Edit2, Link as LinkIcon, GripVertical, Globe, ExternalLink, Search } from 'lucide-react';
-import { useLinkStore } from '@/store/useLinkStore';
+import { useEffect, useState } from 'react';
+import {
+  DndContext,
+  PointerSensor,
+  KeyboardSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+  arrayMove,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import {
+  Plus,
+  Trash2,
+  Edit2,
+  Link as LinkIcon,
+  GripVertical,
+  Globe,
+  ExternalLink,
+  Search,
+  Copy,
+  Calendar,
+  MousePointerClick,
+} from 'lucide-react';
 import DeleteConfirmationModal from '@/components/ui/DeleteConfirmationModal';
+import { LINK_TYPES, type LinkType } from '@/constants/enums';
+import type { LinkItem } from '@/services/linkServices';
+import { useLinkStore } from '@/store/useLinkStore';
 
-type LinkItem = {
-  _id: string;
-  title: string;
-  url: string;
-  isActive: boolean;
-  order?: number;
-  description?: string;
-  icon?: string;
+function toLocalDatetimeValue(iso?: string | null): string {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function SortableLinkRow({
+  link,
+  dragDisabled,
+  onEdit,
+  onDelete,
+  onToggle,
+  onDuplicate,
+}: {
+  link: LinkItem;
+  dragDisabled: boolean;
+  onEdit: (link: LinkItem) => void;
+  onDelete: (id: string) => void;
+  onToggle: (id: string) => void;
+  onDuplicate: (id: string) => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: link._id,
+    disabled: dragDisabled,
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.6 : 1,
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className="group bg-[#1E293B]/50 hover:bg-[#1E293B] border border-white/5 hover:border-white/10 rounded-xl p-4 transition-all duration-200 shadow-sm hover:shadow-md flex items-center justify-between gap-4"
+    >
+      <div className="flex items-center gap-4 min-w-0 flex-1">
+        <button
+          type="button"
+          {...attributes}
+          {...listeners}
+          disabled={dragDisabled}
+          aria-label="Drag to reorder"
+          className={`text-slate-600 hover:text-slate-400 p-1 ${
+            dragDisabled ? 'opacity-30 cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'
+          }`}
+        >
+          <GripVertical className="w-5 h-5" />
+        </button>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">
+              {link.type || 'link'}
+            </span>
+            <h4 className="font-semibold text-white truncate">{link.title}</h4>
+            {!link.isActive && (
+              <span className="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full border border-white/5">
+                Inactive
+              </span>
+            )}
+            {(link.scheduledStart || link.scheduledEnd) && (
+              <span className="text-[10px] bg-blue-500/10 text-blue-300 px-2 py-0.5 rounded-full border border-blue-500/20 inline-flex items-center gap-1">
+                <Calendar className="w-3 h-3" />
+                Scheduled
+              </span>
+            )}
+            <span className="text-[11px] text-slate-400 inline-flex items-center gap-1">
+              <MousePointerClick className="w-3 h-3" />
+              {link.clickCount ?? 0}
+            </span>
+          </div>
+
+          {link.url && (
+            <a
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-slate-400 hover:text-blue-400 truncate flex items-center gap-1 mt-0.5 max-w-md transition-colors"
+            >
+              <span className="truncate">{link.url}</span>
+              <ExternalLink className="w-3 h-3 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
+            </a>
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <label className="relative inline-flex items-center cursor-pointer">
+          <input
+            type="checkbox"
+            checked={link.isActive}
+            onChange={() => onToggle(link._id)}
+            className="sr-only peer"
+          />
+          <div className="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+        </label>
+
+        <button
+          type="button"
+          onClick={() => onDuplicate(link._id)}
+          className="p-2 text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition-colors"
+          title="Duplicate"
+        >
+          <Copy className="w-4 h-4" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onEdit(link)}
+          className="p-2 text-slate-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+          title="Edit"
+        >
+          <Edit2 className="w-4 h-4" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onDelete(link._id)}
+          className="p-2 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+          title="Delete"
+        >
+          <Trash2 className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const initialForm = {
+  title: '',
+  type: 'link' as LinkType,
+  url: '',
+  description: '',
+  thumbnail: '',
+  scheduledStart: '',
+  scheduledEnd: '',
 };
 
 export default function LinksPage() {
-  const [newLink, setNewLink] = useState({ title: '', url: '' });
+  const [form, setForm] = useState(initialForm);
   const [searchQuery, setSearchQuery] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deleteModal, setDeleteModal] = useState<{ isOpen: boolean; linkId: string | null }>({
     isOpen: false,
-    linkId: null
+    linkId: null,
   });
 
-  const { isLoading, fetchLinks, links, addLink, updateLink, deleteLink } = useLinkStore()
-  console.log(links);
+  const {
+    isLoading,
+    fetchLinks,
+    links,
+    addLink,
+    updateLink,
+    deleteLink,
+    toggleLink,
+    duplicateLink,
+    reorderLinks,
+  } = useLinkStore();
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
 
   useEffect(() => {
-    fetchLinks()
+    fetchLinks();
   }, [fetchLinks]);
 
   const handleSubmit = async () => {
-    if (newLink.title && newLink.url) {
-      if (editingId) {
-        const linkToUpdate = links.find(l => l._id === editingId);
-        if (linkToUpdate) {
-          await updateLink({
-            ...linkToUpdate,
-            title: newLink.title,
-            url: newLink.url
-          });
-        }
-        setEditingId(null);
-      } else {
-        await addLink({
-          title: newLink.title,
-          url: newLink.url,
-          isActive: true
-        });
+    if (!form.title.trim()) return;
+    if (form.type !== 'header' && !form.url.trim()) return;
+
+    const payload = {
+      title: form.title.trim(),
+      type: form.type,
+      url: form.type === 'header' ? '' : form.url.trim(),
+      description: form.description.trim() || undefined,
+      thumbnail: form.thumbnail.trim() || '',
+      scheduledStart: form.scheduledStart ? new Date(form.scheduledStart).toISOString() : null,
+      scheduledEnd: form.scheduledEnd ? new Date(form.scheduledEnd).toISOString() : null,
+    };
+
+    let ok = false;
+    if (editingId) {
+      const linkToUpdate = links.find((l) => l._id === editingId);
+      if (linkToUpdate) {
+        ok = await updateLink({ ...linkToUpdate, ...payload });
       }
-      setNewLink({ title: '', url: '' });
+      if (ok) setEditingId(null);
+    } else {
+      ok = await addLink({ ...payload, isActive: true });
+    }
+
+    if (ok) {
+      setForm(initialForm);
     }
   };
 
   const handleEdit = (link: LinkItem) => {
     setEditingId(link._id);
-    setNewLink({ title: link.title, url: link.url });
-    // Scroll to top to see the form
+    setForm({
+      title: link.title,
+      type: link.type || 'link',
+      url: link.url || '',
+      description: link.description || '',
+      thumbnail: link.thumbnail || '',
+      scheduledStart: toLocalDatetimeValue(link.scheduledStart),
+      scheduledEnd: toLocalDatetimeValue(link.scheduledEnd),
+    });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleCancelEdit = () => {
     setEditingId(null);
-    setNewLink({ title: '', url: '' });
-  };
-
-  const handleDeleteClick = (id: string) => {
-    setDeleteModal({ isOpen: true, linkId: id });
+    setForm(initialForm);
   };
 
   const handleConfirmDelete = async () => {
@@ -80,16 +268,23 @@ export default function LinksPage() {
     }
   };
 
-  const toggleLink = (id: string) => {
-    const link = links.find(l => l._id === id);
-    if (link) {
-      updateLink({ ...link, isActive: !link.isActive });
-    }
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = links.findIndex((l) => l._id === active.id);
+    const newIndex = links.findIndex((l) => l._id === over.id);
+    if (oldIndex === -1 || newIndex === -1) return;
+
+    const reordered = arrayMove(links, oldIndex, newIndex);
+    reorderLinks(reordered);
   };
 
-  const filteredLinks = links.filter(link =>
-    link.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    link.url.toLowerCase().includes(searchQuery.toLowerCase())
+  const isFiltering = searchQuery.trim().length > 0;
+  const filteredLinks = links.filter(
+    (link) =>
+      link.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (link.url || '').toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -105,6 +300,7 @@ export default function LinksPage() {
           </div>
           {editingId && (
             <button
+              type="button"
               onClick={handleCancelEdit}
               className="text-sm text-slate-400 hover:text-white transition-colors"
             >
@@ -113,144 +309,174 @@ export default function LinksPage() {
           )}
         </div>
 
-        <div className="grid md:grid-cols-2 gap-4 mb-4">
+        <div className="grid md:grid-cols-3 gap-4 mb-4">
           <div className="space-y-2">
-            <label className="text-xs font-medium text-slate-400 ml-1">Link Title</label>
+            <label className="text-xs font-medium text-slate-400 ml-1">Type</label>
+            <select
+              value={form.type}
+              onChange={(e) => setForm({ ...form, type: e.target.value as LinkType })}
+              className="w-full px-4 py-3 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white"
+            >
+              {LINK_TYPES.map((t) => (
+                <option key={t} value={t} className="bg-slate-900">
+                  {t.charAt(0).toUpperCase() + t.slice(1)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-slate-400 ml-1">Title</label>
             <div className="relative group">
-              <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 group-focus-within:text-blue-400 transition-colors" />
+              <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
               <input
                 type="text"
-                placeholder="e.g. My Portfolio"
-                value={newLink.title}
-                onChange={(e) => setNewLink({ ...newLink, title: e.target.value })}
-                className="w-full pl-10 pr-4 py-3 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 focus:border-transparent outline-none text-white placeholder-slate-600 transition-all"
+                placeholder={form.type === 'header' ? 'e.g. Socials' : 'e.g. My Portfolio'}
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                className="w-full pl-10 pr-4 py-3 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600"
               />
             </div>
           </div>
-          <div className="space-y-2">
-            <label className="text-xs font-medium text-slate-400 ml-1">Destination URL</label>
-            <div className="relative group">
-              <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 group-focus-within:text-blue-400 transition-colors" />
-              <input
-                type="url"
-                placeholder="https://..."
-                value={newLink.url}
-                onChange={(e) => setNewLink({ ...newLink, url: e.target.value })}
-                className="w-full pl-10 pr-4 py-3 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 focus:border-transparent outline-none text-white placeholder-slate-600 transition-all"
-              />
+
+          {form.type !== 'header' && (
+            <div className="space-y-2">
+              <label className="text-xs font-medium text-slate-400 ml-1">
+                {form.type === 'email' ? 'Email' : form.type === 'phone' ? 'Phone' : 'Destination URL'}
+              </label>
+              <div className="relative group">
+                <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                <input
+                  type="text"
+                  placeholder={
+                    form.type === 'email'
+                      ? 'you@example.com'
+                      : form.type === 'phone'
+                        ? '+1 555 123 4567'
+                        : 'https://...'
+                  }
+                  value={form.url}
+                  onChange={(e) => setForm({ ...form, url: e.target.value })}
+                  className="w-full pl-10 pr-4 py-3 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600"
+                />
+              </div>
             </div>
+          )}
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-4 mb-4">
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-slate-400 ml-1">Description (optional)</label>
+            <input
+              type="text"
+              placeholder="Short subtitle under the link"
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600 text-sm"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-slate-400 ml-1">Thumbnail URL (optional)</label>
+            <input
+              type="url"
+              placeholder="https://..."
+              value={form.thumbnail}
+              onChange={(e) => setForm({ ...form, thumbnail: e.target.value })}
+              className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600 text-sm"
+            />
+          </div>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-4 mb-5">
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-slate-400 ml-1">Schedule Start (optional)</label>
+            <input
+              type="datetime-local"
+              value={form.scheduledStart}
+              onChange={(e) => setForm({ ...form, scheduledStart: e.target.value })}
+              className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white text-sm"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-slate-400 ml-1">Schedule End (optional)</label>
+            <input
+              type="datetime-local"
+              value={form.scheduledEnd}
+              onChange={(e) => setForm({ ...form, scheduledEnd: e.target.value })}
+              className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white text-sm"
+            />
           </div>
         </div>
 
         <div className="flex justify-end">
           <button
+            type="button"
             onClick={handleSubmit}
-            disabled={!newLink.title || !newLink.url || isLoading}
-            className={`flex items-center gap-2 cursor-pointer px-6 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-all shadow-lg font-medium ${editingId
-              ? 'bg-amber-600 hover:bg-amber-500 shadow-amber-900/20'
-              : 'bg-blue-600 hover:bg-blue-500 shadow-blue-900/20'
-              }`}
+            disabled={!form.title.trim() || (form.type !== 'header' && !form.url.trim()) || isLoading}
+            className={`flex items-center gap-2 cursor-pointer px-6 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-all shadow-lg font-medium ${
+              editingId
+                ? 'bg-amber-600 hover:bg-amber-500 shadow-amber-900/20'
+                : 'bg-blue-600 hover:bg-blue-500 shadow-blue-900/20'
+            }`}
           >
             {editingId ? <Edit2 className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-            {editingId ? 'Update Link' : 'Add to Profile'}
+            <span>{editingId ? 'Update Link' : 'Add Link'}</span>
           </button>
         </div>
       </div>
 
       {/* Links List */}
       <div className="space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <h3 className="text-lg font-semibold text-white">Your Links <span className="text-slate-500 text-sm font-normal ml-2">({links.length})</span></h3>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <h3 className="text-lg font-semibold text-white flex items-center gap-2">
+            <span>Your Links</span>
+            <span className="text-xs bg-slate-800 text-slate-400 px-2.5 py-0.5 rounded-full border border-white/5">
+              {links.length}
+            </span>
+          </h3>
 
-          <div className="relative group w-full md:w-80">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 group-focus-within:text-blue-400 transition-colors" />
+          <div className="relative w-full sm:w-64">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
             <input
               type="text"
-              placeholder="Search your links..."
+              placeholder="Search links..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-transparent transition-all"
+              className="w-full pl-9 pr-4 py-2 bg-[#1E293B]/50 border border-white/5 rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
             />
           </div>
         </div>
 
-        {isLoading && !links.length ? (
-          <div className="text-center py-12">
-            <p className="text-slate-400">Loading links...</p>
-          </div>
-        ) : links.length === 0 ? (
-          <div className="bg-[#1E293B]/30 border border-white/5 rounded-xl p-12 text-center">
-            <div className="w-16 h-16 bg-blue-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
-              <LinkIcon className="w-8 h-8 text-blue-400 opacity-50" />
+        {filteredLinks.length === 0 ? (
+          <div className="text-center py-12 bg-[#1E293B]/30 rounded-xl border border-white/5 border-dashed">
+            <div className="w-12 h-12 bg-slate-800/50 rounded-full flex items-center justify-center mx-auto mb-3">
+              <LinkIcon className="w-6 h-6 text-slate-500" />
             </div>
-            <h3 className="text-white font-medium mb-2">No links yet</h3>
-            <p className="text-slate-400 text-sm max-w-xs mx-auto">
-              Add your first link above to start building your profile.
+            <p className="text-slate-400 font-medium">No links found</p>
+            <p className="text-slate-600 text-sm mt-1">
+              {searchQuery ? 'Try a different search term' : 'Add your first link above to get started'}
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
-            {filteredLinks.length > 0 ? filteredLinks.map((link) => (
-              <div
-                key={link._id}
-                className={`group flex items-center gap-2 md:gap-4 p-3 md:p-4 bg-[#1E293B]/50 hover:bg-[#1E293B]/80 border border-white/5 rounded-xl transition-all ${!link.isActive ? 'opacity-60' : ''} ${editingId === link._id ? 'ring-2 ring-amber-500/50' : ''}`}
-              >
-                <button className="cursor-grab active:cursor-grabbing text-slate-600 hover:text-slate-400 transition p-1">
-                  <GripVertical className="w-5 h-5" />
-                </button>
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h4 className="font-medium text-white truncate">{link.title}</h4>
-                    <a
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-slate-500 hover:text-blue-400 transition-colors"
-                    >
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  </div>
-                  <p className="text-sm text-slate-500 truncate">{link.url}</p>
-                </div>
-
-                <div className="flex items-center gap-1 md:gap-2">
-                  <div className="flex items-center gap-2 mr-0 md:mr-2">
-                    <span className={`hidden md:block text-xs font-medium ${link.isActive ? 'text-emerald-400' : 'text-slate-500'}`}>
-                      {link.isActive ? 'Active' : 'Hidden'}
-                    </span>
-                    <button
-                      onClick={() => toggleLink(link._id)}
-                      className={`w-10 h-5 cursor-pointer rounded-full transition-colors relative ${link.isActive ? 'bg-emerald-500/20' : 'bg-slate-700'
-                        }`}
-                    >
-                      <div className={`absolute top-1 w-3 h-3 rounded-full transition-all ${link.isActive
-                        ? 'left-6 bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]'
-                        : 'left-1 bg-slate-400'
-                        }`} />
-                    </button>
-                  </div>
-
-                  <div className="h-8 w-px bg-white/5 mx-1 md:mx-2" />
-
-                  <button
-                    onClick={() => handleEdit(link)}
-                    className="p-1.5 md:p-2 cursor-pointer text-slate-400 hover:text-blue-400 hover:bg-blue-500/10 rounded-lg transition-all"
-                  >
-                    <Edit2 className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => handleDeleteClick(link._id)}
-                    className="p-1.5 md:p-2 cursor-pointer text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-all"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <SortableContext items={filteredLinks.map((l) => l._id)} strategy={verticalListSortingStrategy}>
+              <div className="space-y-3">
+                {filteredLinks.map((link) => (
+                  <SortableLinkRow
+                    key={link._id}
+                    link={link}
+                    dragDisabled={isFiltering}
+                    onEdit={handleEdit}
+                    onDelete={(id) => setDeleteModal({ isOpen: true, linkId: id })}
+                    onToggle={toggleLink}
+                    onDuplicate={duplicateLink}
+                  />
+                ))}
               </div>
-            )) : (
-              <p className="text-slate-500 text-sm text-center">No links found.</p>
-            )}
-          </div>
+            </SortableContext>
+          </DndContext>
         )}
       </div>
 
@@ -260,7 +486,6 @@ export default function LinksPage() {
         onConfirm={handleConfirmDelete}
         title="Delete Link"
         message="Are you sure you want to delete this link? This action cannot be undone."
-        isLoading={isLoading}
       />
     </div>
   );

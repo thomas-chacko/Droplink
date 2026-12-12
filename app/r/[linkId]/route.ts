@@ -1,0 +1,60 @@
+import { NextRequest, NextResponse } from "next/server";
+import { isValidObjectId } from "mongoose";
+import { isBlocked } from "@/lib/auth/guards";
+import { isSafeHttpUrl } from "@/lib/validators/link";
+import connectDB from "@/server/db/connection";
+import LinkModel from "@/server/models/Link";
+import UserModel from "@/server/models/User";
+
+function formatDestination(type: string, rawUrl?: string): string | null {
+    if (!rawUrl) return null;
+    if (type === "email") {
+        return rawUrl.startsWith("mailto:") ? rawUrl : `mailto:${rawUrl}`;
+    }
+    if (type === "phone") {
+        return rawUrl.startsWith("tel:") ? rawUrl : `tel:${rawUrl}`;
+    }
+    return isSafeHttpUrl(rawUrl) ? rawUrl : null;
+}
+
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ linkId: string }> }) {
+    const { linkId } = await params;
+    if (!isValidObjectId(linkId)) {
+        return NextResponse.json({ success: false, message: "Link not found" }, { status: 404 });
+    }
+
+    await connectDB();
+    const now = new Date();
+
+    const link = await LinkModel.findOne({
+        _id: linkId,
+        isActive: true,
+        isArchived: { $ne: true },
+        isFlagged: { $ne: true },
+    }).select("userId type url scheduledStart scheduledEnd");
+
+    if (!link) {
+        return NextResponse.json({ success: false, message: "Link not found" }, { status: 404 });
+    }
+
+    if (
+        (link.scheduledStart && link.scheduledStart > now) ||
+        (link.scheduledEnd && link.scheduledEnd < now)
+    ) {
+        return NextResponse.json({ success: false, message: "Link is not active" }, { status: 404 });
+    }
+
+    const owner = await UserModel.findById(link.userId).select("status deletedAt emailVerified settings.isPublic");
+    if (!owner || owner.deletedAt || isBlocked(owner.status) || !owner.emailVerified || !owner.settings?.isPublic) {
+        return NextResponse.json({ success: false, message: "Link not found" }, { status: 404 });
+    }
+
+    const destination = formatDestination(link.type, link.url);
+    if (!destination) {
+        return NextResponse.json({ success: false, message: "Invalid link destination" }, { status: 404 });
+    }
+
+    await LinkModel.updateOne({ _id: link._id }, { $inc: { clickCount: 1 } });
+
+    return NextResponse.redirect(destination, 307);
+}

@@ -15,6 +15,8 @@ export const API_ENDPOINTS = {
   },
   ME: {
     BASE: '/api/me',
+    THEME: '/api/me/theme',
+    SETTINGS: '/api/me/settings',
     USERNAME_AVAILABLE: '/api/me/username-available',
   },
   USER: {
@@ -26,5 +28,8 @@ export const API_ENDPOINTS = {
     CREATE: '/api/links',
     UPDATE: (id: string) => `/api/links/${id}`,
     DELETE: (id: string) => `/api/links/${id}`,
+    REORDER: '/api/links/reorder',
+    TOGGLE: (id: string) => `/api/links/${id}/toggle`,
+    DUPLICATE: (id: string) => `/api/links/${id}/duplicate`,
   }
 } as const;

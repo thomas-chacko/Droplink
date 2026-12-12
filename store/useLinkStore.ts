@@ -1,42 +1,31 @@
-import { linkServices } from "@/services/linkServices";
 import { create } from "zustand";
+import { CreateLinkInput, LinkItem, linkServices } from "@/services/linkServices";
+import type { ApiErrorLike } from "@/types/api-error";
 import { useToastStore } from "./useToastStore";
 
-interface Link {
-    _id: string;
-    title: string;
-    url: string;
-    isActive: boolean;
-    icon?: string;
-    order?: number;
-    description?: string;
-}
-
 interface LinkState {
-    links: Link[];
+    links: LinkItem[];
     isLoading: boolean;
     error: string | null;
     fetchLinks: () => Promise<void>;
-    addLink: (link: Omit<Link, "_id">) => Promise<void>;
-    updateLink: (link: Link) => Promise<void>;
+    addLink: (link: CreateLinkInput) => Promise<boolean>;
+    updateLink: (link: LinkItem) => Promise<boolean>;
     deleteLink: (linkId: string) => Promise<void>;
+    toggleLink: (linkId: string) => Promise<void>;
+    duplicateLink: (linkId: string) => Promise<void>;
+    reorderLinks: (reordered: LinkItem[]) => Promise<void>;
 }
 
-const validateLink = (link: Partial<Link>) => {
-    if (!link.title?.trim()) return "Title is required";
-    if (!link.url?.trim()) return "URL is required";
-    try {
-        new URL(link.url);
-    } catch {
-        return "Please enter a valid URL (e.g., https://example.com)";
-    }
-    return null;
-};
+function getErrorMessage(err: unknown, fallback: string): string {
+    const apiErr = err as ApiErrorLike;
+    return apiErr.response?.data?.message || fallback;
+}
 
-export const useLinkStore = create<LinkState>((set) => ({
-    links: [] as Link[],
+export const useLinkStore = create<LinkState>((set, get) => ({
+    links: [],
     isLoading: false,
     error: null,
+
     fetchLinks: async () => {
         try {
             set({ isLoading: true, error: null });
@@ -51,76 +40,121 @@ export const useLinkStore = create<LinkState>((set) => ({
             set({ isLoading: false });
         }
     },
-    addLink: async (link: Omit<Link, "_id">) => {
-        const validationError = validateLink(link);
-        if (validationError) {
-            useToastStore.getState().addToast(validationError, "error");
-            return;
-        }
 
-        const { links } = useLinkStore.getState();
+    addLink: async (link) => {
+        if (!link.title?.trim()) {
+            useToastStore.getState().addToast("Title is required", "error");
+            return false;
+        }
         try {
             set({ isLoading: true, error: null });
             const response = await linkServices.createLink(link);
             if (response.success) {
-                set({ links: [...links, response.data] });
+                set({ links: [...get().links, response.data] });
                 useToastStore.getState().addToast("Link added successfully", "success");
+                return true;
             }
-        } catch {
-            set({ error: "Failed to add link" });
-            useToastStore.getState().addToast("Failed to add link", "error");
+            return false;
+        } catch (err) {
+            const msg = getErrorMessage(err, "Failed to add link");
+            set({ error: msg });
+            useToastStore.getState().addToast(msg, "error");
+            return false;
         } finally {
             set({ isLoading: false });
         }
     },
-    updateLink: async (link: Link) => {
-        const validationError = validateLink(link);
-        if (validationError) {
-            useToastStore.getState().addToast(validationError, "error");
-            return;
-        }
 
-        const { links } = useLinkStore.getState();
+    updateLink: async (link) => {
+        const previous = get().links;
         try {
             set({ isLoading: true, error: null });
-            // Optimistic update
-            set({ links: links.map((l) => (l._id === link._id ? link : l)) });
+            set({ links: previous.map((l) => (l._id === link._id ? link : l)) });
 
             const response = await linkServices.updateLink(link);
             if (response.success) {
+                set({ links: get().links.map((l) => (l._id === link._id ? response.data : l)) });
                 useToastStore.getState().addToast("Link updated successfully", "success");
-            } else {
-                // Revert if failed
-                set({ links });
-                useToastStore.getState().addToast("Failed to update link", "error");
+                return true;
             }
-        } catch {
-            set({ links, error: "Failed to update link" });
-            useToastStore.getState().addToast("Failed to update link", "error");
+            set({ links: previous });
+            return false;
+        } catch (err) {
+            const msg = getErrorMessage(err, "Failed to update link");
+            set({ links: previous, error: msg });
+            useToastStore.getState().addToast(msg, "error");
+            return false;
         } finally {
             set({ isLoading: false });
         }
     },
-    deleteLink: async (linkId: string) => {
-        const { links } = useLinkStore.getState();
+
+    deleteLink: async (linkId) => {
+        const previous = get().links;
         try {
             set({ isLoading: true, error: null });
-            // Optimistic update
-            set({ links: links.filter((l) => l._id !== linkId) });
+            set({ links: previous.filter((l) => l._id !== linkId) });
 
             const response = await linkServices.deleteLink(linkId);
             if (response.success) {
                 useToastStore.getState().addToast("Link deleted successfully", "success");
             } else {
-                // Revert
-                set({ links });
+                set({ links: previous });
                 useToastStore.getState().addToast("Failed to delete link", "error");
             }
-        } catch {
-            set({ links, error: "Failed to delete link" });
-            useToastStore.getState().addToast("Failed to delete link", "error");
+        } catch (err) {
+            const msg = getErrorMessage(err, "Failed to delete link");
+            set({ links: previous, error: msg });
+            useToastStore.getState().addToast(msg, "error");
         } finally {
             set({ isLoading: false });
         }
-    }
-}))
+    },
+
+    toggleLink: async (linkId) => {
+        const previous = get().links;
+        set({
+            links: previous.map((l) => (l._id === linkId ? { ...l, isActive: !l.isActive } : l)),
+        });
+
+        try {
+            const response = await linkServices.toggleLink(linkId);
+            if (response.success) {
+                set({
+                    links: get().links.map((l) => (l._id === linkId ? response.data : l)),
+                });
+            } else {
+                set({ links: previous });
+            }
+        } catch {
+            set({ links: previous });
+            useToastStore.getState().addToast("Failed to toggle link", "error");
+        }
+    },
+
+    duplicateLink: async (linkId) => {
+        try {
+            const response = await linkServices.duplicateLink(linkId);
+            if (response.success) {
+                set({ links: [...get().links, response.data] });
+                useToastStore.getState().addToast("Link duplicated", "success");
+            }
+        } catch (err) {
+            const msg = getErrorMessage(err, "Failed to duplicate link");
+            useToastStore.getState().addToast(msg, "error");
+        }
+    },
+
+    reorderLinks: async (reordered) => {
+        const previous = get().links;
+        const withOrder = reordered.map((l, idx) => ({ ...l, order: idx }));
+        set({ links: withOrder });
+
+        try {
+            await linkServices.reorderLinks(withOrder.map((l, idx) => ({ id: l._id, order: idx })));
+        } catch {
+            set({ links: previous });
+            useToastStore.getState().addToast("Failed to save link order", "error");
+        }
+    },
+}));

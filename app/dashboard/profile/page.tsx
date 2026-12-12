@@ -102,12 +102,16 @@ export default function ProfilePage() {
         setUploadingCover(true);
       }
 
-      const formData = new FormData();
-      formData.append('file', file);
+      const uploadPayload = new FormData();
+      uploadPayload.append('file', file);
+      const previousUrl = type === 'avatar' ? formData.avatar : formData.coverImage;
+      if (previousUrl) {
+        uploadPayload.append('oldUrl', previousUrl);
+      }
 
       const response = await fetch('/api/upload', {
         method: 'POST',
-        body: formData,
+        body: uploadPayload,
       });
 
       const data = await response.json();

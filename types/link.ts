@@ -5,7 +5,7 @@ export interface Link {
     _id: string
     userId: mongoose.Types.ObjectId
     title: string
-    url: string
+    url?: string
     description?: string
     icon: string
     order: number

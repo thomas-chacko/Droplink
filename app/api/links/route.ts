@@ -12,7 +12,10 @@ export async function GET(request: NextRequest) {
         const auth = await requireAuth(request);
         await connectDB();
 
-        const links = await LinkModel.find({ userId: auth.userId }).sort({ order: 1 });
+        const links = await LinkModel.find({ userId: auth.userId, isArchived: { $ne: true } }).sort({
+            order: 1,
+            createdAt: 1,
+        });
 
         return ok(links, "Links fetched successfully");
     } catch (error) {

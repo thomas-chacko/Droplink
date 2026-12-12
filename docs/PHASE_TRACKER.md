@@ -8,19 +8,19 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 
 | Item | Value |
 |---|---|
-| Current phase | **Phase 1 - Auth v2** |
-| Current step | Phase 1 implementation complete; ready for **Phase 2 - Core creator product** |
-| Last completed step | Phase 1 - Auth v2 |
+| Current phase | **Phase 2 - Core creator product** |
+| Current step | Phase 2 implementation complete; ready for **Phase 3 - Plans, limits, price data** |
+| Last completed step | Phase 2 - Core creator product |
 | Payments | Last phase (10); not before Phase 9 |
-| Last updated | 2026-12-11 |
+| Last updated | 2026-12-12 |
 
 ## Phase overview
 
 | Phase | Name | Status | Progress |
 |---|---|---|---|
 | 0 | Foundation and security fixes | Done | 0A-0D and exit criteria complete |
-| 1 | Auth v2 | Done | Implemented (Brevo prod SMTP keys pending owner) |
-| 2 | Core creator product | Not started | |
+| 1 | Auth v2 | Done | Complete (Brevo SMTP verified locally) |
+| 2 | Core creator product | Done | Complete |
 | 3 | Plans, limits, price data | Not started | |
 | 4 | Admin panel | Not started | |
 | 5 | Analytics | Not started | |
@@ -174,20 +174,20 @@ Notes:
 - [x] `GET /api/me/username-available`
 - [x] MongoDB-backed rate limiter (`lib/rate-limit.ts`) on login/signup/forgot-password/resend-verification
 - [x] Email sending via Nodemailer SMTP (Mailpit locally, Brevo in production) + templates (verify code, reset)
-- [ ] Owner: create Brevo account, verify sender, put `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` in `.env.local`
+- [x] Owner: create Brevo account, verify sender, put `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` in `.env.local`
 - [x] `VerificationToken.attempts` field; codes hashed with `EMAIL_VERIFY_SECRET`, 10-minute expiry, 5-attempt lock
 - [x] Unverified users: public page hidden and `isPublic` toggle blocked until `emailVerified`
 - [x] Pages: verify-email, forgot-password, reset-password; update login/signup, dashboard banner, and settings
 - [x] Optional Google login (`GET /api/auth/google`, `/api/auth/google/callback`, `User.googleId`, password optional for Google-only accounts)
 
 ## Phase 2 - Core creator product
-- [ ] `PUT /api/links/reorder`, `PATCH /api/links/[id]/toggle`, `POST /api/links/[id]/duplicate`
-- [ ] URL validation (http/https only), link types, thumbnails, scheduling fields
-- [ ] `PUT /api/me/theme`, `PUT /api/me/settings`
-- [ ] Upload hardening (replace and delete old asset)
-- [ ] Public profile: SEO/OG tags, QR code, share, schedule filter
-- [ ] `GET /r/[linkId]` click redirect
-- [ ] Drag-and-drop links UI
+- [x] `PUT /api/links/reorder`, `PATCH /api/links/[id]/toggle`, `POST /api/links/[id]/duplicate`
+- [x] URL validation (http/https only), link types, thumbnails, scheduling fields
+- [x] `PUT /api/me/theme`, `PUT /api/me/settings`
+- [x] Upload hardening (replace and delete old asset)
+- [x] Public profile: SEO/OG tags, QR code, share, schedule filter
+- [x] `GET /r/[linkId]` click redirect
+- [x] Drag-and-drop links UI
 
 ## Phase 3 - Plans, limits, price data
 - [ ] `lib/entitlements.ts` (`canCreateLink`, `canUseFeature`, `getLimits`)

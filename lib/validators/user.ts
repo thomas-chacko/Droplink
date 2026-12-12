@@ -3,7 +3,7 @@ import { usernameSchema } from "@/lib/validators/auth";
 
 const optionalUrl = z.union([z.url().max(2048), z.literal("")]).optional();
 
-const themeSchema = z.object({
+export const themeSchema = z.object({
     bgColor: z.string().max(20).optional(),
     textColor: z.string().max(20).optional(),
     bgStyle: z.enum(["light", "dark", "gradient"]).optional(),
@@ -11,10 +11,11 @@ const themeSchema = z.object({
 });
 
 // Only self-editable settings; plan-gated fields (hideBranding, customDomain) are added in their phases.
-const settingsSchema = z.object({
+export const settingsSchema = z.object({
     isPublic: z.boolean(),
     seoTitle: z.string().trim().max(70),
     seoDescription: z.string().trim().max(160),
+    ogImage: optionalUrl,
 }).partial();
 
 // Unknown keys (role, plan, password, status, ...) are stripped, never written.

@@ -3,6 +3,7 @@ import { Types } from "mongoose";
 import { requireAuth } from "@/lib/auth/guards";
 import { getLimits } from "@/lib/entitlements";
 import { handleError, notFound } from "@/lib/errors";
+import { formatCountryName } from "@/lib/geo";
 import { ok } from "@/lib/response";
 import { paginationSchema } from "@/lib/validators/common";
 import connectDB from "@/server/db/connection";
@@ -10,19 +11,6 @@ import ClickEventModel from "@/server/models/ClickEvent";
 import LinkModel from "@/server/models/Link";
 import UserModel from "@/server/models/User";
 import ViewEventModel from "@/server/models/ViewEvent";
-
-const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
-
-function formatCountryName(code?: string): string | undefined {
-    if (!code) return undefined;
-    const upper = code.trim().toUpperCase();
-    if (upper.length !== 2) return upper;
-    try {
-        return regionNames.of(upper) || upper;
-    } catch {
-        return upper;
-    }
-}
 
 function capitalize(str?: string): string | undefined {
     if (!str) return undefined;

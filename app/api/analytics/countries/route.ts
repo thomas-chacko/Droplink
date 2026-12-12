@@ -3,6 +3,7 @@ import { Types } from "mongoose";
 import { resolveAnalyticsRange } from "@/lib/analytics";
 import { requireAuth } from "@/lib/auth/guards";
 import { handleError, unauthorized } from "@/lib/errors";
+import { formatCountryName } from "@/lib/geo";
 import { ok } from "@/lib/response";
 import connectDB from "@/server/db/connection";
 import UserModel from "@/server/models/User";
@@ -27,7 +28,11 @@ export async function GET(request: NextRequest) {
         ]);
 
         return ok(
-            countries.map((c) => ({ country: c._id || "Unknown", views: c.views })),
+            countries.map((c) => ({
+                code: c._id || null,
+                country: formatCountryName(c._id) || "Unknown",
+                views: c.views,
+            })),
             "Countries fetched"
         );
     } catch (error) {

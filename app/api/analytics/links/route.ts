@@ -21,9 +21,15 @@ export async function GET(request: NextRequest) {
         const userObjectId = new Types.ObjectId(auth.userId);
 
         const [agg, links] = await Promise.all([
-            ClickEventModel.aggregate<{ _id: Types.ObjectId; clicks: number }>([
+            ClickEventModel.aggregate<{ _id: Types.ObjectId; clicks: number; lastClickedAt: Date }>([
                 { $match: { userId: userObjectId, createdAt: { $gte: range.since } } },
-                { $group: { _id: "$linkId", clicks: { $sum: 1 } } },
+                {
+                    $group: {
+                        _id: "$linkId",
+                        clicks: { $sum: 1 },
+                        lastClickedAt: { $max: "$createdAt" },
+                    },
+                },
                 { $sort: { clicks: -1 } },
                 { $limit: 50 },
             ]),
@@ -47,6 +53,7 @@ export async function GET(request: NextRequest) {
                 url: link?.url,
                 clicks: row.clicks,
                 totalClicks: link?.clickCount ?? row.clicks,
+                lastClickedAt: row.lastClickedAt,
             };
         });
 

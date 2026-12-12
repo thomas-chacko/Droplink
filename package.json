@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "db:indexes": "tsx --env-file=.env.local scripts/sync-indexes.ts",
     "seed:plans": "tsx --env-file=.env.local scripts/seed-plans.ts",
+    "seed:themes": "tsx --env-file=.env.local scripts/seed-themes.ts",
     "seed:admin": "tsx --env-file=.env.local scripts/seed-admin.ts",
     "db:backfill-users": "tsx --env-file=.env.local scripts/backfill-user-defaults.ts"
   },

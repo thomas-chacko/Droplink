@@ -23,6 +23,18 @@ const ThemeSchema = new Schema<Theme>({
         required: false,
         default: "rounded",
         enum: ["rounded", "square", "outline"]
+    },
+    fontFamily: {
+        type: String,
+        required: false
+    },
+    backgroundImage: {
+        type: String,
+        required: false
+    },
+    gradient: {
+        type: String,
+        required: false
     }
 },
     {

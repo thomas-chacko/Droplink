@@ -4,10 +4,13 @@ import { usernameSchema } from "@/lib/validators/auth";
 const optionalUrl = z.union([z.url().max(2048), z.literal("")]).optional();
 
 export const themeSchema = z.object({
-    bgColor: z.string().max(20).optional(),
-    textColor: z.string().max(20).optional(),
+    bgColor: z.string().max(30).optional(),
+    textColor: z.string().max(30).optional(),
     bgStyle: z.enum(["light", "dark", "gradient"]).optional(),
     buttonStyle: z.enum(["rounded", "square", "outline"]).optional(),
+    fontFamily: z.string().max(60).optional(),
+    backgroundImage: optionalUrl,
+    gradient: z.string().max(120).optional(),
 });
 
 // Only self-editable settings; customDomain is added in Phase 6.

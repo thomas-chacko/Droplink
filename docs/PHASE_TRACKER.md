@@ -8,9 +8,9 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 
 | Item | Value |
 |---|---|
-| Current phase | **Phase 5 - Analytics** |
-| Current step | Phase 5 implementation complete; ready for **Phase 6 - Themes, SEO, domains** |
-| Last completed step | Phase 5 - Analytics |
+| Current phase | **Phase 6 - Themes, SEO, domains** |
+| Current step | Phase 6 implementation complete; ready for **Phase 7 - Support, notifications, legal** |
+| Last completed step | Phase 6 - Themes, SEO, domains |
 | Payments | Last phase (10); not before Phase 9 |
 | Last updated | 2026-12-12 |
 
@@ -24,7 +24,7 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 | 3 | Plans, limits, price data | Done | Complete |
 | 4 | Admin panel | Done | Complete |
 | 5 | Analytics | Done | Complete |
-| 6 | Themes, SEO, domains | Not started | |
+| 6 | Themes, SEO, domains | Done | Complete |
 | 7 | Support, notifications, legal | Not started | |
 | 8 | Business tier | Not started | |
 | 9 | Hardening | Not started | |
@@ -214,9 +214,9 @@ Notes:
 - [x] Dashboard analytics page (`/dashboard/analytics`) with Recharts charts; retention by plan
 
 ## Phase 6 - Themes, SEO, domains
-- [ ] `/api/themes`, `/api/themes/apply`, `/api/public/themes`, `/api/admin/themes`
-- [ ] Custom colors/fonts/backgrounds with live preview
-- [ ] Custom domains: `/api/domains*`, DNS verification, host-to-username middleware rewrite
+- [x] `/api/themes`, `/api/themes/apply`, `/api/public/themes`, `/api/admin/themes` (+ `scripts/seed-themes.ts`)
+- [x] Custom colors/fonts/backgrounds with live preview (`/dashboard/theme`)
+- [x] Custom domains: `/api/domains*`, DNS TXT verification, host-to-username middleware rewrite (`proxy.ts`) + `/dashboard/domains`, `robots.ts` / `sitemap.ts` updates
 
 ## Phase 7 - Support, notifications, legal
 - [ ] `/api/contact`, `/api/report`, `/api/support/tickets*`, `/api/admin/tickets*`
@@ -310,3 +310,4 @@ Total handlers: 15 existing, about 108 new planned. New handlers are marked per 
 | 2026-12-12 | 3 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |
 | 2026-12-12 | 4 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |
 | 2026-12-12 | 5 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |
+| 2026-12-12 | 6 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |

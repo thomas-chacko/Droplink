@@ -1,12 +1,14 @@
-import { MetadataRoute } from 'next'
+import { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
+    const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://droplink-web.vercel.app').replace(/\/$/, '');
+
     return {
         rules: {
             userAgent: '*',
             allow: '/',
-            disallow: '/dashboard/',
+            disallow: ['/dashboard/', '/admin/', '/api/'],
         },
-        sitemap: 'https://droplink-web.vercel.app/sitemap.xml',
-    }
+        sitemap: `${baseUrl}/sitemap.xml`,
+    };
 }

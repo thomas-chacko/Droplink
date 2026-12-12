@@ -6,6 +6,9 @@ export interface Theme {
     textColor: string
     bgStyle: "light" | "dark" | "gradient"
     buttonStyle: "rounded" | "square" | "outline"
+    fontFamily?: string
+    backgroundImage?: string
+    gradient?: string
 }
 
 export interface Settings {

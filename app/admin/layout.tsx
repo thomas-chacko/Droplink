@@ -15,6 +15,7 @@ import {
   Menu,
   X,
   Shield,
+  Palette,
 } from 'lucide-react';
 import RequireAuth from '@/components/RequireAuth';
 import { ADMIN_ROLES } from '@/constants/enums';
@@ -24,6 +25,7 @@ const NAV_ITEMS = [
   { href: '/admin', icon: LayoutDashboard, label: 'Overview' },
   { href: '/admin/users', icon: Users, label: 'Users' },
   { href: '/admin/plans', icon: CreditCard, label: 'Plans & Prices' },
+  { href: '/admin/themes', icon: Palette, label: 'Themes' },
   { href: '/admin/links', icon: Link2, label: 'Links Moderation' },
   { href: '/admin/reports', icon: Flag, label: 'Reports' },
   { href: '/admin/audit-logs', icon: FileText, label: 'Audit Logs' },

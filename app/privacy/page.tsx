@@ -1,4 +1,11 @@
+import type { Metadata } from 'next';
 import PublicPageShell from '@/components/PublicPageShell';
+
+export const metadata: Metadata = {
+  title: 'Privacy Policy',
+  description: 'Learn how Droplink protects your account data and uses privacy-preserving, cookieless analytics without storing raw visitor IP addresses.',
+  alternates: { canonical: '/privacy' },
+};
 
 export default function PrivacyPage() {
   return (

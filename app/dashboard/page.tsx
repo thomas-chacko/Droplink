@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   Area,
@@ -129,8 +130,12 @@ export default function DashboardPage() {
 
         <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-lg font-bold text-white shadow-lg">
-              {username.slice(0, 2).toUpperCase()}
+            <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-lg font-bold text-white shadow-lg relative overflow-hidden shrink-0">
+              {user?.avatar ? (
+                <Image src={user.avatar} alt={username} fill className="object-cover" />
+              ) : (
+                username.slice(0, 2).toUpperCase()
+              )}
             </div>
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">

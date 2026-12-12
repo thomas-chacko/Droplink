@@ -11,14 +11,14 @@ export default function PublicPageShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 flex flex-col overflow-x-hidden">
       <Header />
-      <main className="flex-1 container mx-auto px-6 md:px-8 lg:px-12 pt-28 pb-16 max-w-4xl">
-        <div className="mb-10">
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-3">{title}</h1>
-          {subtitle && <p className="text-lg text-blue-200">{subtitle}</p>}
+      <main className="flex-1 w-full container mx-auto px-4 sm:px-6 lg:px-12 pt-6 sm:pt-10 pb-12 sm:pb-16">
+        <div className="mb-6 sm:mb-8 text-center sm:text-left">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-2.5 tracking-tight break-words">{title}</h1>
+          {subtitle && <p className="text-base sm:text-lg text-blue-200 max-w-3xl">{subtitle}</p>}
         </div>
-        <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-6 md:p-10 text-blue-100 space-y-6 leading-relaxed">
+        <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-10 text-blue-100 space-y-6 leading-relaxed">
           {children}
         </div>
       </main>

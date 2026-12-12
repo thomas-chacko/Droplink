@@ -6,7 +6,7 @@ import LogoImage from "@/public/images/logoImage.png";
 export default function Footer() {
   return (
     <footer className="border-t border-white/10 mt-10">
-      <div className="container mx-auto px-6 md:px-8 lg:px-12 py-10">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-12 py-10">
         {/* Brand Section - Full Width on Mobile */}
         <div className="mb-12">
           <Link href="/" className="inline-block mb-4">
@@ -88,7 +88,7 @@ export default function Footer() {
           <div className="max-w-md">
             <h3 className="text-white font-bold text-lg mb-2">Stay updated</h3>
             <p className="text-blue-200 mb-4">Get the latest news and updates delivered to your inbox.</p>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2.5">
               <div className="flex-1 relative">
                 <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
                 <input
@@ -97,7 +97,7 @@ export default function Footer() {
                   className="w-full pl-12 pr-4 py-3 bg-white/10 border border-white/20 rounded-full text-white placeholder-blue-300 focus:outline-none focus:border-yellow-400 transition"
                 />
               </div>
-              <button className="px-6 py-3 bg-yellow-400 text-gray-900 font-bold rounded-full hover:bg-yellow-300 transition">
+              <button className="px-6 py-3 bg-yellow-400 text-gray-900 font-bold rounded-full hover:bg-yellow-300 transition whitespace-nowrap">
                 Subscribe
               </button>
             </div>
@@ -107,7 +107,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-blue-300 text-sm">© {new Date().getFullYear()} Droplink. All rights reserved.</p>
-          <div className="flex gap-6 text-sm text-blue-200">
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-blue-200">
             <Link href="/privacy" className="hover:text-yellow-400 transition">Privacy Policy</Link>
             <Link href="/terms" className="hover:text-yellow-400 transition">Terms of Service</Link>
             <Link href="/cookies" className="hover:text-yellow-400 transition">Cookie Policy</Link>

@@ -109,9 +109,9 @@ export default function PricingSection() {
   }, [currency]);
 
   return (
-    <section className="container mx-auto px-6 md:px-8 lg:px-12 py-7 md:py-10 lg:py-10">
+    <section className="container mx-auto px-4 sm:px-6 lg:px-12 py-8 md:py-10">
       <div className="text-center mb-10">
-        <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
+        <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
           Simple, <span className="text-yellow-400">transparent pricing</span>
         </h2>
         <p className="text-xl text-blue-200 max-w-2xl mx-auto mb-8">

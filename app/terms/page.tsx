@@ -1,4 +1,11 @@
+import type { Metadata } from 'next';
 import PublicPageShell from '@/components/PublicPageShell';
+
+export const metadata: Metadata = {
+  title: 'Terms of Service',
+  description: 'Read the Droplink Terms of Service covering acceptable use, account verification, plan limits, and content guidelines.',
+  alternates: { canonical: '/terms' },
+};
 
 export default function TermsPage() {
   return (

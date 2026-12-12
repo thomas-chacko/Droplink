@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { GRADIENT_PRESETS, resolveGradientCss } from '@/lib/theme-presets';
 import {
   Camera,
   Check,
@@ -40,6 +41,18 @@ export default function ProfilePage() {
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
 
+  const [profileTheme, setProfileTheme] = useState<{
+    bgStyle: 'light' | 'dark' | 'gradient';
+    buttonStyle: 'rounded' | 'square' | 'outline';
+    fontFamily: string;
+    gradient: string;
+  }>({
+    bgStyle: 'gradient',
+    buttonStyle: 'rounded',
+    fontFamily: 'Inter, system-ui, sans-serif',
+    gradient: '',
+  });
+
   const [formData, setFormData] = useState({
     displayName: '',
     username: '',
@@ -60,6 +73,14 @@ export default function ProfilePage() {
       .then((response) => {
         if (!active || !response.success) return;
         const u = response.data;
+        if (u.theme) {
+          setProfileTheme({
+            bgStyle: u.theme.bgStyle || 'gradient',
+            buttonStyle: u.theme.buttonStyle || 'rounded',
+            fontFamily: u.theme.fontFamily || 'Inter, system-ui, sans-serif',
+            gradient: u.theme.gradient || '',
+          });
+        }
         setFormData({
           displayName: u.name || '',
           username: u.username || '',
@@ -455,7 +476,17 @@ export default function ProfilePage() {
 
         {/* Right: Phone Mockup Live Preview */}
         <div className="xl:col-span-4 flex justify-center xl:sticky xl:top-6">
-          <div className="w-[300px] rounded-[2.75rem] border-[6px] border-slate-800 bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 shadow-2xl overflow-hidden">
+          <div
+            style={{
+              fontFamily: profileTheme.fontFamily,
+              ...(profileTheme.bgStyle === 'gradient'
+                ? { background: resolveGradientCss(profileTheme.gradient, GRADIENT_PRESETS[0].value) }
+                : profileTheme.bgStyle === 'dark'
+                  ? { backgroundColor: '#020617' }
+                  : { backgroundColor: '#f1f5f9' }),
+            }}
+            className="w-[300px] rounded-[2.75rem] border-[6px] border-slate-800 shadow-2xl overflow-hidden transition-all"
+          >
             {/* Dynamic Island */}
             <div className="pt-3 pb-2 flex justify-center">
               <div className="w-20 h-5 bg-black rounded-full" />
@@ -474,20 +505,38 @@ export default function ProfilePage() {
                 </div>
 
                 <div>
-                  <p className="text-base font-bold text-white">
+                  <p
+                    className={`text-base font-bold ${
+                      profileTheme.bgStyle === 'light' ? 'text-slate-900' : 'text-white'
+                    }`}
+                  >
                     {formData.displayName || `@${username}`}
                   </p>
-                  <p className="text-xs text-blue-200">@{username}</p>
+                  <p
+                    className={`text-xs ${
+                      profileTheme.bgStyle === 'light' ? 'text-slate-600' : 'text-blue-200'
+                    }`}
+                  >
+                    @{username}
+                  </p>
                 </div>
 
                 {formData.bio && (
-                  <p className="text-xs text-blue-100/90 leading-relaxed line-clamp-3">
+                  <p
+                    className={`text-xs leading-relaxed line-clamp-3 ${
+                      profileTheme.bgStyle === 'light' ? 'text-slate-600' : 'text-blue-100/90'
+                    }`}
+                  >
                     {formData.bio}
                   </p>
                 )}
 
                 {formData.location && (
-                  <p className="text-[11px] text-blue-200 inline-flex items-center gap-1">
+                  <p
+                    className={`text-[11px] inline-flex items-center gap-1 ${
+                      profileTheme.bgStyle === 'light' ? 'text-slate-500' : 'text-blue-200'
+                    }`}
+                  >
                     <MapPin className="w-3 h-3" />
                     {formData.location}
                   </p>
@@ -495,17 +544,49 @@ export default function ProfilePage() {
 
                 <div className="pt-3 space-y-2.5">
                   {formData.website && (
-                    <div className="py-2.5 px-4 rounded-xl bg-white/15 border border-white/20 text-xs font-semibold text-white truncate">
+                    <div
+                      className={`py-2.5 px-4 ${
+                        profileTheme.buttonStyle === 'square' ? 'rounded-md' : 'rounded-xl'
+                      } text-xs font-semibold truncate ${
+                        profileTheme.buttonStyle === 'outline'
+                          ? profileTheme.bgStyle === 'light'
+                            ? 'border-2 border-slate-900 text-slate-900'
+                            : 'border-2 border-white text-white'
+                          : profileTheme.bgStyle === 'gradient'
+                            ? 'bg-white/20 backdrop-blur-sm text-white'
+                            : profileTheme.bgStyle === 'dark'
+                              ? 'bg-slate-900 text-white border border-white/10'
+                              : 'bg-white text-slate-900 shadow-sm'
+                      }`}
+                    >
                       Website
                     </div>
                   )}
-                  <div className="py-2.5 px-4 rounded-xl bg-white/10 border border-white/15 text-xs font-medium text-white/80">
+                  <div
+                    className={`py-2.5 px-4 ${
+                      profileTheme.buttonStyle === 'square' ? 'rounded-md' : 'rounded-xl'
+                    } text-xs font-medium ${
+                      profileTheme.buttonStyle === 'outline'
+                        ? profileTheme.bgStyle === 'light'
+                          ? 'border-2 border-slate-900/60 text-slate-700'
+                          : 'border-2 border-white/60 text-white/80'
+                        : profileTheme.bgStyle === 'gradient'
+                          ? 'bg-white/15 backdrop-blur-sm text-white/85'
+                          : profileTheme.bgStyle === 'dark'
+                            ? 'bg-slate-900/80 text-white/80 border border-white/10'
+                            : 'bg-white text-slate-700 shadow-sm'
+                    }`}
+                  >
                     Your Links Appear Here
                   </div>
                 </div>
               </div>
 
-              <div className="pt-4 text-[10px] text-blue-200/70 inline-flex items-center justify-center gap-1">
+              <div
+                className={`pt-4 text-[10px] inline-flex items-center justify-center gap-1 ${
+                  profileTheme.bgStyle === 'light' ? 'text-slate-500' : 'text-white/70'
+                }`}
+              >
                 <Sparkles className="w-3 h-3" />
                 <span>Droplink Preview</span>
               </div>

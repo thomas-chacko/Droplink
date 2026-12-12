@@ -24,9 +24,9 @@ const steps = [
 
 export default function HowItWorksSection() {
   return (
-    <section className="container mx-auto px-6 md:px-8 lg:px-12 py-7 md:py-10 lg:py-10">
-      <div className="text-center mb-16">
-        <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
+    <section className="container mx-auto px-4 sm:px-6 lg:px-12 py-8 md:py-10">
+      <div className="text-center mb-12 sm:mb-16">
+        <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
           Get started in <span className="text-yellow-400">3 simple steps</span>
         </h2>
         <p className="text-xl text-blue-200 max-w-2xl mx-auto">

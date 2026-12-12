@@ -83,9 +83,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         </button>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto py-6 px-4 space-y-8">
+                    <div className="flex-1 overflow-y-auto py-5 px-4">
                         <nav className="space-y-1.5">
-                            <p className="px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Menu</p>
                             {navItems.map((item) => {
                                 const Icon = item.icon;
                                 const isActive = pathname === item.href;
@@ -107,10 +106,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                     </Link>
                                 );
                             })}
-                        </nav>
-
-                        <div className="space-y-1.5">
-                            <p className="px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Account</p>
                             {(user?.role === 'admin' || user?.role === 'superadmin') && (
                                 <Link
                                     href="/admin"
@@ -125,22 +120,22 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                 href="/dashboard/support"
                                 onClick={() => setSidebarOpen(false)}
                                 className={`group flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${pathname === '/dashboard/support'
-                                    ? 'bg-slate-700 text-white'
+                                    ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/20'
                                     : 'text-slate-400 hover:bg-white/5 hover:text-white'
                                     }`}
                             >
-                                <LifeBuoy className="w-5 h-5 text-slate-500 group-hover:text-white transition-colors" />
+                                <LifeBuoy className={`w-5 h-5 transition-colors ${pathname === '/dashboard/support' ? 'text-white' : 'text-slate-500 group-hover:text-white'}`} />
                                 <span className="font-medium">Support</span>
                             </Link>
                             <Link
                                 href="/dashboard/settings"
                                 onClick={() => setSidebarOpen(false)}
                                 className={`group flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${pathname === '/dashboard/settings'
-                                    ? 'bg-slate-700 text-white'
+                                    ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/20'
                                     : 'text-slate-400 hover:bg-white/5 hover:text-white'
                                     }`}
                             >
-                                <Settings className="w-5 h-5 text-slate-500 group-hover:text-white transition-colors" />
+                                <Settings className={`w-5 h-5 transition-colors ${pathname === '/dashboard/settings' ? 'text-white' : 'text-slate-500 group-hover:text-white'}`} />
                                 <span className="font-medium">Settings</span>
                             </Link>
                             <button
@@ -150,7 +145,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                 <LogOut className="w-5 h-5 text-slate-500 group-hover:text-red-400 transition-colors" />
                                 <span className="font-medium">Logout</span>
                             </button>
-                        </div>
+                        </nav>
                     </div>
 
                     <div className="p-4 border-t border-white/5">
@@ -173,9 +168,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </aside>
 
                 {/* Main Content */}
-                <main className="flex-1 flex flex-col h-screen overflow-hidden bg-[#0B1120]">
+                <main className="flex-1 min-w-0 flex flex-col h-screen overflow-hidden bg-[#0B1120]">
                     {/* Header */}
-                    <header className="h-20 shrink-0 z-30 bg-[#0B1120]/80 backdrop-blur-xl border-b border-white/5 px-6 md:px-8 flex items-center justify-between sticky top-0">
+                    <header className="h-20 shrink-0 z-30 bg-[#0B1120]/80 backdrop-blur-xl border-b border-white/5 px-4 sm:px-6 md:px-8 flex items-center justify-between sticky top-0">
                         <div className="flex items-center gap-4">
                             <button
                                 onClick={() => setSidebarOpen(true)}
@@ -228,7 +223,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     {/* Page Content */}
                     <div
                         data-lenis-container
-                        className="flex-1 overflow-y-auto p-6 md:p-8 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent"
+                        className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent"
                     >
                         <div>
                             {announcements.map((ann) => (

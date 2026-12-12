@@ -3,11 +3,11 @@ import { ArrowRight, Link2, Instagram, Facebook, Twitter, Linkedin, Youtube, Git
 
 export default function HeroSection() {
   return (
-    <section className="container mx-auto px-6 md:px-8 lg:px-12 py-7 md:py-10 lg:py-10">
-      <main className="grid lg:grid-cols-2 gap-16 lg:gap-20 items-center min-h-[600px]">
+    <section className="container mx-auto px-4 sm:px-6 lg:px-12 py-6 md:py-10">
+      <main className="grid lg:grid-cols-2 gap-10 lg:gap-20 items-center lg:min-h-[600px]">
         {/* Left Side - Text Content */}
-        <div className="text-white tec space-y-8 relative z-10 px-4 md:px-0">
-          <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold leading-tight">
+        <div className="text-white space-y-6 sm:space-y-8 relative z-10">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight">
             All Your Links
             <br />
             <span className="text-blue-400">In One Place</span>
@@ -15,7 +15,7 @@ export default function HeroSection() {
             Share Everywhere
           </h1>
 
-          <p className="text-xl md:text-2xl text-blue-200 leading-relaxed">
+          <p className="text-lg sm:text-xl md:text-2xl text-blue-200 leading-relaxed">
             Connect all your social profiles, portfolio, and content with a single customizable link
           </p>
 
@@ -41,15 +41,15 @@ export default function HeroSection() {
         </div>
 
         {/* Right Side - Animated Rings with Icons */}
-        <div className="relative flex items-center justify-center h-[400px] lg:h-[600px]">
+        <div className="relative flex items-center justify-center h-[320px] sm:h-[400px] lg:h-[600px]">
           {/* Center Text */}
           <div className="absolute z-20 text-center">
-            <div className="text-5xl font-bold text-white mb-2">One Link</div>
-            <div className="text-xl text-blue-300">All Platforms</div>
+            <div className="text-3xl sm:text-5xl font-bold text-white mb-1 sm:mb-2">One Link</div>
+            <div className="text-base sm:text-xl text-blue-300">All Platforms</div>
           </div>
 
           {/* Ring 1 - Inner */}
-          <div className="absolute w-64 h-64 border-2 border-blue-500/30 rounded-full animate-spin-slow">
+          <div className="absolute w-48 h-48 sm:w-64 sm:h-64 border-2 border-blue-500/30 rounded-full animate-spin-slow">
             {/* Instagram */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
               <div className="w-14 h-14 bg-linear-to-br from-purple-600 to-pink-600 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition">
@@ -80,7 +80,7 @@ export default function HeroSection() {
           </div>
 
           {/* Ring 2 - Outer */}
-          <div className="absolute w-96 h-96 border-2 border-purple-500/20 rounded-full animate-spin-reverse">
+          <div className="absolute w-72 h-72 sm:w-96 sm:h-96 border-2 border-purple-500/20 rounded-full animate-spin-reverse">
             {/* YouTube */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2">
               <div className="w-14 h-14 bg-red-600 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition">

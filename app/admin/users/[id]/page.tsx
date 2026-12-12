@@ -77,7 +77,7 @@ export default function AdminUserDetailPage() {
   if (!detail) return <div className="text-red-400">User not found.</div>;
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6">
       <Link href="/admin/users" className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white">
         <ArrowLeft className="w-4 h-4" />
         Back to users

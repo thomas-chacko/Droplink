@@ -85,7 +85,7 @@ export default function AdminSettingsPage() {
   };
 
   return (
-    <div className="space-y-8 max-w-3xl">
+    <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-bold text-white">Platform Settings</h1>
         <p className="text-sm text-slate-400">Global toggles and admin management</p>

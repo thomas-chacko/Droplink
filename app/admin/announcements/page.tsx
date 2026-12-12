@@ -54,7 +54,7 @@ export default function AdminAnnouncementsPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-white">Announcements</h1>
         <p className="text-sm text-slate-400">Broadcast banners to creators in the dashboard</p>

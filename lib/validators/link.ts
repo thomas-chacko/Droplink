@@ -23,7 +23,10 @@ function isValidLinkDestination(type: string, value: string): boolean {
     return isSafeHttpUrl(value);
 }
 
-const optionalDate = z.union([z.coerce.date(), z.null()]).optional();
+const optionalDate = z.preprocess(
+    (val) => (val === "" || val === undefined ? undefined : val),
+    z.union([z.null(), z.coerce.date()]).optional()
+);
 
 const baseLinkSchema = z.object({
     title: z.string().trim().min(1, "Title is required").max(100),

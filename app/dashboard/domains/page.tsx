@@ -76,7 +76,7 @@ export default function DomainsPage() {
   };
 
   return (
-    <div className="space-y-8 max-w-3xl">
+    <div className="space-y-8">
       <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">

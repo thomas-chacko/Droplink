@@ -1,3 +1,4 @@
+import dns from "dns";
 import mongoose from "mongoose";
 import { env } from "@/lib/env";
 
@@ -24,6 +25,10 @@ async function connectDB() {
 
     if (cached && !cached.promise) {
         console.log('Creating new MongoDB connection...');
+        if (env.NODE_ENV !== "production" && env.MONGODB_URI.startsWith("mongodb+srv://")) {
+            // Some Windows/ISP DNS resolvers refuse SRV queries needed by mongodb+srv://.
+            dns.setServers(["8.8.8.8", "1.1.1.1"]);
+        }
         const opts = {
             bufferCommands: false,
         };

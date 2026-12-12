@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next"
@@ -13,6 +13,12 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+export const viewport: Viewport = {
+  themeColor: "#0B1120",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://droplink-web.vercel.app"),
   title: {
@@ -22,6 +28,21 @@ export const metadata: Metadata = {
   description: "Manage and share all your social links through a single customizable profile. The ultimate link in bio tool.",
   keywords: ["Droplink", "Link in bio", "Social Links Manager", "Profile Manager", "Social Media Tools"],
   applicationName: "Droplink",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Droplink",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
   authors: [{ name: "Droplink Team" }],
   creator: "Droplink Team",
   publisher: "Droplink",
@@ -67,6 +88,7 @@ export const metadata: Metadata = {
 import ToastContainer from "@/components/ui/ToastContainer";
 import AuthProvider from "@/components/AuthProvider";
 import SmoothScroll from "@/components/SmoothScroll";
+import PwaRegister from "@/components/PwaRegister";
 
 export default function RootLayout({
   children,
@@ -79,6 +101,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <ToastContainer />
+        <PwaRegister />
         <SmoothScroll />
         <AuthProvider>{children}</AuthProvider>
         <Analytics />

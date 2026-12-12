@@ -14,19 +14,83 @@ import {
   CheckCircle2,
   AlertCircle,
   Crown,
+  Download,
+  Smartphone,
 } from 'lucide-react';
 import axiosInstance from '@/axios/config';
 import { authServices, SessionItem } from '@/services/authServices';
 import { formatDateDDMMYYYY } from '@/lib/date';
 import { userServices } from '@/services/userServices';
 import { useAuthStore } from '@/store/useAuthStore';
+import { usePwaStore } from '@/store/usePwaStore';
 import { useToastStore } from '@/store/useToastStore';
 import type { ApiErrorLike } from '@/types/api-error';
+
+function formatSessionDevice(ua: string): { label: string; isMobile: boolean } {
+  if (!ua) return { label: 'Unknown Device', isMobile: false };
+  const isMobile = /mobile|android|iphone|ipad/i.test(ua);
+
+  let browser = 'Browser';
+  if (/edg\//i.test(ua)) browser = 'Edge';
+  else if (/opr\//i.test(ua) || /opera/i.test(ua)) browser = 'Opera';
+  else if (/chrome|crios/i.test(ua)) browser = 'Chrome';
+  else if (/firefox|fxios/i.test(ua)) browser = 'Firefox';
+  else if (/safari/i.test(ua)) browser = 'Safari';
+
+  let os = '';
+  if (/windows/i.test(ua)) os = 'Windows';
+  else if (/iphone/i.test(ua)) os = 'iPhone';
+  else if (/ipad/i.test(ua)) os = 'iPad';
+  else if (/mac os x|macintosh/i.test(ua)) os = 'macOS';
+  else if (/android/i.test(ua)) os = 'Android';
+  else if (/linux/i.test(ua)) os = 'Linux';
+
+  return {
+    label: os ? `${browser} on ${os}` : browser,
+    isMobile,
+  };
+}
+
+function formatSessionIp(ip: string): string {
+  if (!ip || ip === '::1' || ip === '127.0.0.1' || ip === '::ffff:127.0.0.1') {
+    return 'Localhost';
+  }
+  return ip.replace(/^::ffff:/, '');
+}
 
 export default function SettingsPage() {
   const router = useRouter();
   const { user, setUser, updateUser, clearAuth } = useAuthStore();
+  const { deferredPrompt, isInstalled, setDeferredPrompt, setInstalled } = usePwaStore();
   const { addToast } = useToastStore();
+  const [installingApp, setInstallingApp] = useState(false);
+
+  const isIos =
+    typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  const handleInstallApp = async () => {
+    if (!deferredPrompt) {
+      addToast(
+        isIos
+          ? 'In Safari, tap the Share icon and choose "Add to Home Screen".'
+          : 'Click the Install icon in your browser address bar or menu to install Droplink.',
+        'info'
+      );
+      return;
+    }
+    setInstallingApp(true);
+    try {
+      await deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        setInstalled(true);
+        addToast('Droplink app installed!', 'success');
+      }
+      setDeferredPrompt(null);
+    } finally {
+      setInstallingApp(false);
+    }
+  };
 
   const [username, setUsername] = useState(user?.username || '');
   const [isPublic, setIsPublic] = useState(true);
@@ -417,36 +481,48 @@ export default function SettingsPage() {
           ) : sessions.length === 0 ? (
             <p className="text-sm text-slate-400">No active sessions found.</p>
           ) : (
-            sessions.map((session) => (
-              <div
-                key={session.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-[#0B1120]/50 rounded-lg border border-white/5"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-medium text-white truncate">{session.userAgent}</p>
-                    {session.isCurrent && (
-                      <span className="shrink-0 text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-semibold">
-                        Current
-                      </span>
-                    )}
+            sessions.map((session) => {
+              const device = formatSessionDevice(session.userAgent);
+              const DeviceIcon = device.isMobile ? Smartphone : Monitor;
+
+              return (
+                <div
+                  key={session.id}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-[#0B1120]/50 rounded-lg border border-white/5"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="p-2 rounded-lg bg-white/5 text-slate-300 shrink-0">
+                      <DeviceIcon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm font-medium text-white truncate" title={session.userAgent}>
+                          {device.label}
+                        </p>
+                        {session.isCurrent && (
+                          <span className="shrink-0 text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-semibold">
+                            Current
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {formatSessionIp(session.ip)} · Signed in {formatDateDDMMYYYY(session.createdAt)}
+                      </p>
+                    </div>
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    IP: {session.ip} · Signed in {formatDateDDMMYYYY(session.createdAt)}
-                  </p>
+                  {!session.isCurrent && (
+                    <button
+                      type="button"
+                      onClick={() => handleRevokeSession(session.id)}
+                      disabled={revokingId === session.id}
+                      className="shrink-0 px-3 py-1.5 bg-white/5 hover:bg-red-500/20 text-slate-300 hover:text-red-300 text-xs font-medium rounded-lg border border-white/10 transition"
+                    >
+                      {revokingId === session.id ? 'Revoking...' : 'Revoke'}
+                    </button>
+                  )}
                 </div>
-                {!session.isCurrent && (
-                  <button
-                    type="button"
-                    onClick={() => handleRevokeSession(session.id)}
-                    disabled={revokingId === session.id}
-                    className="shrink-0 px-3 py-1.5 bg-white/5 hover:bg-red-500/20 text-slate-300 hover:text-red-300 text-xs font-medium rounded-lg border border-white/10 transition"
-                  >
-                    {revokingId === session.id ? 'Revoking...' : 'Revoke'}
-                  </button>
-                )}
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>
@@ -554,6 +630,48 @@ export default function SettingsPage() {
           )}
         </div>
       </div>
+
+      {/* Install App (PWA) - shown when not already installed */}
+      {!isInstalled && (
+        <div className="bg-[#1E293B]/50 backdrop-blur-sm rounded-xl border border-white/5 overflow-hidden">
+          <div className="p-6 border-b border-white/5">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-blue-500/10 rounded-lg">
+                <Smartphone className="w-5 h-5 text-blue-400" />
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-white">Install App</h3>
+                <p className="text-xs text-slate-400">
+                  Add Droplink to your home screen or desktop for faster access
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-medium text-white">Droplink Web App</p>
+                <p className="text-xs text-slate-400 mt-1">
+                  {deferredPrompt
+                    ? 'Install Droplink as a standalone app on this device.'
+                    : isIos
+                      ? 'In Safari, tap the Share button and choose "Add to Home Screen".'
+                      : 'Use your browser address bar or menu ("Install Droplink") if no prompt appears.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleInstallApp}
+                disabled={installingApp}
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition inline-flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-50"
+              >
+                <Download className="w-4 h-4" />
+                {installingApp ? 'Installing...' : 'Install Now'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Danger Zone */}
       <div className="bg-red-500/5 backdrop-blur-sm rounded-xl border border-red-500/20 overflow-hidden">

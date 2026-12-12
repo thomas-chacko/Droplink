@@ -1,0 +1,89 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import axiosInstance from '@/axios/config';
+
+interface AuditRow {
+  _id: string;
+  action: string;
+  targetType: string;
+  targetId?: string;
+  actorId?: { username?: string; email?: string; role?: string };
+  ip?: string;
+  createdAt: string;
+}
+
+export default function AdminAuditLogsPage() {
+  const [logs, setLogs] = useState<AuditRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [actionFilter, setActionFilter] = useState('');
+
+  useEffect(() => {
+    setLoading(true);
+    axiosInstance
+      .get('/api/admin/audit-logs', { params: actionFilter ? { action: actionFilter } : {} })
+      .then((res) => {
+        if (res.data?.success) setLogs(res.data.data);
+      })
+      .finally(() => setLoading(false));
+  }, [actionFilter]);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-white">Audit Logs</h1>
+          <p className="text-sm text-slate-400">Immutable record of all admin mutations</p>
+        </div>
+        <input
+          type="text"
+          placeholder="Filter by action (e.g. user.suspend)"
+          value={actionFilter}
+          onChange={(e) => setActionFilter(e.target.value)}
+          className="px-3 py-2 bg-[#1E293B] border border-white/10 rounded-xl text-sm text-white w-full sm:w-64"
+        />
+      </div>
+
+      <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl overflow-x-auto">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b border-white/5 text-slate-400 text-xs uppercase">
+            <tr>
+              <th className="px-4 py-3">Time</th>
+              <th className="px-4 py-3">Actor</th>
+              <th className="px-4 py-3">Action</th>
+              <th className="px-4 py-3">Target</th>
+              <th className="px-4 py-3">IP</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-white/5">
+            {loading ? (
+              <tr>
+                <td colSpan={5} className="px-4 py-8 text-center text-slate-400">Loading logs...</td>
+              </tr>
+            ) : logs.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="px-4 py-8 text-center text-slate-400">No audit logs yet.</td>
+              </tr>
+            ) : (
+              logs.map((log) => (
+                <tr key={log._id} className="hover:bg-white/5">
+                  <td className="px-4 py-3 text-xs text-slate-400">
+                    {new Date(log.createdAt).toLocaleString()}
+                  </td>
+                  <td className="px-4 py-3 text-xs text-white">
+                    @{log.actorId?.username || 'system'}
+                  </td>
+                  <td className="px-4 py-3 text-xs font-mono text-blue-300">{log.action}</td>
+                  <td className="px-4 py-3 text-xs text-slate-300">
+                    {log.targetType} {log.targetId ? `(${log.targetId})` : ''}
+                  </td>
+                  <td className="px-4 py-3 text-xs text-slate-500">{log.ip || 'unknown'}</td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

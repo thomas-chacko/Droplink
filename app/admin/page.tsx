@@ -1,8 +1,145 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Users, UserPlus, CreditCard, DollarSign, Link2, Flag } from 'lucide-react';
+import axiosInstance from '@/axios/config';
+
+interface AdminStats {
+  totalUsers: number;
+  newUsers7d: number;
+  newUsers30d: number;
+  activePaidUsers: number;
+  planBreakdown: { free: number; pro: number; business: number };
+  suspendedUsers: number;
+  totalLinks: number;
+  flaggedLinks: number;
+  openReports: number;
+  estimatedMrrCents: number;
+}
+
+interface SignupPoint {
+  date: string;
+  count: number;
+}
+
 export default function AdminHomePage() {
-    return (
-        <div>
-            <h1 className="text-2xl font-bold">Admin</h1>
-            <p className="mt-2 text-slate-400">Admin tools will appear here.</p>
+  const [stats, setStats] = useState<AdminStats | null>(null);
+  const [signups, setSignups] = useState<SignupPoint[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([
+      axiosInstance.get('/api/admin/stats'),
+      axiosInstance.get('/api/admin/stats/timeseries?days=30'),
+    ])
+      .then(([statsRes, tsRes]) => {
+        if (statsRes.data?.success) setStats(statsRes.data.data);
+        if (tsRes.data?.success) setSignups(tsRes.data.data.signups || []);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) {
+    return <div className="text-slate-400">Loading admin dashboard...</div>;
+  }
+
+  const maxSignup = Math.max(1, ...signups.map((s) => s.count));
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-2xl font-bold text-white">Admin Overview</h1>
+        <p className="text-sm text-slate-400 mt-1">Platform KPIs, signups, and moderation status</p>
+      </div>
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-5">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm text-slate-400">Total Users</span>
+            <Users className="w-5 h-5 text-blue-400" />
+          </div>
+          <p className="text-3xl font-bold text-white">{stats?.totalUsers ?? 0}</p>
+          <p className="text-xs text-slate-500 mt-1">{stats?.suspendedUsers ?? 0} suspended/banned</p>
         </div>
-    );
+
+        <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-5">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm text-slate-400">New Users (30d)</span>
+            <UserPlus className="w-5 h-5 text-emerald-400" />
+          </div>
+          <p className="text-3xl font-bold text-white">{stats?.newUsers30d ?? 0}</p>
+          <p className="text-xs text-slate-500 mt-1">{stats?.newUsers7d ?? 0} in the last 7 days</p>
+        </div>
+
+        <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-5">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm text-slate-400">Active Paid Plans</span>
+            <CreditCard className="w-5 h-5 text-purple-400" />
+          </div>
+          <p className="text-3xl font-bold text-white">{stats?.activePaidUsers ?? 0}</p>
+          <p className="text-xs text-slate-500 mt-1">
+            Pro: {stats?.planBreakdown.pro ?? 0} · Business: {stats?.planBreakdown.business ?? 0}
+          </p>
+        </div>
+
+        <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-5">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm text-slate-400">Estimated MRR</span>
+            <DollarSign className="w-5 h-5 text-yellow-400" />
+          </div>
+          <p className="text-3xl font-bold text-white">
+            ${((stats?.estimatedMrrCents ?? 0) / 100).toFixed(2)}
+          </p>
+          <p className="text-xs text-slate-500 mt-1">Based on USD monthly plan prices</p>
+        </div>
+
+        <Link
+          href="/admin/links"
+          className="bg-[#1E293B]/50 hover:bg-[#1E293B] border border-white/5 rounded-xl p-5 transition"
+        >
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm text-slate-400">Total Links</span>
+            <Link2 className="w-5 h-5 text-cyan-400" />
+          </div>
+          <p className="text-3xl font-bold text-white">{stats?.totalLinks ?? 0}</p>
+          <p className="text-xs text-slate-500 mt-1">{stats?.flaggedLinks ?? 0} flagged</p>
+        </Link>
+
+        <Link
+          href="/admin/reports"
+          className="bg-[#1E293B]/50 hover:bg-[#1E293B] border border-white/5 rounded-xl p-5 transition"
+        >
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm text-slate-400">Open Reports</span>
+            <Flag className="w-5 h-5 text-red-400" />
+          </div>
+          <p className="text-3xl font-bold text-white">{stats?.openReports ?? 0}</p>
+          <p className="text-xs text-slate-500 mt-1">Click to review reports</p>
+        </Link>
+      </div>
+
+      {/* Signups Timeseries */}
+      <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-6">
+        <h2 className="text-lg font-semibold text-white mb-4">Signups (Last 30 Days)</h2>
+        {signups.length === 0 ? (
+          <p className="text-sm text-slate-400">No signups recorded in the last 30 days.</p>
+        ) : (
+          <div className="flex items-end gap-1.5 h-36 pt-4">
+            {signups.map((point) => (
+              <div key={point.date} className="flex-1 flex flex-col items-center gap-1 group">
+                <div
+                  className="w-full bg-blue-500/80 hover:bg-blue-400 rounded-t transition-all min-h-[4px]"
+                  style={{ height: `${Math.max(6, Math.round((point.count / maxSignup) * 100))}%` }}
+                  title={`${point.date}: ${point.count} signups`}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }

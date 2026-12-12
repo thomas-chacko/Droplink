@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { requireAuth } from "@/lib/auth/guards";
-import { handleError, notFound } from "@/lib/errors";
+import { canUseFeature } from "@/lib/entitlements";
+import { forbidden, handleError, notFound } from "@/lib/errors";
 import { ok } from "@/lib/response";
 import { parseBody } from "@/lib/validators/common";
 import { themeSchema } from "@/lib/validators/user";
@@ -12,6 +13,23 @@ export async function PUT(request: NextRequest) {
         const auth = await requireAuth(request);
         const data = await parseBody(request, themeSchema);
         await connectDB();
+
+        const user = await UserModel.findById(auth.userId).select(
+            "plan planExpiresAt trialEndsAt limitOverrides deletedAt"
+        );
+        if (!user || user.deletedAt) {
+            throw notFound("User not found", "NOT_FOUND");
+        }
+
+        if (data.gradient || data.backgroundImage) {
+            const canPremium = await canUseFeature(user, "premiumThemes");
+            if (!canPremium) {
+                throw forbidden(
+                    "Custom gradients and background images require a Pro or Business plan",
+                    "PLAN_LIMIT_THEMES"
+                );
+            }
+        }
 
         const updatedUser = await UserModel.findByIdAndUpdate(
             auth.userId,

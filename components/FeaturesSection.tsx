@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 
 export default function FeaturesSection() {
   return (
-    <section className="container mx-auto px-6 md:px-8 lg:px-12 py-7 md:py-10">
+    <section id="features" className="container mx-auto px-6 md:px-8 lg:px-12 py-7 md:py-10">
       <div className="flex flex-col-reverse lg:flex-row gap-16 items-center">
         {/* Left Side - Video */}
         <div className="relative flex justify-center lg:justify-start">

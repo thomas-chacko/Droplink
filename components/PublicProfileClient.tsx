@@ -40,6 +40,8 @@ export interface PublicUserData {
     textColor?: string;
     bgStyle?: 'light' | 'dark' | 'gradient';
     buttonStyle?: 'rounded' | 'square' | 'outline';
+    fontFamily?: string;
+    gradient?: string;
   };
   socialLinks?: Record<string, string>;
   settings?: {
@@ -98,6 +100,8 @@ export default function PublicProfileClient({
 
   const bgStyle = userData.theme?.bgStyle ?? 'gradient';
   const buttonStyle = userData.theme?.buttonStyle ?? 'rounded';
+  const customGradient = userData.theme?.gradient;
+  const fontFamily = userData.theme?.fontFamily;
 
   const bgClass =
     bgStyle === 'light'
@@ -161,7 +165,13 @@ export default function PublicProfileClient({
   };
 
   return (
-    <div className={`min-h-screen ${bgClass} flex flex-col items-center justify-between p-6`}>
+    <div
+      style={{
+        ...(bgStyle === 'gradient' && customGradient ? { background: customGradient } : {}),
+        ...(fontFamily ? { fontFamily } : {}),
+      }}
+      className={`min-h-screen ${bgClass} flex flex-col items-center justify-between p-6`}
+    >
       <div className="w-full max-w-2xl">
         {/* Top Share & QR Actions */}
         <div className="flex justify-end gap-2 mb-6">

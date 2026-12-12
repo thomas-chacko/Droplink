@@ -27,7 +27,6 @@ const FALLBACK_PLANS: PublicPlan[] = [
     features: ['Custom username', 'Mobile optimized', 'Email support'],
     limits: {
       maxLinks: 2,
-      maxCustomDomains: 0,
       maxTeamSeats: 1,
       analyticsRetentionDays: 7,
       canSchedule: false,
@@ -42,10 +41,9 @@ const FALLBACK_PLANS: PublicPlan[] = [
     key: 'pro',
     name: 'Pro',
     description: 'For serious creators',
-    features: ['Everything in Free', 'Remove Droplink branding', 'Custom domains', 'Priority support', 'Link scheduling', 'SEO optimization'],
+    features: ['Everything in Free', 'Remove Droplink branding', 'Custom gradients & themes', 'Priority support', 'Link scheduling', 'SEO optimization'],
     limits: {
       maxLinks: -1,
-      maxCustomDomains: 1,
       maxTeamSeats: 1,
       analyticsRetentionDays: 90,
       canSchedule: true,
@@ -63,7 +61,6 @@ const FALLBACK_PLANS: PublicPlan[] = [
     features: ['Everything in Pro', 'Team collaboration', 'Multiple users', 'API access', 'White label', 'Dedicated account manager'],
     limits: {
       maxLinks: -1,
-      maxCustomDomains: 5,
       maxTeamSeats: 5,
       analyticsRetentionDays: 365,
       canSchedule: true,

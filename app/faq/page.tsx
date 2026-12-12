@@ -10,10 +10,6 @@ const FAQS = [
     a: 'Free plan limits are shown live on the Pricing page and in your Dashboard Links usage meter.',
   },
   {
-    q: 'Can I connect my own custom domain?',
-    a: 'Yes! Pro and Business users can add custom domains under Dashboard → Domains and verify ownership with a DNS TXT record.',
-  },
-  {
     q: 'How does analytics retention work?',
     a: 'Free retains 7 days of analytics, Pro retains 90 days (plus CSV export), and Business retains 365 days.',
   },

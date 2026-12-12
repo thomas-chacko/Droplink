@@ -17,8 +17,6 @@ export interface Settings {
     seoTitle?: string
     seoDescription?: string
     ogImage?: string
-    customDomain?: string
-    customDomainVerified: boolean
 }
 
 export interface User {

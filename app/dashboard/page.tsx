@@ -385,7 +385,7 @@ export default function DashboardPage() {
                 <Sparkles className="w-3.5 h-3.5 text-yellow-400" />
                 <span className="text-xs font-semibold text-blue-200">PRO TRIAL</span>
               </div>
-              <h3 className="text-lg font-bold text-white">Unlock Unlimited Links & Domains</h3>
+              <h3 className="text-lg font-bold text-white">Unlock Unlimited Links &amp; Pro Themes</h3>
               {!user?.trialEndsAt ? (
                 <button
                   type="button"

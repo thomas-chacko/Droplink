@@ -18,7 +18,6 @@ const priceSchema = z.object({
 
 const limitsSchema = z.object({
     maxLinks: z.number().int().min(-1),
-    maxCustomDomains: z.number().int().min(0),
     maxTeamSeats: z.number().int().min(1),
     analyticsRetentionDays: z.number().int().min(1),
     canSchedule: z.boolean(),

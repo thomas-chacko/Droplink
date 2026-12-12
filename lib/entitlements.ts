@@ -22,7 +22,6 @@ export type BooleanLimitFeature =
 const FALLBACK_LIMITS: Record<PlanKey, PlanLimits> = {
     free: {
         maxLinks: 2,
-        maxCustomDomains: 0,
         maxTeamSeats: 1,
         analyticsRetentionDays: 7,
         canSchedule: false,
@@ -32,7 +31,6 @@ const FALLBACK_LIMITS: Record<PlanKey, PlanLimits> = {
     },
     pro: {
         maxLinks: -1,
-        maxCustomDomains: 1,
         maxTeamSeats: 1,
         analyticsRetentionDays: 90,
         canSchedule: true,
@@ -42,7 +40,6 @@ const FALLBACK_LIMITS: Record<PlanKey, PlanLimits> = {
     },
     business: {
         maxLinks: -1,
-        maxCustomDomains: 5,
         maxTeamSeats: 5,
         analyticsRetentionDays: 365,
         canSchedule: true,

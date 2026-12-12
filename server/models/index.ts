@@ -17,7 +17,6 @@ export { default as Report } from "./Report";
 export { default as SupportTicket } from "./SupportTicket";
 export { default as AuditLog } from "./AuditLog";
 export { default as Announcement } from "./Announcement";
-export { default as Domain } from "./Domain";
 export { default as ApiKey } from "./ApiKey";
 export { default as Setting } from "./Setting";
 export { default as Team } from "./Team";

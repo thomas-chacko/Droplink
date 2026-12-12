@@ -63,15 +63,6 @@ const SettingsSchema = new Schema<Settings>({
     },
     ogImage: {
         type: String,
-    },
-    customDomain: {
-        type: String,
-        trim: true,
-        lowercase: true,
-    },
-    customDomainVerified: {
-        type: Boolean,
-        default: false,
     }
 },
     {

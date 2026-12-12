@@ -17,7 +17,6 @@ type Params = Promise<{ id: string }>;
 const limitOverridesSchema = z
     .object({
         maxLinks: z.number().int().min(-1).nullable(),
-        maxCustomDomains: z.number().int().min(0).nullable(),
         maxTeamSeats: z.number().int().min(1).nullable(),
         analyticsRetentionDays: z.number().int().min(1).nullable(),
         canSchedule: z.boolean().nullable(),

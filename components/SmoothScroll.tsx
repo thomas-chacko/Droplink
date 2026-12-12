@@ -8,15 +8,21 @@ export default function SmoothScroll() {
   const pathname = usePathname();
 
   useEffect(() => {
-    // Dashboard and Admin use internal overflow-y-auto scroll containers rather than window scroll.
-    if (pathname.startsWith('/dashboard') || pathname.startsWith('/admin')) {
-      return;
-    }
+    const container = document.querySelector<HTMLElement>('[data-lenis-container]');
+    const content = container?.firstElementChild as HTMLElement | null;
 
-    const lenis = new Lenis({
-      duration: 1.1,
-      smoothWheel: true,
-    });
+    const lenis =
+      container && content
+        ? new Lenis({
+            wrapper: container,
+            content,
+            duration: 1.1,
+            smoothWheel: true,
+          })
+        : new Lenis({
+            duration: 1.1,
+            smoothWheel: true,
+          });
 
     let rafId = 0;
     function raf(time: number) {

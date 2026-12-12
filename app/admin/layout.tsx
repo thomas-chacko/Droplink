@@ -123,7 +123,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </Link>
           </header>
 
-          <main className="flex-1 overflow-y-auto p-6 md:p-8">{children}</main>
+          <main data-lenis-container className="flex-1 overflow-y-auto p-6 md:p-8">
+            <div>{children}</div>
+          </main>
         </div>
       </div>
     </RequireAuth>

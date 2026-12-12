@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
 
         const updatedUser = await UserModel.findByIdAndUpdate(
             user._id,
-            { $set: { emailVerified: true, emailVerifiedAt: now } },
+            { $set: { emailVerified: true, emailVerifiedAt: now, "settings.isPublic": true } },
             { new: true }
         );
 

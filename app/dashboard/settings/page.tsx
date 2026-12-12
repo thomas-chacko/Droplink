@@ -24,6 +24,7 @@ export default function SettingsPage() {
   const { user, updateUser, clearAuth } = useAuthStore();
 
   const [username, setUsername] = useState(user?.username || '');
+  const [isPublic, setIsPublic] = useState(true);
   const [usernameStatus, setUsernameStatus] = useState<{
     checking: boolean;
     available?: boolean;
@@ -50,6 +51,14 @@ export default function SettingsPage() {
     if (user?.username) {
       setUsername(user.username);
     }
+    userServices
+      .getMe()
+      .then((res) => {
+        if (res.success && res.data?.settings) {
+          setIsPublic(res.data.settings.isPublic !== false);
+        }
+      })
+      .catch(() => {});
   }, [user?.username]);
 
   useEffect(() => {
@@ -237,6 +246,51 @@ export default function SettingsPage() {
                   </Link>
                 )}
               </div>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-slate-300 mb-2">Public Profile</label>
+            <div className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-lg text-white flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium">Visible at /{user?.username}</p>
+                <p className="text-xs text-slate-500">
+                  {user?.emailVerified
+                    ? 'Toggle whether visitors can view your public page'
+                    : 'Verify your email before making your profile public'}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={!user?.emailVerified}
+                onClick={async () => {
+                  const next = !isPublic;
+                  setIsPublic(next);
+                  try {
+                    await userServices.updateSettings({ isPublic: next });
+                    setAccountMessage({
+                      type: 'success',
+                      text: next ? 'Profile is now public.' : 'Profile is now private.',
+                    });
+                  } catch (err) {
+                    setIsPublic(!next);
+                    const apiError = err as ApiErrorLike;
+                    setAccountMessage({
+                      type: 'error',
+                      text: apiError.response?.data?.message || 'Failed to update visibility.',
+                    });
+                  }
+                }}
+                className={`relative w-12 h-6 rounded-full transition-colors disabled:opacity-40 ${
+                  isPublic ? 'bg-blue-600' : 'bg-slate-700'
+                }`}
+              >
+                <div
+                  className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-transform ${
+                    isPublic ? 'translate-x-6' : 'translate-x-0'
+                  }`}
+                />
+              </button>
             </div>
           </div>
 

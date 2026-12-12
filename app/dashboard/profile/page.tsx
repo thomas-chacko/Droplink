@@ -1,34 +1,39 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
 import {
   Camera,
+  Check,
   Copy,
-  Mail,
-  User,
-  Save,
-  CheckCircle2,
-  AtSign,
-  Sparkles,
-  MapPin,
-  Link as LinkIcon,
+  ExternalLink,
+  Globe,
   Loader2,
+  MapPin,
+  Save,
+  Search,
+  Sparkles,
+  Trash2,
   Upload,
-  X
+  User,
 } from 'lucide-react';
-import Image from 'next/image';
-import { useAuthStore } from '@/store/useAuthStore';
-import { userServices } from '@/services/userServices';
-import type { ApiErrorLike } from '@/types/api-error';
 import { LIVE_URL } from '@/constants/constant';
+import { userServices } from '@/services/userServices';
+import { useAuthStore } from '@/store/useAuthStore';
+import { useToastStore } from '@/store/useToastStore';
+import type { ApiErrorLike } from '@/types/api-error';
+
+type TabKey = 'identity' | 'seo';
 
 export default function ProfilePage() {
   const { user, updateUser } = useAuthStore();
-  const [loading, setLoading] = useState(false);
+  const { addToast } = useToastStore();
+
+  const [activeTab, setActiveTab] = useState<TabKey>('identity');
   const [fetching, setFetching] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
 
@@ -43,533 +48,468 @@ export default function ProfilePage() {
     location: '',
     website: '',
     avatar: '',
-    coverImage: ''
+    coverImage: '',
+    seoTitle: '',
+    seoDescription: '',
   });
 
   useEffect(() => {
-    const fetchUserData = async () => {
-      if (!user?.id) return;
+    let active = true;
+    userServices
+      .getMe()
+      .then((response) => {
+        if (!active || !response.success) return;
+        const u = response.data;
+        setFormData({
+          displayName: u.name || '',
+          username: u.username || '',
+          email: u.email || '',
+          bio: u.bio || '',
+          location: u.location || '',
+          website: u.socialLinks?.website || '',
+          avatar: u.avatar || '',
+          coverImage: u.coverImage || '',
+          seoTitle: u.settings?.seoTitle || '',
+          seoDescription: u.settings?.seoDescription || '',
+        });
+      })
+      .catch((err) => {
+        if (!active) return;
+        const apiErr = err as ApiErrorLike;
+        addToast(apiErr.response?.data?.message || 'Failed to load profile', 'error');
+      })
+      .finally(() => {
+        if (active) setFetching(false);
+      });
 
-      try {
-        setFetching(true);
-        setError(null);
-        const response = await userServices.getUserById(user.id);
-
-        if (response.success) {
-          const userData = response.data;
-          setFormData({
-            displayName: userData.name || '',
-            username: userData.username || '',
-            email: userData.email || '',
-            bio: userData.bio || '',
-            location: userData.location || '',
-            website: userData.socialLinks?.website || '',
-            avatar: userData.avatar || '',
-            coverImage: userData.coverImage || ''
-          });
-        }
-      } catch (error) {
-        setError((error as ApiErrorLike).response?.data?.message || 'Failed to fetch profile');
-      } finally {
-        setFetching(false);
-      }
+    return () => {
+      active = false;
     };
+  }, [addToast]);
 
-    fetchUserData();
-  }, [user?.id]);
+  const username = formData.username || user?.username || 'user';
+  const publicUrl = `${typeof window !== 'undefined' ? window.location.origin : LIVE_URL}/${username}`;
 
   const handleImageUpload = async (file: File, type: 'avatar' | 'cover') => {
-    if (!file) return;
-
-    // Validate file type
     if (!file.type.startsWith('image/')) {
-      setError('Please upload an image file');
-      setTimeout(() => setError(null), 3000);
+      addToast('Please upload an image file', 'error');
       return;
     }
-
-    // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      setError('Image size should be less than 5MB');
-      setTimeout(() => setError(null), 3000);
+      addToast('Image size must be 5 MB or smaller', 'error');
       return;
     }
 
     try {
-      if (type === 'avatar') {
-        setUploadingAvatar(true);
-      } else {
-        setUploadingCover(true);
-      }
+      if (type === 'avatar') setUploadingAvatar(true);
+      else setUploadingCover(true);
 
       const uploadPayload = new FormData();
       uploadPayload.append('file', file);
       const previousUrl = type === 'avatar' ? formData.avatar : formData.coverImage;
-      if (previousUrl) {
-        uploadPayload.append('oldUrl', previousUrl);
-      }
+      if (previousUrl) uploadPayload.append('oldUrl', previousUrl);
 
-      const response = await fetch('/api/upload', {
-        method: 'POST',
-        body: uploadPayload,
-      });
-
+      const response = await fetch('/api/upload', { method: 'POST', body: uploadPayload });
       const data = await response.json();
+      if (!data.success) throw new Error(data.message || 'Upload failed');
 
-      if (data.success) {
-        const imageUrl = data.data.secure_url;
+      const imageUrl = data.data.secure_url as string;
+      setFormData((prev) => ({
+        ...prev,
+        [type === 'avatar' ? 'avatar' : 'coverImage']: imageUrl,
+      }));
 
-        // Update form data
-        setFormData(prev => ({
-          ...prev,
-          [type === 'avatar' ? 'avatar' : 'coverImage']: imageUrl
-        }));
-
-        // Update user profile in backend
-        if (user?.id) {
-          const updateData = type === 'avatar'
-            ? { avatar: imageUrl }
-            : { coverImage: imageUrl };
-
-          await userServices.updateUser(user.id, updateData);
-          setSuccess(`${type === 'avatar' ? 'Profile' : 'Cover'} image updated successfully!`);
-          setTimeout(() => setSuccess(null), 3000);
-        }
-      } else {
-        throw new Error(data.message || 'Upload failed');
-      }
-    } catch (error) {
-      setError((error as ApiErrorLike).message || 'Failed to upload image');
-      setTimeout(() => setError(null), 5000);
+      await userServices.updateMe(type === 'avatar' ? { avatar: imageUrl } : { coverImage: imageUrl });
+      if (type === 'avatar') updateUser({ avatar: imageUrl });
+      addToast(`${type === 'avatar' ? 'Avatar' : 'Cover'} updated`, 'success');
+    } catch (err) {
+      addToast(err instanceof Error ? err.message : 'Failed to upload image', 'error');
     } finally {
-      if (type === 'avatar') {
-        setUploadingAvatar(false);
-      } else {
-        setUploadingCover(false);
-      }
+      if (type === 'avatar') setUploadingAvatar(false);
+      else setUploadingCover(false);
     }
   };
 
-  const handleAvatarClick = () => {
-    avatarInputRef.current?.click();
-  };
-
-  const handleCoverClick = () => {
-    coverInputRef.current?.click();
-  };
-
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      handleImageUpload(file, 'avatar');
-    }
-  };
-
-  const handleCoverChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      handleImageUpload(file, 'cover');
-    }
-  };
-
-  const removeAvatar = async () => {
-    if (!user?.id) return;
-
+  const handleRemoveImage = async (type: 'avatar' | 'cover') => {
     try {
-      setFormData(prev => ({ ...prev, avatar: '' }));
-      await userServices.updateUser(user.id, { avatar: '' });
-      setSuccess('Profile image removed successfully!');
-      setTimeout(() => setSuccess(null), 3000);
+      setFormData((prev) => ({ ...prev, [type === 'avatar' ? 'avatar' : 'coverImage']: '' }));
+      await userServices.updateMe(type === 'avatar' ? { avatar: '' } : { coverImage: '' });
+      if (type === 'avatar') updateUser({ avatar: '' });
+      addToast(`${type === 'avatar' ? 'Avatar' : 'Cover'} removed`, 'success');
     } catch {
-      setError('Failed to remove profile image');
-      setTimeout(() => setError(null), 3000);
+      addToast('Failed to remove image', 'error');
     }
-  };
-
-  const removeCover = async () => {
-    if (!user?.id) return;
-
-    try {
-      setFormData(prev => ({ ...prev, coverImage: '' }));
-      await userServices.updateUser(user.id, { coverImage: '' });
-      setSuccess('Cover image removed successfully!');
-      setTimeout(() => setSuccess(null), 3000);
-    } catch {
-      setError('Failed to remove cover image');
-      setTimeout(() => setError(null), 3000);
-    }
-  };
-
-  const copyProfileUrl = () => {
-    navigator.clipboard.writeText(`${LIVE_URL}/${formData.username}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
   };
 
   const handleSave = async () => {
-    if (!user?.id) return;
-
+    setSaving(true);
     try {
-      setLoading(true);
-      setError(null);
-      setSuccess(null);
-
-      const updateData = {
+      const response = await userServices.updateMe({
         name: formData.displayName,
         bio: formData.bio,
         location: formData.location,
         avatar: formData.avatar,
         coverImage: formData.coverImage,
-        socialLinks: {
-          website: formData.website
-        }
-      };
-
-      const response = await userServices.updateUser(user.id, updateData);
+        socialLinks: { website: formData.website },
+        settings: {
+          seoTitle: formData.seoTitle,
+          seoDescription: formData.seoDescription,
+        },
+      });
 
       if (response.success) {
         updateUser({
           username: response.data.username,
           email: response.data.email,
-          isPremium: response.data.isPremium
+          avatar: response.data.avatar,
+          isPremium: response.data.isPremium,
         });
-        setSuccess('Profile updated successfully!');
-        setTimeout(() => setSuccess(null), 3000);
+        addToast('Profile saved', 'success');
       }
-    } catch (error) {
-      setError((error as ApiErrorLike).response?.data?.message || 'Failed to update profile');
-      setTimeout(() => setError(null), 5000);
+    } catch (err) {
+      const apiErr = err as ApiErrorLike;
+      addToast(apiErr.response?.data?.message || 'Failed to save profile', 'error');
     } finally {
-      setLoading(false);
+      setSaving(false);
     }
+  };
+
+  const copyProfileUrl = () => {
+    navigator.clipboard.writeText(publicUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   if (fetching) {
     return (
-      <div className="w-full mx-auto p-4 md:p-6 lg:p-8 flex items-center justify-center min-h-[60vh]">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-12 h-12 text-blue-500 animate-spin" />
-          <p className="text-gray-400">Loading profile...</p>
-        </div>
+      <div className="flex items-center justify-center min-h-[50vh]">
+        <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="w-full mx-auto space-y-8">
-      {/* Notifications */}
-      {error && (
-        <div className="bg-red-500/10 border border-red-500/50 rounded-xl p-4 text-red-400">
-          {error}
-        </div>
-      )}
-      {success && (
-        <div className="bg-green-500/10 border border-green-500/50 rounded-xl p-4 text-green-400 flex items-center gap-2">
-          <CheckCircle2 className="w-5 h-5" />
-          {success}
-        </div>
-      )}
+    <div className="space-y-8">
+      {/* Studio Hero Header */}
+      <div className="relative rounded-3xl overflow-hidden border border-white/10 bg-[#0F172A]/80 shadow-2xl">
+        {/* Cover Banner */}
+        <div className="h-44 sm:h-52 relative bg-linear-to-r from-indigo-600/80 via-blue-600/80 to-purple-600/80">
+          {formData.coverImage && (
+            <Image src={formData.coverImage} alt="Cover" fill className="object-cover" />
+          )}
+          <div className="absolute inset-0 bg-linear-to-t from-[#0F172A] via-transparent to-black/20" />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left Column: Profile Preview Card */}
-        <div className="lg:col-span-1 space-y-6">
-          <div className="sticky top-8">
-            <div className="bg-gray-900/40 backdrop-blur-xl border border-white/10 rounded-3xl overflow-hidden shadow-2xl">
-              {/* Banner */}
-              <div className="h-32 relative group cursor-pointer" onClick={handleCoverClick}>
-                {formData.coverImage ? (
-                  <>
-                    <Image
-                      src={formData.coverImage}
-                      alt="Cover"
-                      fill
-                      className="object-cover"
-                    />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2">
-                      {uploadingCover ? (
-                        <Loader2 className="w-6 h-6 text-white animate-spin" />
-                      ) : (
-                        <>
-                          <Camera className="w-6 h-6 text-white" />
-                          <span className="text-white text-sm font-medium">Change Cover</span>
-                        </>
-                      )}
-                    </div>
-                    {formData.coverImage && !uploadingCover && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          removeCover();
-                        }}
-                        className="absolute top-3 right-3 p-2 bg-red-600 hover:bg-red-500 text-white rounded-full shadow-lg opacity-0 group-hover:opacity-100 transition-opacity z-10"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    )}
-                  </>
+          {/* Cover Actions */}
+          <div className="absolute top-4 right-4 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => coverInputRef.current?.click()}
+              disabled={uploadingCover}
+              className="px-3.5 py-2 rounded-xl bg-black/50 backdrop-blur-md hover:bg-black/70 border border-white/15 text-xs font-medium text-white inline-flex items-center gap-1.5 transition"
+            >
+              {uploadingCover ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+              {formData.coverImage ? 'Change Cover' : 'Add Cover'}
+            </button>
+            {formData.coverImage && (
+              <button
+                type="button"
+                onClick={() => handleRemoveImage('cover')}
+                className="p-2 rounded-xl bg-black/50 backdrop-blur-md hover:bg-red-600/80 border border-white/15 text-white transition"
+                title="Remove cover"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+          <input
+            ref={coverInputRef}
+            type="file"
+            accept="image/*"
+            onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0], 'cover')}
+            className="hidden"
+          />
+        </div>
+
+        {/* Identity Bar */}
+        <div className="px-6 pb-6 -mt-12 relative flex flex-col md:flex-row md:items-end justify-between gap-5">
+          <div className="flex items-end gap-4">
+            {/* Avatar */}
+            <div className="relative group shrink-0">
+              <div
+                onClick={() => avatarInputRef.current?.click()}
+                className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl border-4 border-[#0F172A] bg-linear-to-br from-blue-500 to-purple-600 overflow-hidden relative cursor-pointer shadow-xl flex items-center justify-center"
+              >
+                {formData.avatar ? (
+                  <Image src={formData.avatar} alt="Avatar" fill className="object-cover" />
                 ) : (
-                  <div className="h-full bg-linear-to-r from-blue-600 via-purple-600 to-pink-600 relative">
-                    <div className="absolute inset-0 bg-black/10" />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-2">
-                      {uploadingCover ? (
-                        <Loader2 className="w-6 h-6 text-white animate-spin" />
-                      ) : (
-                        <>
-                          <Upload className="w-6 h-6 text-white" />
-                          <span className="text-white text-sm font-medium">Upload Cover</span>
-                        </>
-                      )}
-                    </div>
-                  </div>
+                  <span className="text-3xl font-bold text-white">
+                    {(formData.displayName || username)[0].toUpperCase()}
+                  </span>
                 )}
-                <input
-                  ref={coverInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleCoverChange}
-                  className="hidden"
-                />
+                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                  {uploadingAvatar ? (
+                    <Loader2 className="w-6 h-6 text-white animate-spin" />
+                  ) : (
+                    <Camera className="w-6 h-6 text-white" />
+                  )}
+                </div>
               </div>
+              {formData.avatar && (
+                <button
+                  type="button"
+                  onClick={() => handleRemoveImage('avatar')}
+                  className="absolute -top-2 -right-2 p-1.5 rounded-full bg-slate-900 border border-white/15 text-slate-300 hover:text-red-400 shadow-lg"
+                  title="Remove avatar"
+                >
+                  <Trash2 className="w-3 h-3" />
+                </button>
+              )}
+              <input
+                ref={avatarInputRef}
+                type="file"
+                accept="image/*"
+                onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0], 'avatar')}
+                className="hidden"
+              />
+            </div>
 
-              {/* Profile Info */}
-              <div className="px-6 pb-8 relative">
-                {/* Avatar */}
-                <div className="relative -mt-16 mb-4 inline-block">
-                  <div
-                    className="w-32 h-32 rounded-full border-4 border-gray-900 bg-gray-800 relative overflow-hidden group cursor-pointer shadow-xl"
-                    onClick={handleAvatarClick}
-                  >
-                    {formData.avatar ? (
-                      <>
-                        <Image
-                          src={formData.avatar}
-                          alt="Profile"
-                          fill
-                          className="object-cover"
-                        />
-                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                          {uploadingAvatar ? (
-                            <Loader2 className="w-8 h-8 text-white animate-spin" />
-                          ) : (
-                            <Camera className="w-8 h-8 text-white" />
-                          )}
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <div className="absolute inset-0 bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-3xl font-bold text-white">
-                          {formData.displayName.charAt(0) || 'U'}
-                        </div>
-                        <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                          {uploadingAvatar ? (
-                            <Loader2 className="w-8 h-8 text-white animate-spin" />
-                          ) : (
-                            <Camera className="w-8 h-8 text-white" />
-                          )}
-                        </div>
-                      </>
-                    )}
-                  </div>
-                  <button
-                    onClick={formData.avatar ? (e) => {
-                      e.stopPropagation();
-                      removeAvatar();
-                    } : handleAvatarClick}
-                    className={`absolute bottom-1 right-1 p-2 ${formData.avatar
-                      ? 'bg-red-600 hover:bg-red-500'
-                      : 'bg-blue-600 hover:bg-blue-500'
-                      } text-white rounded-full shadow-lg border-2 border-gray-900 transition-colors`}
-                  >
-                    {formData.avatar ? (
-                      <X className="w-4 h-4" />
-                    ) : (
-                      <Camera className="w-4 h-4" />
-                    )}
-                  </button>
-                  <input
-                    ref={avatarInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleAvatarChange}
-                    className="hidden"
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <h2 className="text-2xl font-bold text-white">{formData.displayName}</h2>
-                  <p className="text-blue-200 font-medium">@{formData.username}</p>
-                </div>
-
-                <p className="mt-4 text-gray-300 text-sm leading-relaxed">
-                  {formData.bio || "No bio yet..."}
-                </p>
-
-                <div className="mt-6 space-y-3">
-                  <div className="flex items-center gap-3 text-sm text-gray-400">
-                    <MapPin className="w-4 h-4 text-blue-400" />
-                    <span>{formData.location}</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm text-gray-400">
-                    <LinkIcon className="w-4 h-4 text-pink-400" />
-                    <a href={`https://${formData.website}`} target="_blank" rel="noreferrer" className="hover:text-blue-300 transition-colors">
-                      {formData.website}
-                    </a>
-                  </div>
-                </div>
-
-                {/* Profile Link Box */}
-                <div className="mt-8 p-3 bg-white/5 border border-white/10 rounded-xl flex items-center justify-between gap-2 group hover:border-white/20 transition-colors">
-                  <div className="flex items-center gap-3 overflow-hidden">
-                    <div className="p-2 bg-blue-500/20 rounded-lg text-blue-400">
-                      <Sparkles className="w-4 h-4" />
-                    </div>
-                    <div className="flex flex-col min-w-0">
-                      <span className="text-xs text-gray-400 font-medium uppercase tracking-wider">Public Profile</span>
-                      <span className="text-sm text-blue-200 truncate font-medium">{LIVE_URL}/{formData.username}</span>
-                    </div>
-                  </div>
-                  <button
-                    onClick={copyProfileUrl}
-                    className="p-2 hover:bg-white/10 cursor-pointer rounded-lg text-gray-400 hover:text-white transition-colors relative"
-                    title="Copy Link"
-                  >
-                    {copied ? <CheckCircle2 className="w-5 h-5 text-green-400" /> : <Copy className="w-5 h-5" />}
-                  </button>
-                </div>
+            <div className="pb-1 min-w-0">
+              <h2 className="text-xl sm:text-2xl font-bold text-white truncate">
+                {formData.displayName || `@${username}`}
+              </h2>
+              <div className="flex flex-wrap items-center gap-2 mt-1">
+                <span className="text-xs text-slate-400">@{username}</span>
+                <span className="text-slate-600">•</span>
+                <button
+                  type="button"
+                  onClick={copyProfileUrl}
+                  className="inline-flex items-center gap-1.5 text-xs text-blue-300 hover:text-blue-200 bg-blue-500/10 border border-blue-500/20 px-2.5 py-0.5 rounded-full transition"
+                >
+                  {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                  <span className="truncate max-w-[200px] sm:max-w-xs">{publicUrl}</span>
+                </button>
               </div>
             </div>
           </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <Link
+              href={`/${username}`}
+              target="_blank"
+              className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white inline-flex items-center gap-1.5 transition"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              Open Page
+            </Link>
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-xs font-semibold text-white inline-flex items-center gap-2 shadow-lg shadow-blue-900/30 transition"
+            >
+              {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+              {saving ? 'Saving...' : 'Save Changes'}
+            </button>
+          </div>
         </div>
+      </div>
 
-        {/* Right Column: Edit Form */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="bg-gray-900/40 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8 shadow-xl">
-            <div className="flex items-center gap-3 mb-8">
-              <div className="p-2 bg-purple-500/20 rounded-lg text-purple-400">
-                <User className="w-5 h-5" />
-              </div>
-              <h3 className="text-xl font-semibold text-white">Personal Information</h3>
-            </div>
+      {/* Main Studio Grid */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+        {/* Left: Tabbed Editor */}
+        <div className="xl:col-span-8 space-y-6">
+          {/* Segmented Tabs */}
+          <div className="inline-flex p-1 rounded-2xl bg-[#1E293B]/60 border border-white/5">
+            <button
+              type="button"
+              onClick={() => setActiveTab('identity')}
+              className={`px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition ${
+                activeTab === 'identity'
+                  ? 'bg-blue-600 text-white shadow'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <User className="w-3.5 h-3.5" />
+              Identity & Bio
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('seo')}
+              className={`px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition ${
+                activeTab === 'seo'
+                  ? 'bg-blue-600 text-white shadow'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Search className="w-3.5 h-3.5" />
+              SEO & Sharing
+            </button>
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-300 ml-1">Display Name</label>
-                <div className="relative">
+          {activeTab === 'identity' ? (
+            <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-6 space-y-5">
+              <div className="grid sm:grid-cols-2 gap-5">
+                <div>
+                  <label className="block text-xs font-medium text-slate-400 mb-1.5">Display Name</label>
                   <input
                     type="text"
                     value={formData.displayName}
                     onChange={(e) => setFormData({ ...formData, displayName: e.target.value })}
-                    className="w-full pl-4 pr-4 py-3 bg-black/20 border border-white/10 rounded-xl focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 outline-none text-white placeholder-gray-500 transition-all"
-                    placeholder="Your Name"
+                    placeholder="Alex Morgan"
+                    className="w-full px-4 py-2.5 bg-[#0B1120]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
-              </div>
 
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-300 ml-1">Username</label>
-                <div className="relative">
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">
-                    <AtSign className="w-4 h-4" />
+                <div>
+                  <label className="block text-xs font-medium text-slate-400 mb-1.5">Location</label>
+                  <div className="relative">
+                    <MapPin className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={formData.location}
+                      onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                      placeholder="San Francisco, CA"
+                      className="w-full pl-10 pr-4 py-2.5 bg-[#0B1120]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
+                    />
                   </div>
-                  <input
-                    type="text"
-                    value={formData.username}
-                    readOnly
-                    className="w-full pl-10 pr-4 py-3 bg-black/40 border border-white/5 rounded-xl text-gray-400 cursor-not-allowed"
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-slate-400 mb-1.5">Website</label>
+                  <div className="relative">
+                    <Globe className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={formData.website}
+                      onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                      placeholder="https://yourwebsite.com"
+                      className="w-full pl-10 pr-4 py-2.5 bg-[#0B1120]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <div className="flex justify-between mb-1.5">
+                    <label className="text-xs font-medium text-slate-400">Bio</label>
+                    <span className="text-xs text-slate-500">{formData.bio.length}/300</span>
+                  </div>
+                  <textarea
+                    rows={4}
+                    maxLength={300}
+                    value={formData.bio}
+                    onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
+                    placeholder="Creator, designer, and builder..."
+                    className="w-full px-4 py-3 bg-[#0B1120]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                   />
                 </div>
               </div>
-
-              <div className="space-y-2 md:col-span-2">
-                <label className="text-sm font-medium text-gray-300 ml-1">Bio</label>
-                <textarea
-                  value={formData.bio}
-                  onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                  rows={4}
-                  className="w-full px-4 py-3 bg-black/20 border border-white/10 rounded-xl focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 outline-none text-white placeholder-gray-500 transition-all resize-none"
-                  placeholder="Tell the world about yourself..."
+            </div>
+          ) : (
+            <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-6 space-y-5">
+              <div>
+                <div className="flex justify-between mb-1.5">
+                  <label className="text-xs font-medium text-slate-400">SEO Title</label>
+                  <span className="text-xs text-slate-500">{formData.seoTitle.length}/70</span>
+                </div>
+                <input
+                  type="text"
+                  maxLength={70}
+                  value={formData.seoTitle}
+                  onChange={(e) => setFormData({ ...formData, seoTitle: e.target.value })}
+                  placeholder={`${formData.displayName || `@${username}`} | Droplink`}
+                  className="w-full px-4 py-2.5 bg-[#0B1120]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
                 />
-                <div className="flex justify-end">
-                  <span className="text-xs text-gray-500">{formData.bio.length}/150</span>
+              </div>
+
+              <div>
+                <div className="flex justify-between mb-1.5">
+                  <label className="text-xs font-medium text-slate-400">SEO Description</label>
+                  <span className="text-xs text-slate-500">{formData.seoDescription.length}/160</span>
                 </div>
+                <textarea
+                  rows={3}
+                  maxLength={160}
+                  value={formData.seoDescription}
+                  onChange={(e) => setFormData({ ...formData, seoDescription: e.target.value })}
+                  placeholder="Short summary shown when your profile is shared on Google, X, or WhatsApp."
+                  className="w-full px-4 py-3 bg-[#0B1120]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                />
+              </div>
+
+              {/* Google Search Preview */}
+              <div className="p-4 rounded-xl bg-[#0B1120]/80 border border-white/5 space-y-1">
+                <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mb-2">
+                  Search Preview
+                </p>
+                <p className="text-xs text-emerald-400 truncate">{publicUrl}</p>
+                <p className="text-sm font-semibold text-blue-400 truncate">
+                  {formData.seoTitle || `${formData.displayName || `@${username}`} | Droplink`}
+                </p>
+                <p className="text-xs text-slate-400 line-clamp-2">
+                  {formData.seoDescription || formData.bio || `Check out @${username}'s links on Droplink.`}
+                </p>
               </div>
             </div>
-          </div>
+          )}
+        </div>
 
-          <div className="bg-gray-900/40 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8 shadow-xl">
-            <div className="flex items-center gap-3 mb-8">
-              <div className="p-2 bg-blue-500/20 rounded-lg text-blue-400">
-                <Mail className="w-5 h-5" />
-              </div>
-              <h3 className="text-xl font-semibold text-white">Contact Details</h3>
+        {/* Right: Phone Mockup Live Preview */}
+        <div className="xl:col-span-4 flex justify-center xl:sticky xl:top-6">
+          <div className="w-[300px] rounded-[2.75rem] border-[6px] border-slate-800 bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 shadow-2xl overflow-hidden">
+            {/* Dynamic Island */}
+            <div className="pt-3 pb-2 flex justify-center">
+              <div className="w-20 h-5 bg-black rounded-full" />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-300 ml-1">Email Address</label>
-                <div className="relative">
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">
-                    <Mail className="w-4 h-4" />
+            <div className="px-5 pb-8 pt-4 text-center space-y-4 min-h-[460px] flex flex-col justify-between">
+              <div className="space-y-3">
+                <div className="w-20 h-20 rounded-full mx-auto bg-linear-to-br from-blue-500 to-purple-600 border-2 border-white/30 overflow-hidden relative flex items-center justify-center shadow-lg">
+                  {formData.avatar ? (
+                    <Image src={formData.avatar} alt="Phone preview" fill className="object-cover" />
+                  ) : (
+                    <span className="text-2xl font-bold text-white">
+                      {(formData.displayName || username)[0].toUpperCase()}
+                    </span>
+                  )}
+                </div>
+
+                <div>
+                  <p className="text-base font-bold text-white">
+                    {formData.displayName || `@${username}`}
+                  </p>
+                  <p className="text-xs text-blue-200">@{username}</p>
+                </div>
+
+                {formData.bio && (
+                  <p className="text-xs text-blue-100/90 leading-relaxed line-clamp-3">
+                    {formData.bio}
+                  </p>
+                )}
+
+                {formData.location && (
+                  <p className="text-[11px] text-blue-200 inline-flex items-center gap-1">
+                    <MapPin className="w-3 h-3" />
+                    {formData.location}
+                  </p>
+                )}
+
+                <div className="pt-3 space-y-2.5">
+                  {formData.website && (
+                    <div className="py-2.5 px-4 rounded-xl bg-white/15 border border-white/20 text-xs font-semibold text-white truncate">
+                      Website
+                    </div>
+                  )}
+                  <div className="py-2.5 px-4 rounded-xl bg-white/10 border border-white/15 text-xs font-medium text-white/80">
+                    Your Links Appear Here
                   </div>
-                  <input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full pl-10 pr-4 py-3 bg-black/20 border border-white/10 rounded-xl focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 outline-none text-white placeholder-gray-500 transition-all"
-                  />
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-300 ml-1">Website</label>
-                <div className="relative">
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">
-                    <LinkIcon className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="text"
-                    value={formData.website}
-                    onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-                    className="w-full pl-10 pr-4 py-3 bg-black/20 border border-white/10 rounded-xl focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 outline-none text-white placeholder-gray-500 transition-all"
-                    placeholder="yourwebsite.com"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2 md:col-span-2">
-                <label className="text-sm font-medium text-gray-300 ml-1">Location</label>
-                <div className="relative">
-                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">
-                    <MapPin className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="text"
-                    value={formData.location}
-                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                    className="w-full pl-10 pr-4 py-3 bg-black/20 border border-white/10 rounded-xl focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 outline-none text-white placeholder-gray-500 transition-all"
-                    placeholder="City, Country"
-                  />
-                </div>
+              <div className="pt-4 text-[10px] text-blue-200/70 inline-flex items-center justify-center gap-1">
+                <Sparkles className="w-3 h-3" />
+                <span>Droplink Preview</span>
               </div>
             </div>
-          </div>
-
-          {/* Save Button */}
-          <div className="flex justify-end pt-4">
-            <button
-              onClick={handleSave}
-              disabled={loading}
-              className="flex items-center gap-2 px-8 py-3 bg-linear-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white rounded-xl font-bold shadow-lg shadow-blue-500/20 transition-all disabled:opacity-70 disabled:cursor-not-allowed transform hover:scale-[1.02]"
-            >
-              {loading ? (
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              ) : (
-                <>
-                  <Save className="w-5 h-5" />
-                  <span>Save Changes</span>
-                </>
-              )}
-            </button>
           </div>
         </div>
       </div>

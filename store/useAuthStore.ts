@@ -6,6 +6,7 @@ export interface User {
     id: string;
     username: string;
     email: string;
+    avatar?: string;
     isPremium: boolean;
     emailVerified: boolean;
     role: UserRole;

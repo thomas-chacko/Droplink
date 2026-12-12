@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import axiosInstance from '@/axios/config';
+import { formatDateTimeDDMMYYYY } from '@/lib/date';
 
 interface AuditRow {
   _id: string;
@@ -73,7 +74,7 @@ export default function AdminAuditLogsPage() {
               logs.map((log) => (
                 <tr key={log._id} className="hover:bg-white/5">
                   <td className="px-4 py-3 text-xs text-slate-400">
-                    {new Date(log.createdAt).toLocaleString()}
+                    {formatDateTimeDDMMYYYY(log.createdAt)}
                   </td>
                   <td className="px-4 py-3 text-xs text-white">
                     @{log.actorId?.username || 'system'}

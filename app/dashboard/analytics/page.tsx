@@ -12,6 +12,7 @@ import {
 } from 'recharts';
 import { Eye, Users, MousePointerClick, Percent, Download } from 'lucide-react';
 import axiosInstance from '@/axios/config';
+import { formatDateDDMMYYYY } from '@/lib/date';
 import { useAuthStore } from '@/store/useAuthStore';
 
 interface Overview {
@@ -181,7 +182,7 @@ export default function AnalyticsPage() {
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={series}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-                <XAxis dataKey="date" stroke="#94a3b8" fontSize={12} />
+                <XAxis dataKey="date" stroke="#94a3b8" fontSize={12} tickFormatter={(v) => formatDateDDMMYYYY(String(v))} />
                 <YAxis stroke="#94a3b8" fontSize={12} allowDecimals={false} />
                 <Tooltip
                   contentStyle={{

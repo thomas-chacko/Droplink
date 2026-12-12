@@ -160,8 +160,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     <div className="p-4 border-t border-white/5">
                         <div className="bg-linear-to-br from-blue-600/10 to-purple-600/10 border border-blue-500/10 rounded-xl p-4">
                             <div className="flex items-center gap-3 mb-2">
-                                <div className="w-8 h-8 rounded-full bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-xs font-bold">
-                                    {user?.username?.substring(0, 2).toUpperCase() || 'U'}
+                                <div className="w-8 h-8 rounded-full bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-xs font-bold overflow-hidden relative shrink-0">
+                                    {user?.avatar ? (
+                                        <Image src={user.avatar} alt={user.username} fill className="object-cover" />
+                                    ) : (
+                                        user?.username?.substring(0, 2).toUpperCase() || 'U'
+                                    )}
                                 </div>
                                 <div className="overflow-hidden">
                                     <p className="text-sm font-medium text-white truncate">{user?.username || 'User'}</p>
@@ -215,8 +219,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         <div className="flex items-center gap-4">
                             <div className="flex items-center gap-3 pl-2">
                                 <div className="w-9 h-9 rounded-full bg-linear-to-br from-blue-500 to-purple-600 p-[2px] ring-2 ring-black/20">
-                                    <div className="w-full h-full rounded-full bg-[#0B1120] flex items-center justify-center">
-                                        <span className="text-xs font-bold text-white">{user?.username?.substring(0, 2).toUpperCase() || 'U'}</span>
+                                    <div className="w-full h-full rounded-full bg-[#0B1120] flex items-center justify-center overflow-hidden relative">
+                                        {user?.avatar ? (
+                                            <Image src={user.avatar} alt={user.username} fill className="object-cover" />
+                                        ) : (
+                                            <span className="text-xs font-bold text-white">{user?.username?.substring(0, 2).toUpperCase() || 'U'}</span>
+                                        )}
                                     </div>
                                 </div>
                             </div>
@@ -282,8 +290,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         <div className="px-6 pb-6">
                             <div className="bg-[#0B1120]/50 rounded-xl p-4 mb-6 border border-white/5">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-full bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-sm font-bold">
-                                        {user?.username?.substring(0, 2).toUpperCase() || 'U'}
+                                    <div className="w-10 h-10 rounded-full bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-sm font-bold overflow-hidden relative shrink-0">
+                                        {user?.avatar ? (
+                                            <Image src={user.avatar} alt={user.username} fill className="object-cover" />
+                                        ) : (
+                                            user?.username?.substring(0, 2).toUpperCase() || 'U'
+                                        )}
                                     </div>
                                     <div>
                                         <p className="text-sm font-medium text-white">{user?.username || 'User'}</p>

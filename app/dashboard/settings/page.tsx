@@ -15,6 +15,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { authServices, SessionItem } from '@/services/authServices';
+import { formatDateDDMMYYYY } from '@/lib/date';
 import { userServices } from '@/services/userServices';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { ApiErrorLike } from '@/types/api-error';
@@ -435,7 +436,7 @@ export default function SettingsPage() {
                     )}
                   </div>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    IP: {session.ip} · Signed in {new Date(session.createdAt).toLocaleDateString()}
+                    IP: {session.ip} · Signed in {formatDateDDMMYYYY(session.createdAt)}
                   </p>
                 </div>
                 {!session.isCurrent && (

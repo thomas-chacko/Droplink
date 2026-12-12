@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import axiosInstance from '@/axios/config';
 import { REPORT_STATUSES } from '@/constants/enums';
+import { formatDateTimeDDMMYYYY } from '@/lib/date';
 import { useToastStore } from '@/store/useToastStore';
 
 interface ReportRow {
@@ -79,7 +80,7 @@ export default function AdminReportsPage() {
                     {report.reason}
                   </span>
                   <span className="text-slate-400">{report.targetType}</span>
-                  <span className="text-slate-500">{new Date(report.createdAt).toLocaleString()}</span>
+                  <span className="text-slate-500">{formatDateTimeDDMMYYYY(report.createdAt)}</span>
                 </div>
                 <p className="text-sm text-white font-medium">
                   Target: @{report.targetUserId?.username || 'unknown'}

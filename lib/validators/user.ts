@@ -6,10 +6,12 @@ const optionalUrl = z.union([z.url().max(2048), z.literal("")]).optional();
 export const themeSchema = z.object({
     bgColor: z.string().max(30).optional(),
     textColor: z.string().max(30).optional(),
-    bgStyle: z.enum(["light", "dark", "gradient"]).optional(),
+    bgStyle: z.enum(["light", "dark", "gradient", "image"]).optional(),
     buttonStyle: z.enum(["rounded", "square", "outline"]).optional(),
     fontFamily: z.string().max(60).optional(),
     backgroundImage: optionalUrl,
+    backgroundOverlay: z.number().min(0).max(90).optional(),
+    backgroundBlur: z.number().min(0).max(20).optional(),
     gradient: z.string().max(120).optional(),
 });
 

@@ -6,6 +6,8 @@ import connectDB from '@/server/db/connection';
 import LinkModel from '@/server/models/Link';
 import UserModel from '@/server/models/User';
 
+export const dynamic = 'force-dynamic';
+
 type PageProps = {
   params: Promise<{ username: string }>;
 };

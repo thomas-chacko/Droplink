@@ -16,7 +16,7 @@ const ThemeSchema = new Schema<Theme>({
         type: String,
         required: false,
         default: "light",
-        enum: ["light", "dark", "gradient"]
+        enum: ["light", "dark", "gradient", "image"]
     },
     buttonStyle: {
         type: String,
@@ -31,6 +31,20 @@ const ThemeSchema = new Schema<Theme>({
     backgroundImage: {
         type: String,
         required: false
+    },
+    backgroundOverlay: {
+        type: Number,
+        required: false,
+        default: 45,
+        min: 0,
+        max: 90
+    },
+    backgroundBlur: {
+        type: Number,
+        required: false,
+        default: 0,
+        min: 0,
+        max: 20
     },
     gradient: {
         type: String,
@@ -196,6 +210,15 @@ UsersSchema.virtual("isPremium").get(function () {
 
 // username and email are already unique via the field definitions
 UsersSchema.index({ createdAt: -1 });
+
+if (process.env.NODE_ENV !== 'production' && mongoose.models.User) {
+    const bgStyleEnum = (
+        mongoose.models.User.schema.path('theme.bgStyle') as { options?: { enum?: string[] } } | undefined
+    )?.options?.enum;
+    if (!bgStyleEnum?.includes('image')) {
+        mongoose.deleteModel('User');
+    }
+}
 
 const UserModel = mongoose.models.User ?
     mongoose.model<User>('User') :

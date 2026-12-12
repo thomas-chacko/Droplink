@@ -1,6 +1,6 @@
 import axiosInstance from "@/axios/config";
 import { API_ENDPOINTS } from "@/urls";
-import { User } from "@/types/user";
+import { Theme, User } from "@/types/user";
 
 export interface UpdateUserData {
     username?: string;
@@ -44,12 +44,7 @@ export const userServices = {
         return response.data;
     },
 
-    updateTheme: async (theme: {
-        bgColor?: string;
-        textColor?: string;
-        bgStyle?: "light" | "dark" | "gradient";
-        buttonStyle?: "rounded" | "square" | "outline";
-    }) => {
+    updateTheme: async (theme: Partial<Theme>) => {
         const response = await axiosInstance.put<{
             success: boolean;
             message: string;

@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { Check, Loader2, Lock, Palette, Sparkles, Type } from 'lucide-react';
+import { Check, ImageIcon, Loader2, Lock, Palette, Sparkles, Trash2, Type, Upload } from 'lucide-react';
 import axiosInstance from '@/axios/config';
 import { GRADIENT_PRESETS, isFreeGradientPreset, resolveGradientCss } from '@/lib/theme-presets';
 import { userServices } from '@/services/userServices';
@@ -13,10 +13,13 @@ import type { ApiErrorLike } from '@/types/api-error';
 type ThemeState = {
   bgColor: string;
   textColor: string;
-  bgStyle: 'light' | 'dark' | 'gradient';
+  bgStyle: 'light' | 'dark' | 'gradient' | 'image';
   buttonStyle: 'rounded' | 'square' | 'outline';
   fontFamily: string;
   gradient: string;
+  backgroundImage: string;
+  backgroundOverlay: number;
+  backgroundBlur: number;
 };
 
 interface ThemeTemplate {
@@ -66,9 +69,13 @@ export default function ThemePage() {
     buttonStyle: 'rounded',
     fontFamily: 'Inter, system-ui, sans-serif',
     gradient: '',
+    backgroundImage: '',
+    backgroundOverlay: 45,
+    backgroundBlur: 0,
   });
   const [saving, setSaving] = useState(false);
-  const [applyingId, setApplyingId] = useState<string | null>(null);
+  const [uploadingBg, setUploadingBg] = useState(false);
+  const bgInputRef = useRef<HTMLInputElement>(null);
 
   const username = user?.username || 'user';
   const canUsePremiumThemes = Boolean(user?.limits?.premiumThemes || user?.isPremium);
@@ -100,6 +107,9 @@ export default function ThemePage() {
             buttonStyle: t.buttonStyle || 'rounded',
             fontFamily: t.fontFamily || 'Inter, system-ui, sans-serif',
             gradient: t.gradient || '',
+            backgroundImage: t.backgroundImage || '',
+            backgroundOverlay: typeof t.backgroundOverlay === 'number' ? t.backgroundOverlay : 45,
+            backgroundBlur: typeof t.backgroundBlur === 'number' ? t.backgroundBlur : 0,
           });
         }
       })
@@ -113,7 +123,56 @@ export default function ThemePage() {
       .catch(() => {});
   }, []);
 
+  const handleBgImageUpload = async (file: File) => {
+    if (!canUsePremiumThemes) {
+      addToast('Upgrade to Pro to upload custom background images', 'error');
+      return;
+    }
+    if (!file.type.startsWith('image/')) {
+      addToast('Please upload an image file (JPG, PNG, WEBP, or GIF)', 'error');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      addToast('Image size must be 5 MB or smaller', 'error');
+      return;
+    }
+    setUploadingBg(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      if (theme.backgroundImage) {
+        formData.append('oldUrl', theme.backgroundImage);
+      }
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+      const data = await response.json();
+      if (!response.ok || !data?.success) {
+        throw new Error(data?.message || 'Upload failed');
+      }
+      const url = data?.data?.secure_url || data?.data?.url;
+      if (url) {
+        setTheme((prev) => ({ ...prev, bgStyle: 'image', backgroundImage: url }));
+        addToast('Background image uploaded. Click Save Theme to apply.', 'success');
+      } else {
+        addToast('Upload succeeded but no image URL was returned', 'error');
+      }
+    } catch (err) {
+      const apiErr = err as ApiErrorLike & Error;
+      addToast(apiErr.response?.data?.message || apiErr.message || 'Failed to upload image', 'error');
+    } finally {
+      setUploadingBg(false);
+      if (bgInputRef.current) bgInputRef.current.value = '';
+    }
+  };
+
   const handleSave = async () => {
+    if (theme.bgStyle === 'image' && !theme.backgroundImage) {
+      addToast('Please upload a background image first', 'error');
+      return;
+    }
     setSaving(true);
     try {
       const payload = {
@@ -124,6 +183,13 @@ export default function ThemePage() {
         fontFamily: theme.fontFamily,
         ...(theme.gradient && (canUsePremiumThemes || isFreeGradientPreset(theme.gradient))
           ? { gradient: theme.gradient }
+          : {}),
+        ...(canUsePremiumThemes
+          ? {
+              backgroundImage: theme.backgroundImage,
+              backgroundOverlay: theme.backgroundOverlay,
+              backgroundBlur: theme.backgroundBlur,
+            }
           : {}),
       };
       const res = await userServices.updateTheme(payload);
@@ -138,34 +204,22 @@ export default function ThemePage() {
     }
   };
 
-  const handleApplyTemplate = async (template: ThemeTemplate) => {
+  const handleApplyTemplate = (template: ThemeTemplate) => {
     if (template.locked) {
       addToast('Upgrade to Pro to unlock premium themes', 'error');
       return;
     }
-    setApplyingId(template._id);
-    try {
-      const res = await axiosInstance.post('/api/themes/apply', { themeId: template._id });
-      if (res.data?.success) {
-        setTheme((prev) => ({
-          ...prev,
-          ...template.config,
-          bgStyle: template.config.bgStyle || prev.bgStyle,
-          buttonStyle: template.config.buttonStyle || prev.buttonStyle,
-          gradient:
-            template.config.bgStyle === 'gradient'
-              ? resolveGradientCss(template.config.gradient || template.name, GRADIENT_PRESETS[1].value)
-              : '',
-          fontFamily: template.config.fontFamily || prev.fontFamily,
-        }));
-        addToast(`Applied "${template.name}"`, 'success');
-      }
-    } catch (err) {
-      const apiErr = err as ApiErrorLike;
-      addToast(apiErr.response?.data?.message || 'Failed to apply theme', 'error');
-    } finally {
-      setApplyingId(null);
-    }
+    setTheme((prev) => ({
+      ...prev,
+      ...template.config,
+      bgStyle: template.config.bgStyle || prev.bgStyle,
+      buttonStyle: template.config.buttonStyle || prev.buttonStyle,
+      gradient:
+        template.config.bgStyle === 'gradient'
+          ? resolveGradientCss(template.config.gradient || template.name, GRADIENT_PRESETS[1].value)
+          : '',
+      fontFamily: template.config.fontFamily || prev.fontFamily,
+    }));
   };
 
   const sampleLinks = ['Portfolio', 'Instagram', 'YouTube'];
@@ -223,7 +277,6 @@ export default function ThemePage() {
                     key={tpl._id}
                     type="button"
                     onClick={() => handleApplyTemplate(tpl)}
-                    disabled={applyingId === tpl._id}
                     className="rounded-xl p-2 bg-[#0B1120]/70 border border-white/10 hover:border-blue-400 text-left transition"
                   >
                     <div
@@ -251,27 +304,127 @@ export default function ThemePage() {
         <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-6 space-y-6">
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-2.5">Background Mode</label>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
-                { value: 'light' as const, label: 'Light' },
-                { value: 'dark' as const, label: 'Dark' },
-                { value: 'gradient' as const, label: 'Gradient' },
-              ].map((style) => (
-                <button
-                  key={style.value}
-                  type="button"
-                  onClick={() => setTheme({ ...theme, bgStyle: style.value })}
-                  className={`py-3 px-4 rounded-xl border text-sm font-medium transition ${
-                    theme.bgStyle === style.value
-                      ? 'border-blue-500 bg-blue-600/20 text-white'
-                      : 'border-white/10 bg-[#0B1120]/50 text-slate-300 hover:border-white/25'
-                  }`}
-                >
-                  {style.label}
-                </button>
-              ))}
+                { value: 'light' as const, label: 'Light', pro: false },
+                { value: 'dark' as const, label: 'Dark', pro: false },
+                { value: 'gradient' as const, label: 'Gradient', pro: false },
+                { value: 'image' as const, label: 'Image', pro: true },
+              ].map((style) => {
+                const locked = style.pro && !canUsePremiumThemes;
+                return (
+                  <button
+                    key={style.value}
+                    type="button"
+                    onClick={() => {
+                      if (locked) {
+                        addToast('Upgrade to Pro to unlock custom background images', 'error');
+                        return;
+                      }
+                      setTheme({ ...theme, bgStyle: style.value });
+                    }}
+                    className={`py-3 px-4 rounded-xl border text-sm font-medium transition inline-flex items-center justify-center gap-1.5 ${
+                      theme.bgStyle === style.value
+                        ? 'border-blue-500 bg-blue-600/20 text-white'
+                        : 'border-white/10 bg-[#0B1120]/50 text-slate-300 hover:border-white/25'
+                    } ${locked ? 'opacity-75' : ''}`}
+                  >
+                    <span>{style.label}</span>
+                    {locked && <Lock className="w-3.5 h-3.5 text-amber-400" />}
+                  </button>
+                );
+              })}
             </div>
           </div>
+
+          {/* Background Image Controls (Pro) */}
+          {theme.bgStyle === 'image' && (
+            <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  {theme.backgroundImage ? (
+                    <div className="relative w-9 h-9 rounded-lg overflow-hidden border border-white/15 shrink-0">
+                      <Image
+                        src={theme.backgroundImage}
+                        alt="Background preview"
+                        fill
+                        className="object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <ImageIcon className="w-4 h-4 text-blue-400" />
+                  )}
+                  <span className="text-xs font-semibold text-white">Background Image</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    ref={bgInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleBgImageUpload(file);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => bgInputRef.current?.click()}
+                    disabled={uploadingBg}
+                    className="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                  >
+                    {uploadingBg ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                    {uploadingBg ? 'Uploading...' : theme.backgroundImage ? 'Change Image' : 'Upload Image'}
+                  </button>
+                  {theme.backgroundImage && (
+                    <button
+                      type="button"
+                      onClick={() => setTheme({ ...theme, backgroundImage: '' })}
+                      className="p-2 rounded-lg bg-red-500/15 hover:bg-red-500/25 text-red-300 transition"
+                      title="Remove image"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <div className="flex justify-between text-xs text-slate-300 mb-1.5">
+                    <span>Shadow Overlay</span>
+                    <span className="font-mono text-blue-300">{theme.backgroundOverlay}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={85}
+                    value={theme.backgroundOverlay}
+                    onChange={(e) =>
+                      setTheme({ ...theme, backgroundOverlay: Number(e.target.value) })
+                    }
+                    className="w-full accent-blue-500 cursor-pointer"
+                  />
+                </div>
+                <div>
+                  <div className="flex justify-between text-xs text-slate-300 mb-1.5">
+                    <span>Background Blur</span>
+                    <span className="font-mono text-blue-300">{theme.backgroundBlur}px</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={16}
+                    value={theme.backgroundBlur}
+                    onChange={(e) =>
+                      setTheme({ ...theme, backgroundBlur: Number(e.target.value) })
+                    }
+                    className="w-full accent-blue-500 cursor-pointer"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Custom Gradient Builder (shown when Background Mode is Gradient, no duplicate preset row) */}
           {theme.bgStyle === 'gradient' && (
@@ -428,9 +581,31 @@ export default function ThemePage() {
       {/* Right: Sticky Mobile Live Preview */}
       <div className="flex justify-center lg:sticky lg:top-6">
         <div
-          style={previewBgStyle}
-          className="w-[300px] rounded-[2.75rem] border-[6px] border-slate-800 shadow-2xl overflow-hidden transition-all"
+          style={
+            theme.bgStyle === 'image'
+              ? { fontFamily: theme.fontFamily, backgroundColor: '#020617' }
+              : previewBgStyle
+          }
+          className="relative w-[300px] rounded-[2.75rem] border-[6px] border-slate-800 shadow-2xl overflow-hidden transition-all"
         >
+          {theme.bgStyle === 'image' && theme.backgroundImage && (
+            <div className="absolute inset-0 pointer-events-none overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={theme.backgroundImage}
+                alt=""
+                style={{
+                  filter: theme.backgroundBlur > 0 ? `blur(${theme.backgroundBlur}px)` : undefined,
+                }}
+                className={`w-full h-full object-cover ${theme.backgroundBlur > 0 ? 'scale-105' : ''}`}
+              />
+              <div
+                style={{ backgroundColor: `rgba(2, 6, 23, ${theme.backgroundOverlay / 100})` }}
+                className="absolute inset-0"
+              />
+            </div>
+          )}
+          <div className="relative z-10">
           <div className="pt-3 pb-2 flex justify-center">
             <div className="w-20 h-5 bg-black rounded-full" />
           </div>
@@ -464,7 +639,7 @@ export default function ThemePage() {
                         ? theme.bgStyle === 'light'
                           ? 'border-2 border-slate-900 text-slate-900'
                           : 'border-2 border-white text-white'
-                        : theme.bgStyle === 'gradient'
+                        : theme.bgStyle === 'gradient' || theme.bgStyle === 'image'
                           ? 'bg-white/20 backdrop-blur-sm text-white'
                           : theme.bgStyle === 'dark'
                             ? 'bg-slate-900 text-white border border-white/10'
@@ -485,6 +660,7 @@ export default function ThemePage() {
               <Sparkles className="w-3 h-3" />
               <span>Live Preview</span>
             </div>
+          </div>
           </div>
         </div>
       </div>

@@ -4,10 +4,12 @@ import { PlanLimits } from "@/types/plan"
 export interface Theme {
     bgColor: string
     textColor: string
-    bgStyle: "light" | "dark" | "gradient"
+    bgStyle: "light" | "dark" | "gradient" | "image"
     buttonStyle: "rounded" | "square" | "outline"
     fontFamily?: string
     backgroundImage?: string
+    backgroundOverlay?: number
+    backgroundBlur?: number
     gradient?: string
 }
 

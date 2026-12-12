@@ -42,15 +42,21 @@ export default function ProfilePage() {
   const coverInputRef = useRef<HTMLInputElement>(null);
 
   const [profileTheme, setProfileTheme] = useState<{
-    bgStyle: 'light' | 'dark' | 'gradient';
+    bgStyle: 'light' | 'dark' | 'gradient' | 'image';
     buttonStyle: 'rounded' | 'square' | 'outline';
     fontFamily: string;
     gradient: string;
+    backgroundImage: string;
+    backgroundOverlay: number;
+    backgroundBlur: number;
   }>({
     bgStyle: 'gradient',
     buttonStyle: 'rounded',
     fontFamily: 'Inter, system-ui, sans-serif',
     gradient: '',
+    backgroundImage: '',
+    backgroundOverlay: 45,
+    backgroundBlur: 0,
   });
 
   const [formData, setFormData] = useState({
@@ -79,6 +85,9 @@ export default function ProfilePage() {
             buttonStyle: u.theme.buttonStyle || 'rounded',
             fontFamily: u.theme.fontFamily || 'Inter, system-ui, sans-serif',
             gradient: u.theme.gradient || '',
+            backgroundImage: u.theme.backgroundImage || '',
+            backgroundOverlay: typeof u.theme.backgroundOverlay === 'number' ? u.theme.backgroundOverlay : 45,
+            backgroundBlur: typeof u.theme.backgroundBlur === 'number' ? u.theme.backgroundBlur : 0,
           });
         }
         setFormData({
@@ -481,12 +490,30 @@ export default function ProfilePage() {
               fontFamily: profileTheme.fontFamily,
               ...(profileTheme.bgStyle === 'gradient'
                 ? { background: resolveGradientCss(profileTheme.gradient, GRADIENT_PRESETS[0].value) }
-                : profileTheme.bgStyle === 'dark'
+                : profileTheme.bgStyle === 'dark' || profileTheme.bgStyle === 'image'
                   ? { backgroundColor: '#020617' }
                   : { backgroundColor: '#f1f5f9' }),
             }}
-            className="w-[300px] rounded-[2.75rem] border-[6px] border-slate-800 shadow-2xl overflow-hidden transition-all"
+            className="relative w-[300px] rounded-[2.75rem] border-[6px] border-slate-800 shadow-2xl overflow-hidden transition-all"
           >
+            {profileTheme.bgStyle === 'image' && profileTheme.backgroundImage && (
+              <div className="absolute inset-0 pointer-events-none overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={profileTheme.backgroundImage}
+                  alt=""
+                  style={{
+                    filter: profileTheme.backgroundBlur > 0 ? `blur(${profileTheme.backgroundBlur}px)` : undefined,
+                  }}
+                  className={`w-full h-full object-cover ${profileTheme.backgroundBlur > 0 ? 'scale-105' : ''}`}
+                />
+                <div
+                  style={{ backgroundColor: `rgba(2, 6, 23, ${profileTheme.backgroundOverlay / 100})` }}
+                  className="absolute inset-0"
+                />
+              </div>
+            )}
+            <div className="relative z-10">
             {/* Dynamic Island */}
             <div className="pt-3 pb-2 flex justify-center">
               <div className="w-20 h-5 bg-black rounded-full" />
@@ -552,7 +579,7 @@ export default function ProfilePage() {
                           ? profileTheme.bgStyle === 'light'
                             ? 'border-2 border-slate-900 text-slate-900'
                             : 'border-2 border-white text-white'
-                          : profileTheme.bgStyle === 'gradient'
+                          : profileTheme.bgStyle === 'gradient' || profileTheme.bgStyle === 'image'
                             ? 'bg-white/20 backdrop-blur-sm text-white'
                             : profileTheme.bgStyle === 'dark'
                               ? 'bg-slate-900 text-white border border-white/10'
@@ -570,7 +597,7 @@ export default function ProfilePage() {
                         ? profileTheme.bgStyle === 'light'
                           ? 'border-2 border-slate-900/60 text-slate-700'
                           : 'border-2 border-white/60 text-white/80'
-                        : profileTheme.bgStyle === 'gradient'
+                        : profileTheme.bgStyle === 'gradient' || profileTheme.bgStyle === 'image'
                           ? 'bg-white/15 backdrop-blur-sm text-white/85'
                           : profileTheme.bgStyle === 'dark'
                             ? 'bg-slate-900/80 text-white/80 border border-white/10'
@@ -590,6 +617,7 @@ export default function ProfilePage() {
                 <Sparkles className="w-3 h-3" />
                 <span>Droplink Preview</span>
               </div>
+            </div>
             </div>
           </div>
         </div>

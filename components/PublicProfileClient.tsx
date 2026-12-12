@@ -39,9 +39,12 @@ export interface PublicUserData {
   theme?: {
     bgColor?: string;
     textColor?: string;
-    bgStyle?: 'light' | 'dark' | 'gradient';
+    bgStyle?: 'light' | 'dark' | 'gradient' | 'image';
     buttonStyle?: 'rounded' | 'square' | 'outline';
     fontFamily?: string;
+    backgroundImage?: string;
+    backgroundOverlay?: number;
+    backgroundBlur?: number;
     gradient?: string;
   };
   socialLinks?: Record<string, string>;
@@ -103,13 +106,20 @@ export default function PublicProfileClient({
   const buttonStyle = userData.theme?.buttonStyle ?? 'rounded';
   const customGradient = userData.theme?.gradient;
   const fontFamily = userData.theme?.fontFamily;
+  const backgroundImage = userData.theme?.backgroundImage;
+  const backgroundOverlay =
+    typeof userData.theme?.backgroundOverlay === 'number' ? userData.theme.backgroundOverlay : 45;
+  const backgroundBlur =
+    typeof userData.theme?.backgroundBlur === 'number' ? userData.theme.backgroundBlur : 0;
 
   const bgClass =
     bgStyle === 'light'
       ? 'bg-slate-100 text-slate-900'
       : bgStyle === 'dark'
         ? 'bg-slate-950 text-white'
-        : 'bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 text-white';
+        : bgStyle === 'image'
+          ? 'bg-slate-950 text-white'
+          : 'bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 text-white';
 
   const subtextClass = bgStyle === 'light' ? 'text-slate-600' : 'text-blue-200';
 
@@ -171,9 +181,26 @@ export default function PublicProfileClient({
         ...(bgStyle === 'gradient' && customGradient ? { background: resolveGradientCss(customGradient) } : {}),
         ...(fontFamily ? { fontFamily } : {}),
       }}
-      className={`min-h-screen ${bgClass} flex flex-col items-center justify-between p-6`}
+      className={`relative min-h-screen ${bgClass} flex flex-col items-center justify-between p-6 overflow-x-hidden`}
     >
-      <div className="w-full max-w-2xl">
+      {bgStyle === 'image' && backgroundImage && (
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={backgroundImage}
+            alt=""
+            style={{
+              filter: backgroundBlur > 0 ? `blur(${backgroundBlur}px)` : undefined,
+            }}
+            className={`w-full h-full object-cover ${backgroundBlur > 0 ? 'scale-105' : ''}`}
+          />
+          <div
+            style={{ backgroundColor: `rgba(2, 6, 23, ${backgroundOverlay / 100})` }}
+            className="absolute inset-0"
+          />
+        </div>
+      )}
+      <div className="relative z-10 w-full max-w-2xl">
         {/* Top Share & QR Actions */}
         <div className="flex justify-end gap-2 mb-6">
           <button
@@ -300,7 +327,7 @@ export default function PublicProfileClient({
       </div>
 
       {/* Footer */}
-      <div className="text-center mt-12 space-y-2">
+      <div className="relative z-10 text-center mt-12 space-y-2">
         {!userData.settings?.hideBranding && (
           <p className={`text-sm ${subtextClass}`}>
             Powered by{' '}

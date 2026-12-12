@@ -1,4 +1,4 @@
-const CACHE_NAME = 'droplink-pwa-v1';
+const CACHE_NAME = 'droplink-pwa-v2';
 const OFFLINE_URL = '/offline';
 
 self.addEventListener('install', (event) => {
@@ -26,8 +26,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never intercept API calls or dynamic auth/dashboard/admin routes
+  // Never intercept API calls
   if (url.pathname.startsWith('/api/')) return;
+
+  const isLocalDev =
+    self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1';
 
   // Navigation requests: network first, fallback to /offline when offline
   if (request.mode === 'navigate') {
@@ -40,8 +43,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets: cache-first for /_next/static and /icons
-  if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/icons/')) {
+  // Never cache /_next/static/ in local dev (Next.js dev server reuses chunk names across edits)
+  if (url.pathname.startsWith('/icons/') || (!isLocalDev && url.pathname.startsWith('/_next/static/'))) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cached = await cache.match(request);

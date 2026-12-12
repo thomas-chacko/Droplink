@@ -23,6 +23,7 @@ export async function PUT(request: NextRequest) {
         }
 
         const needsPremiumTheme =
+            data.bgStyle === "image" ||
             Boolean(data.backgroundImage) ||
             (Boolean(data.gradient) && !isFreeGradientPreset(data.gradient));
 

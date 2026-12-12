@@ -41,6 +41,7 @@ const plans = [
         prices: [
             { currency: "USD", monthly: 900, yearly: 9000, regions: ["default"] },
             { currency: "INR", monthly: 39900, yearly: 399000, regions: ["IN"] },
+            { currency: "AED", monthly: 3500, yearly: 35000, regions: ["AE"] },
             { currency: "EUR", monthly: 900, yearly: 9000, regions: ["EU"] },
             { currency: "GBP", monthly: 800, yearly: 8000, regions: ["GB"] },
         ],
@@ -65,6 +66,7 @@ const plans = [
         prices: [
             { currency: "USD", monthly: 2900, yearly: 29000, regions: ["default"] },
             { currency: "INR", monthly: 149900, yearly: 1499000, regions: ["IN"] },
+            { currency: "AED", monthly: 10900, yearly: 109000, regions: ["AE"] },
             { currency: "EUR", monthly: 2900, yearly: 29000, regions: ["EU"] },
             { currency: "GBP", monthly: 2400, yearly: 24000, regions: ["GB"] },
         ],

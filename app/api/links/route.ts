@@ -1,11 +1,13 @@
 import { NextRequest } from "next/server";
 import { requireAuth } from "@/lib/auth/guards";
-import { handleError } from "@/lib/errors";
+import { canCreateLink, canUseFeature } from "@/lib/entitlements";
+import { AppError, forbidden, handleError, unauthorized } from "@/lib/errors";
 import { ok } from "@/lib/response";
 import { parseBody } from "@/lib/validators/common";
 import { createLinkSchema } from "@/lib/validators/link";
 import connectDB from "@/server/db/connection";
 import LinkModel from "@/server/models/Link";
+import UserModel from "@/server/models/User";
 
 export async function GET(request: NextRequest) {
     try {
@@ -28,6 +30,27 @@ export async function POST(request: NextRequest) {
         const auth = await requireAuth(request);
         const data = await parseBody(request, createLinkSchema);
         await connectDB();
+
+        const user = await UserModel.findById(auth.userId).select("plan planExpiresAt trialEndsAt limitOverrides");
+        if (!user) {
+            throw unauthorized("Unauthorized", "UNAUTHORIZED");
+        }
+
+        const linkAllowance = await canCreateLink(user);
+        if (!linkAllowance.allowed) {
+            throw new AppError(
+                `Link limit reached (${linkAllowance.current} of ${linkAllowance.max}). Upgrade your plan to add more links.`,
+                403,
+                "PLAN_LIMIT_LINKS"
+            );
+        }
+
+        if (data.scheduledStart || data.scheduledEnd) {
+            const canSchedule = await canUseFeature(user, "canSchedule");
+            if (!canSchedule) {
+                throw forbidden("Link scheduling requires a Pro or Business plan", "PLAN_LIMIT_SCHEDULE");
+            }
+        }
 
         // Auto-calculate order if not provided
         let order = data.order;

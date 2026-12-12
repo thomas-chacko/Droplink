@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { isValidObjectId } from "mongoose";
-import type { UserRole, UserStatus } from "@/constants/enums";
+import type { PlanKey, UserRole, UserStatus } from "@/constants/enums";
+import { getEffectivePlanKey } from "@/lib/entitlements";
 import { forbidden, unauthorized } from "@/lib/errors";
 import { SESSION_COOKIE } from "@/lib/auth/session";
 import { verifyAccessToken } from "@/lib/jwt";
@@ -43,5 +44,23 @@ export async function requireAuth(request: NextRequest): Promise<AuthContext> {
 export function requireRole(auth: AuthContext, roles: readonly UserRole[]) {
     if (!roles.includes(auth.role)) {
         throw forbidden("Forbidden", "FORBIDDEN");
+    }
+}
+
+const PLAN_RANK: Record<PlanKey, number> = {
+    free: 0,
+    pro: 1,
+    business: 2,
+};
+
+export async function requirePlan(auth: AuthContext, minPlan: PlanKey) {
+    await connectDB();
+    const user = await UserModel.findById(auth.userId).select("plan planExpiresAt trialEndsAt");
+    if (!user) {
+        throw unauthorized("Unauthorized", "UNAUTHORIZED");
+    }
+    const effective = getEffectivePlanKey(user);
+    if (PLAN_RANK[effective] < PLAN_RANK[minPlan]) {
+        throw forbidden(`This feature requires the ${minPlan} plan`, "PLAN_REQUIRED");
     }
 }

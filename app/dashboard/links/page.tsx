@@ -30,10 +30,12 @@ import {
   Copy,
   Calendar,
   MousePointerClick,
+  Sparkles,
 } from 'lucide-react';
 import DeleteConfirmationModal from '@/components/ui/DeleteConfirmationModal';
 import { LINK_TYPES, type LinkType } from '@/constants/enums';
 import type { LinkItem } from '@/services/linkServices';
+import { useAuthStore } from '@/store/useAuthStore';
 import { useLinkStore } from '@/store/useLinkStore';
 
 function toLocalDatetimeValue(iso?: string | null): string {
@@ -280,6 +282,10 @@ export default function LinksPage() {
     reorderLinks(reordered);
   };
 
+  const { user } = useAuthStore();
+  const maxLinks = user?.limits?.maxLinks ?? 2;
+  const isAtLinkLimit = maxLinks !== -1 && links.length >= maxLinks;
+
   const isFiltering = searchQuery.trim().length > 0;
   const filteredLinks = links.filter(
     (link) =>
@@ -289,6 +295,36 @@ export default function LinksPage() {
 
   return (
     <div className="space-y-8">
+      {/* Plan Usage Meter */}
+      <div className="bg-[#1E293B]/50 backdrop-blur-sm rounded-xl border border-white/5 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex-1">
+          <div className="flex items-center justify-between text-sm mb-2">
+            <span className="text-slate-300 font-medium">
+              {maxLinks === -1
+                ? `${links.length} links used (Unlimited on ${user?.plan || 'pro'})`
+                : `${links.length} of ${maxLinks} links used (${user?.plan || 'free'} plan)`}
+            </span>
+            {isAtLinkLimit && (
+              <span className="text-xs font-semibold text-amber-400">Limit reached</span>
+            )}
+          </div>
+          {maxLinks !== -1 && (
+            <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div
+                className={`h-full transition-all ${isAtLinkLimit ? 'bg-amber-400' : 'bg-blue-500'}`}
+                style={{ width: `${Math.min(100, Math.round((links.length / Math.max(maxLinks, 1)) * 100))}%` }}
+              />
+            </div>
+          )}
+        </div>
+        {isAtLinkLimit && (
+          <div className="flex items-center gap-2 text-xs text-blue-300 bg-blue-500/10 border border-blue-500/20 px-3 py-2 rounded-lg shrink-0">
+            <Sparkles className="w-4 h-4 text-yellow-400" />
+            <span>Upgrades coming soon</span>
+          </div>
+        )}
+      </div>
+
       {/* Add/Edit Link Card */}
       <div className="bg-[#1E293B]/50 backdrop-blur-sm rounded-xl border border-white/5 p-6 shadow-xl">
         <div className="flex items-center justify-between mb-6">

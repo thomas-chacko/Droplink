@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { PlanKey, UserRole, UserStatus } from '@/constants/enums';
+import type { PlanLimits } from '@/types/plan';
 
 export interface User {
     id: string;
@@ -10,6 +11,12 @@ export interface User {
     role: UserRole;
     plan: PlanKey;
     status: UserStatus;
+    trialEndsAt?: string | null;
+    planExpiresAt?: string | null;
+    limits?: PlanLimits;
+    usage?: {
+        links: number;
+    };
 }
 
 interface AuthState {

@@ -32,6 +32,9 @@ const envSchema = z.object({
     GOOGLE_CLIENT_ID: optionalString,
     GOOGLE_CLIENT_SECRET: optionalString,
 
+    // Cron jobs
+    CRON_SECRET: optionalString,
+
     // Only needed by /api/upload; uploads fail until these are set.
     CLOUDINARY_CLOUD_NAME: optionalString,
     CLOUDINARY_API_KEY: optionalString,

@@ -1,11 +1,13 @@
 import { NextRequest } from "next/server";
 import { requireAuth } from "@/lib/auth/guards";
-import { handleError, notFound } from "@/lib/errors";
+import { canUseFeature } from "@/lib/entitlements";
+import { forbidden, handleError, notFound, unauthorized } from "@/lib/errors";
 import { ok } from "@/lib/response";
 import { objectIdSchema, parseBody } from "@/lib/validators/common";
 import { updateLinkSchema } from "@/lib/validators/link";
 import connectDB from "@/server/db/connection";
 import LinkModel from "@/server/models/Link";
+import UserModel from "@/server/models/User";
 
 type Params = Promise<{ id: string }>;
 
@@ -33,6 +35,15 @@ export async function PUT(request: NextRequest, { params }: { params: Params }) 
         const id = objectIdSchema.parse((await params).id);
         const data = await parseBody(request, updateLinkSchema);
         await connectDB();
+
+        if (data.scheduledStart || data.scheduledEnd) {
+            const user = await UserModel.findById(auth.userId).select("plan planExpiresAt trialEndsAt limitOverrides");
+            if (!user) throw unauthorized("Unauthorized", "UNAUTHORIZED");
+            const canSchedule = await canUseFeature(user, "canSchedule");
+            if (!canSchedule) {
+                throw forbidden("Link scheduling requires a Pro or Business plan", "PLAN_LIMIT_SCHEDULE");
+            }
+        }
 
         const updatedLink = await LinkModel.findOneAndUpdate(
             { _id: id, userId: auth.userId },

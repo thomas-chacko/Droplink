@@ -8,9 +8,9 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 
 | Item | Value |
 |---|---|
-| Current phase | **Phase 2 - Core creator product** |
-| Current step | Phase 2 implementation complete; ready for **Phase 3 - Plans, limits, price data** |
-| Last completed step | Phase 2 - Core creator product |
+| Current phase | **Phase 3 - Plans, limits, price data** |
+| Current step | Phase 3 implementation complete; ready for **Phase 4 - Admin panel** |
+| Last completed step | Phase 3 - Plans, limits, price data |
 | Payments | Last phase (10); not before Phase 9 |
 | Last updated | 2026-12-12 |
 
@@ -21,7 +21,7 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 | 0 | Foundation and security fixes | Done | 0A-0D and exit criteria complete |
 | 1 | Auth v2 | Done | Complete (Brevo SMTP verified locally) |
 | 2 | Core creator product | Done | Complete |
-| 3 | Plans, limits, price data | Not started | |
+| 3 | Plans, limits, price data | Done | Complete |
 | 4 | Admin panel | Not started | |
 | 5 | Analytics | Not started | |
 | 6 | Themes, SEO, domains | Not started | |
@@ -190,14 +190,14 @@ Notes:
 - [x] Drag-and-drop links UI
 
 ## Phase 3 - Plans, limits, price data
-- [ ] `lib/entitlements.ts` (`canCreateLink`, `canUseFeature`, `getLimits`)
-- [ ] `requirePlan` guard
-- [ ] Enforce `maxLinks` and other limits in link/theme/domain code paths
-- [ ] Downgrade handling, trial logic, trial-expiry cron
-- [ ] `GET /api/billing/plans`, `GET /api/public/plans` (country-based currency)
-- [ ] Price rows: USD (default), INR (IN), AED (AE); other countries fall back to USD
-- [ ] Pricing page from API; dashboard usage meter ("2 of 2 links")
-- [ ] `POST /api/admin/users/[id]/grant-plan`
+- [x] `lib/entitlements.ts` (`canCreateLink`, `canUseFeature`, `getLimits`, `enforceDowngradeLimits`)
+- [x] `requirePlan` guard in `lib/auth/guards.ts`
+- [x] Enforce `maxLinks` and other limits in link/settings code paths
+- [x] Downgrade handling, trial logic (`POST /api/billing/start-trial`), trial-expiry cron (`GET /api/cron/trials`)
+- [x] `GET /api/billing/plans`, `GET /api/public/plans` (country-based currency)
+- [x] Price rows: USD (default), INR (IN), AED (AE); other countries fall back to USD
+- [x] Pricing page (`/pricing` + `PricingSection`) from API; dashboard usage meter ("X of Y links")
+- [x] `POST /api/admin/users/[id]/grant-plan`
 
 ## Phase 4 - Admin panel
 - [ ] `/admin` layout, KPI dashboard (`GET /api/admin/stats`, `/stats/timeseries`)
@@ -306,3 +306,5 @@ Total handlers: 15 existing, about 108 new planned. New handlers are marked per 
 | 2026-12-10 | 0 exit | `npx tsc --noEmit` and `npx eslint .` after lint cleanup | Exit 0 both; ESLint reports 0 problems |
 | 2026-12-10 | 0 exit | Curl smoke after edits: `/`, `/login`, `/signup` | 200 each; `/dashboard` 307 to `/login` as guest |
 | 2026-12-11 | 1 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |
+| 2026-12-12 | 2 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |
+| 2026-12-12 | 3 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |

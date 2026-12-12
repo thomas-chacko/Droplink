@@ -8,9 +8,25 @@ import { LIVE_URL } from '@/constants/constant';
 
 export default function DashboardPage() {
   const [copied, setCopied] = useState(false);
-  const { user } = useAuthStore();
+  const [startingTrial, setStartingTrial] = useState(false);
+  const { user, setUser } = useAuthStore();
   const username = user?.username || 'user';
   const isPremium = user?.isPremium || false;
+  const linkCount = user?.usage?.links ?? 0;
+  const maxLinks = user?.limits?.maxLinks ?? 2;
+
+  const handleStartTrial = async () => {
+    setStartingTrial(true);
+    try {
+      const res = await fetch('/api/billing/start-trial', { method: 'POST', credentials: 'include' });
+      const data = await res.json();
+      if (data.success && user) {
+        setUser({ ...user, plan: 'pro', isPremium: true, trialEndsAt: data.data?.trialEndsAt });
+      }
+    } finally {
+      setStartingTrial(false);
+    }
+  };
 
   const copyProfileUrl = () => {
     navigator.clipboard.writeText(`${LIVE_URL}/${username}`);
@@ -56,8 +72,10 @@ export default function DashboardPage() {
               <Link2 className="w-5 h-5 text-emerald-400" />
             </div>
           </div>
-          <p className="text-2xl font-bold text-white">8</p>
-          <p className="text-sm text-slate-400">Active Links</p>
+          <p className="text-2xl font-bold text-white">
+            {maxLinks === -1 ? linkCount : `${linkCount} / ${maxLinks}`}
+          </p>
+          <p className="text-sm text-slate-400">Links Used</p>
         </div>
 
         <div className="bg-[#1E293B]/50 backdrop-blur-sm rounded-xl border border-white/5 p-6">
@@ -210,9 +228,24 @@ export default function DashboardPage() {
                 </li>
               </ul>
             </div>
-            <button className="w-full px-6 py-3 bg-linear-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-semibold rounded-lg transition-all shadow-lg shadow-blue-900/30 hover:shadow-blue-900/50">
-              Upgrade Now
-            </button>
+            {!user?.trialEndsAt ? (
+              <button
+                type="button"
+                onClick={handleStartTrial}
+                disabled={startingTrial}
+                className="w-full px-6 py-3 bg-linear-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-semibold rounded-lg transition-all shadow-lg shadow-blue-900/30 hover:shadow-blue-900/50 disabled:opacity-50"
+              >
+                {startingTrial ? 'Starting Trial...' : 'Start 14-Day Free Trial'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="w-full px-6 py-3 bg-white/10 text-slate-300 font-semibold rounded-lg cursor-not-allowed"
+              >
+                Upgrade Coming Soon
+              </button>
+            )}
           </div>
         ) : (
           <div className="bg-[#1E293B]/50 backdrop-blur-sm rounded-xl border border-white/5 p-6 flex flex-col">

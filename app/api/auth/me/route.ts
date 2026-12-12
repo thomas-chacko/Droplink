@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth/guards";
 import { clearAuthCookies, SESSION_COOKIE } from "@/lib/auth/session";
+import { getEffectivePlanKey, getLimits } from "@/lib/entitlements";
 import { handleError, unauthorized } from "@/lib/errors";
 import { toAuthUser } from "@/lib/users/serialize";
+import LinkModel from "@/server/models/Link";
 import UserModel from "@/server/models/User";
 
 export async function GET(request: NextRequest) {
@@ -13,10 +15,24 @@ export async function GET(request: NextRequest) {
             throw unauthorized("Unauthorized", "UNAUTHORIZED");
         }
 
+        const [limits, linkCount] = await Promise.all([
+            getLimits(user),
+            LinkModel.countDocuments({ userId: user._id, isArchived: { $ne: true } }),
+        ]);
+
         return NextResponse.json({
             success: true,
             message: "Session is valid",
-            user: toAuthUser(user),
+            user: {
+                ...toAuthUser(user),
+                plan: getEffectivePlanKey(user),
+                trialEndsAt: user.trialEndsAt ?? null,
+                planExpiresAt: user.planExpiresAt ?? null,
+                limits,
+                usage: {
+                    links: linkCount,
+                },
+            },
         });
     } catch (error) {
         const response = handleError(error);

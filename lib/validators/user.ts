@@ -10,9 +10,10 @@ export const themeSchema = z.object({
     buttonStyle: z.enum(["rounded", "square", "outline"]).optional(),
 });
 
-// Only self-editable settings; plan-gated fields (hideBranding, customDomain) are added in their phases.
+// Only self-editable settings; customDomain is added in Phase 6.
 export const settingsSchema = z.object({
     isPublic: z.boolean(),
+    hideBranding: z.boolean(),
     seoTitle: z.string().trim().max(70),
     seoDescription: z.string().trim().max(160),
     ogImage: optionalUrl,

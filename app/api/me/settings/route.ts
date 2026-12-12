@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { requireAuth } from "@/lib/auth/guards";
+import { canUseFeature } from "@/lib/entitlements";
 import { forbidden, handleError, notFound } from "@/lib/errors";
 import { ok } from "@/lib/response";
 import { parseBody } from "@/lib/validators/common";
@@ -13,13 +14,21 @@ export async function PUT(request: NextRequest) {
         const data = await parseBody(request, settingsSchema);
         await connectDB();
 
-        if (data.isPublic === true) {
-            const existing = await UserModel.findById(auth.userId).select("emailVerified deletedAt");
-            if (!existing || existing.deletedAt) {
-                throw notFound("User not found", "NOT_FOUND");
-            }
-            if (!existing.emailVerified) {
-                throw forbidden("Please verify your email before making your profile public", "EMAIL_NOT_VERIFIED");
+        const existing = await UserModel.findById(auth.userId).select(
+            "emailVerified deletedAt plan planExpiresAt trialEndsAt limitOverrides"
+        );
+        if (!existing || existing.deletedAt) {
+            throw notFound("User not found", "NOT_FOUND");
+        }
+
+        if (data.isPublic === true && !existing.emailVerified) {
+            throw forbidden("Please verify your email before making your profile public", "EMAIL_NOT_VERIFIED");
+        }
+
+        if (data.hideBranding === true) {
+            const canRemove = await canUseFeature(existing, "canRemoveBranding");
+            if (!canRemove) {
+                throw forbidden("Removing Droplink branding requires a Pro or Business plan", "PLAN_LIMIT_BRANDING");
             }
         }
 

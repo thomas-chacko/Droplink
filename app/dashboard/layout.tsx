@@ -50,19 +50,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
     return (
         <RequireAuth>
-            <div className="min-h-screen bg-[#0B1120] text-white flex font-sans selection:bg-blue-500/30">
+            <div className="min-h-screen bg-[#09090B] text-zinc-100 flex font-sans selection:bg-blue-500/30">
                 {/* Mobile & Small Tablet Sidebar Overlay */}
                 {sidebarOpen && (
                     <div
-                        className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden transition-opacity duration-300"
+                        className="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 lg:hidden transition-opacity duration-300"
                         onClick={() => setSidebarOpen(false)}
                     />
                 )}
 
                 {/* Sidebar */}
-                <aside className={`fixed lg:static w-72 bg-[#0F172A] border-r border-white/5 h-screen z-50 transition-transform duration-300 ease-out flex flex-col ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+                <aside className={`fixed lg:static w-72 bg-[#111318] border-r border-white/[0.08] h-screen z-50 transition-transform duration-300 ease-out flex flex-col ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
                     }`}>
-                    <div className="flex items-center justify-between p-6 h-20 border-b border-white/5">
+                    <div className="flex items-center justify-between p-6 h-20 border-b border-white/[0.08]">
                         <Link href="/" className="flex items-center gap-3 group">
                             <div className="relative h-10 w-auto transition-transform">
                                 <Image
@@ -94,15 +94,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                                         key={item.href}
                                         href={item.href}
                                         onClick={() => setSidebarOpen(false)}
-                                        className={`group flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 ${isActive
-                                            ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/20'
-                                            : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                                        className={`group flex items-center justify-between px-4 py-2.5 rounded-xl transition-all duration-200 ${isActive
+                                            ? 'bg-white/[0.08] text-white border border-white/10 shadow-sm'
+                                            : 'text-zinc-400 hover:bg-white/[0.04] hover:text-white border border-transparent'
                                             }`}
                                     >
                                         <div className="flex items-center gap-3">
-                                            <Icon className={`w-5 h-5 transition-colors ${isActive ? 'text-white' : 'text-slate-500 group-hover:text-white'}`} />
-                                            <span className="font-medium">{item.label}</span>
+                                            <Icon className={`w-4 h-4 transition-colors ${isActive ? 'text-blue-400' : 'text-zinc-500 group-hover:text-zinc-200'}`} />
+                                            <span className="font-medium text-sm">{item.label}</span>
                                         </div>
+                                        {isActive && <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />}
                                     </Link>
                                 );
                             })}
@@ -119,37 +120,43 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                             <Link
                                 href="/dashboard/support"
                                 onClick={() => setSidebarOpen(false)}
-                                className={`group flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${pathname === '/dashboard/support'
-                                    ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/20'
-                                    : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                                className={`group flex items-center justify-between px-4 py-2.5 rounded-xl transition-all duration-200 ${pathname === '/dashboard/support'
+                                    ? 'bg-white/[0.08] text-white border border-white/10 shadow-sm'
+                                    : 'text-zinc-400 hover:bg-white/[0.04] hover:text-white border border-transparent'
                                     }`}
                             >
-                                <LifeBuoy className={`w-5 h-5 transition-colors ${pathname === '/dashboard/support' ? 'text-white' : 'text-slate-500 group-hover:text-white'}`} />
-                                <span className="font-medium">Support</span>
+                                <div className="flex items-center gap-3">
+                                    <LifeBuoy className={`w-4 h-4 transition-colors ${pathname === '/dashboard/support' ? 'text-blue-400' : 'text-zinc-500 group-hover:text-zinc-200'}`} />
+                                    <span className="font-medium text-sm">Support</span>
+                                </div>
+                                {pathname === '/dashboard/support' && <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />}
                             </Link>
                             <Link
                                 href="/dashboard/settings"
                                 onClick={() => setSidebarOpen(false)}
-                                className={`group flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${pathname === '/dashboard/settings'
-                                    ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/20'
-                                    : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                                className={`group flex items-center justify-between px-4 py-2.5 rounded-xl transition-all duration-200 ${pathname === '/dashboard/settings'
+                                    ? 'bg-white/[0.08] text-white border border-white/10 shadow-sm'
+                                    : 'text-zinc-400 hover:bg-white/[0.04] hover:text-white border border-transparent'
                                     }`}
                             >
-                                <Settings className={`w-5 h-5 transition-colors ${pathname === '/dashboard/settings' ? 'text-white' : 'text-slate-500 group-hover:text-white'}`} />
-                                <span className="font-medium">Settings</span>
+                                <div className="flex items-center gap-3">
+                                    <Settings className={`w-4 h-4 transition-colors ${pathname === '/dashboard/settings' ? 'text-blue-400' : 'text-zinc-500 group-hover:text-zinc-200'}`} />
+                                    <span className="font-medium text-sm">Settings</span>
+                                </div>
+                                {pathname === '/dashboard/settings' && <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />}
                             </Link>
                             <button
                                 onClick={showLogoutConformation}
-                                className="w-full cursor-pointer flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-red-500/10 hover:text-red-400 transition-all duration-200 group"
+                                className="w-full cursor-pointer flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-zinc-400 hover:bg-red-500/10 hover:text-red-400 transition-all duration-200 group"
                             >
-                                <LogOut className="w-5 h-5 text-slate-500 group-hover:text-red-400 transition-colors" />
+                                <LogOut className="w-4 h-4 text-zinc-500 group-hover:text-red-400 transition-colors" />
                                 <span className="font-medium">Logout</span>
                             </button>
                         </nav>
                     </div>
 
-                    <div className="p-4 border-t border-white/5">
-                        <div className="bg-linear-to-br from-blue-600/10 to-purple-600/10 border border-blue-500/10 rounded-xl p-4">
+                    <div className="p-4 border-t border-white/[0.08]">
+                        <div className="bg-white/[0.03] border border-white/[0.08] rounded-xl p-3.5">
                             <div className="flex items-center gap-3 mb-2">
                                 <div className="w-8 h-8 rounded-full bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-xs font-bold overflow-hidden relative shrink-0">
                                     {user?.avatar ? (
@@ -168,9 +175,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </aside>
 
                 {/* Main Content */}
-                <main className="flex-1 min-w-0 flex flex-col h-screen overflow-hidden bg-[#0B1120]">
+                <main className="flex-1 min-w-0 flex flex-col h-screen overflow-hidden bg-[#09090B]">
                     {/* Header */}
-                    <header className="h-20 shrink-0 z-30 bg-[#0B1120]/80 backdrop-blur-xl border-b border-white/5 px-4 sm:px-6 md:px-8 flex items-center justify-between gap-3 sticky top-0">
+                    <header className="h-20 shrink-0 z-30 bg-[#09090B]/85 backdrop-blur-xl border-b border-white/[0.08] px-4 sm:px-6 md:px-8 flex items-center justify-between gap-3 sticky top-0">
                         <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
                             <button
                                 onClick={() => setSidebarOpen(true)}
@@ -210,7 +217,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         <div className="flex items-center gap-4">
                             <div className="flex items-center gap-3 pl-2">
                                 <div className="w-9 h-9 rounded-full bg-linear-to-br from-blue-500 to-purple-600 p-[2px] ring-2 ring-black/20">
-                                    <div className="w-full h-full rounded-full bg-[#0B1120] flex items-center justify-center overflow-hidden relative">
+                                    <div className="w-full h-full rounded-full bg-[#09090B] flex items-center justify-center overflow-hidden relative">
                                         {user?.avatar ? (
                                             <Image src={user.avatar} alt={user.username} fill className="object-cover" />
                                         ) : (
@@ -263,7 +270,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     onClick={() => setLotoutConformation(false)}
                 >
                     <div
-                        className="bg-[#1E293B] rounded-2xl shadow-2xl w-full max-w-md border border-white/10 animate-in zoom-in-95 duration-200"
+                        className="bg-[#111318] rounded-2xl shadow-2xl w-full max-w-md border border-white/10 animate-in zoom-in-95 duration-200"
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Icon and Header */}

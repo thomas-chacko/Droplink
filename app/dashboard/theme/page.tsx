@@ -241,7 +241,7 @@ export default function ThemePage() {
       {/* Left: Unified Studio Controls */}
       <div className="min-w-0 space-y-6">
         {/* Top Bar */}
-        <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-4 flex items-center justify-between gap-4">
+        <div className="bg-[#111318]/40 border border-white/5 rounded-2xl p-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <Palette className="w-5 h-5 text-blue-400" />
             <div>
@@ -263,7 +263,7 @@ export default function ThemePage() {
 
         {/* Optional Quick Presets (only shown when themes exist in DB) */}
         {templates.length > 0 && (
-          <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-5 space-y-3">
+          <div className="bg-[#111318]/40 border border-white/5 rounded-2xl p-5 space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Quick Presets</h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {templates.map((tpl) => {
@@ -279,7 +279,7 @@ export default function ThemePage() {
                     key={tpl._id}
                     type="button"
                     onClick={() => handleApplyTemplate(tpl)}
-                    className="rounded-xl p-2 bg-[#0B1120]/70 border border-white/10 hover:border-blue-400 text-left transition"
+                    className="rounded-xl p-2 bg-[#09090B]/70 border border-white/10 hover:border-blue-400 text-left transition"
                   >
                     <div
                       style={tplStyle}
@@ -303,7 +303,7 @@ export default function ThemePage() {
         )}
 
         {/* Customize Appearance */}
-        <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-6 space-y-6">
+        <div className="bg-[#111318]/40 border border-white/5 rounded-2xl p-6 space-y-6">
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-2.5">Background Mode</label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -328,7 +328,7 @@ export default function ThemePage() {
                     className={`py-3 px-4 rounded-xl border text-sm font-medium transition inline-flex items-center justify-center gap-1.5 ${
                       theme.bgStyle === style.value
                         ? 'border-blue-500 bg-blue-600/20 text-white'
-                        : 'border-white/10 bg-[#0B1120]/50 text-slate-300 hover:border-white/25'
+                        : 'border-white/10 bg-[#09090B]/50 text-slate-300 hover:border-white/25'
                     } ${locked ? 'opacity-75' : ''}`}
                   >
                     <span>{style.label}</span>
@@ -455,7 +455,7 @@ export default function ThemePage() {
                         title={`${g.name} (Free)`}
                         className={`w-11 h-11 rounded-xl border transition ${
                           isSelected
-                            ? 'ring-2 ring-white ring-offset-2 ring-offset-[#0F172A]'
+                            ? 'ring-2 ring-white ring-offset-2 ring-offset-[#111318]'
                             : 'border-white/15'
                         }`}
                       />
@@ -503,7 +503,7 @@ export default function ThemePage() {
                   disabled={!canUsePremiumThemes}
                   onChange={(e) => updateCustomGradient({ angle: Number(e.target.value) })}
                   aria-label="Gradient angle"
-                  className="col-span-2 sm:col-span-1 px-3 py-2 bg-[#0b1120] border border-white/10 rounded-lg text-xs text-white focus:outline-none focus:border-blue-500 disabled:cursor-not-allowed"
+                  className="col-span-2 sm:col-span-1 px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-xs text-white focus:outline-none focus:border-blue-500 disabled:cursor-not-allowed"
                 >
                   {GRADIENT_ANGLES.map((a) => (
                     <option key={a.value} value={a.value}>
@@ -525,7 +525,7 @@ export default function ThemePage() {
                   onClick={() => setTheme({ ...theme, bgColor: color })}
                   className={`w-10 h-10 rounded-xl transition ${
                     theme.bgColor === color
-                      ? 'ring-2 ring-white ring-offset-2 ring-offset-[#0F172A]'
+                      ? 'ring-2 ring-white ring-offset-2 ring-offset-[#111318]'
                       : ''
                   }`}
                   style={{ backgroundColor: color }}
@@ -549,7 +549,7 @@ export default function ThemePage() {
                 onChange={(e) =>
                   setTheme({ ...theme, buttonStyle: e.target.value as ThemeState['buttonStyle'] })
                 }
-                className="w-full px-3.5 py-2.5 bg-[#0B1120]/70 border border-white/10 rounded-xl text-sm text-white"
+                className="w-full px-3.5 py-2.5 bg-[#09090B]/70 border border-white/10 rounded-xl text-sm text-white"
               >
                 <option value="rounded">Rounded Pill</option>
                 <option value="square">Sharp Square</option>
@@ -567,7 +567,7 @@ export default function ThemePage() {
               <select
                 value={theme.fontFamily}
                 onChange={(e) => setTheme({ ...theme, fontFamily: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-[#0B1120]/70 border border-white/10 rounded-xl text-sm text-white"
+                className="w-full px-3.5 py-2.5 bg-[#09090B]/70 border border-white/10 rounded-xl text-sm text-white"
               >
                 {FONT_OPTIONS.map((f) => (
                   <option key={f.value} value={f.value}>

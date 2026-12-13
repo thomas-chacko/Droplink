@@ -218,13 +218,21 @@ export default function ProfilePage() {
   return (
     <div className="space-y-8">
       {/* Studio Hero Header */}
-      <div className="relative rounded-3xl overflow-hidden border border-white/10 bg-[#0F172A]/80 shadow-2xl">
-        {/* Cover Banner */}
-        <div className="h-32 sm:h-48 relative bg-linear-to-r from-indigo-600/80 via-blue-600/80 to-purple-600/80">
-          {formData.coverImage && (
+      <div className="relative rounded-3xl overflow-hidden border border-white/[0.08] bg-[#111318] shadow-xl">
+        {/* Cover Banner (Dark blurred glass when no cover image is uploaded) */}
+        <div className="h-32 sm:h-48 relative bg-white/[0.03] backdrop-blur-xl overflow-hidden">
+          {formData.coverImage ? (
             <Image src={formData.coverImage} alt="Cover" fill className="object-cover" />
+          ) : (
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'radial-gradient(ellipse 70% 100% at 50% 0%, rgba(255, 255, 255, 0.06), rgba(17, 19, 24, 0.9) 85%)',
+              }}
+            />
           )}
-          <div className="absolute inset-0 bg-linear-to-t from-[#0F172A] via-transparent to-black/20" />
+          <div className="absolute inset-0 bg-linear-to-t from-[#111318] via-transparent to-black/20" />
 
           {/* Cover Actions */}
           <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center gap-2">
@@ -264,7 +272,7 @@ export default function ProfilePage() {
             <div className="relative group shrink-0 w-fit">
               <div
                 onClick={() => avatarInputRef.current?.click()}
-                className="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl border-4 border-[#0F172A] bg-linear-to-br from-blue-500 to-purple-600 overflow-hidden relative cursor-pointer shadow-xl flex items-center justify-center"
+                className="w-20 h-20 sm:w-28 sm:h-28 rounded-full border-4 border-[#111318] bg-linear-to-br from-blue-500 to-purple-600 overflow-hidden relative cursor-pointer shadow-xl flex items-center justify-center"
               >
                 {formData.avatar ? (
                   <Image src={formData.avatar} alt="Avatar" fill className="object-cover" />
@@ -284,7 +292,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => avatarInputRef.current?.click()}
-                className="absolute -bottom-1.5 -right-1.5 p-1.5 rounded-full bg-slate-900 border border-white/15 text-slate-200 hover:text-white shadow-lg sm:hidden"
+                className="absolute bottom-0 right-0 p-1.5 rounded-full bg-[#09090B] border border-white/15 text-zinc-200 hover:text-white shadow-lg sm:hidden"
                 title="Change avatar"
               >
                 {uploadingAvatar ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
@@ -293,7 +301,7 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={() => handleRemoveImage('avatar')}
-                  className="absolute -top-2 -right-2 p-1.5 rounded-full bg-slate-900 border border-white/15 text-slate-300 hover:text-red-400 shadow-lg"
+                  className="absolute top-0 right-0 p-1.5 rounded-full bg-[#09090B] border border-white/15 text-zinc-300 hover:text-red-400 shadow-lg"
                   title="Remove avatar"
                 >
                   <Trash2 className="w-3 h-3" />
@@ -355,7 +363,7 @@ export default function ProfilePage() {
         {/* Left: Tabbed Editor */}
         <div className="xl:col-span-8 space-y-6">
           {/* Segmented Tabs */}
-          <div className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto p-1 rounded-2xl bg-[#1E293B]/60 border border-white/5">
+          <div className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto p-1 rounded-2xl bg-[#111318]/60 border border-white/5">
             <button
               type="button"
               onClick={() => setActiveTab('identity')}
@@ -383,7 +391,7 @@ export default function ProfilePage() {
           </div>
 
           {activeTab === 'identity' ? (
-            <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-6 space-y-5">
+            <div className="bg-[#111318]/40 border border-white/5 rounded-2xl p-6 space-y-5">
               <div className="grid sm:grid-cols-2 gap-5">
                 <div>
                   <label className="block text-xs font-medium text-slate-400 mb-1.5">Display Name</label>
@@ -392,7 +400,7 @@ export default function ProfilePage() {
                     value={formData.displayName}
                     onChange={(e) => setFormData({ ...formData, displayName: e.target.value })}
                     placeholder="Alex Morgan"
-                    className="w-full px-4 py-2.5 bg-[#0B1120]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-4 py-2.5 bg-[#09090B]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
 
@@ -405,7 +413,7 @@ export default function ProfilePage() {
                       value={formData.location}
                       onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                       placeholder="San Francisco, CA"
-                      className="w-full pl-10 pr-4 py-2.5 bg-[#0B1120]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full pl-10 pr-4 py-2.5 bg-[#09090B]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                 </div>
@@ -419,7 +427,7 @@ export default function ProfilePage() {
                       value={formData.website}
                       onChange={(e) => setFormData({ ...formData, website: e.target.value })}
                       placeholder="https://yourwebsite.com"
-                      className="w-full pl-10 pr-4 py-2.5 bg-[#0B1120]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full pl-10 pr-4 py-2.5 bg-[#09090B]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                 </div>
@@ -435,13 +443,13 @@ export default function ProfilePage() {
                     value={formData.bio}
                     onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
                     placeholder="Creator, designer, and builder..."
-                    className="w-full px-4 py-3 bg-[#0B1120]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                    className="w-full px-4 py-3 bg-[#09090B]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                   />
                 </div>
               </div>
             </div>
           ) : (
-            <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-6 space-y-5">
+            <div className="bg-[#111318]/40 border border-white/5 rounded-2xl p-6 space-y-5">
               <div>
                 <div className="flex justify-between mb-1.5">
                   <label className="text-xs font-medium text-slate-400">SEO Title</label>
@@ -453,7 +461,7 @@ export default function ProfilePage() {
                   value={formData.seoTitle}
                   onChange={(e) => setFormData({ ...formData, seoTitle: e.target.value })}
                   placeholder={`${formData.displayName || `@${username}`} | Droplink`}
-                  className="w-full px-4 py-2.5 bg-[#0B1120]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2.5 bg-[#09090B]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
@@ -468,12 +476,12 @@ export default function ProfilePage() {
                   value={formData.seoDescription}
                   onChange={(e) => setFormData({ ...formData, seoDescription: e.target.value })}
                   placeholder="Short summary shown when your profile is shared on Google, X, or WhatsApp."
-                  className="w-full px-4 py-3 bg-[#0B1120]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                  className="w-full px-4 py-3 bg-[#09090B]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                 />
               </div>
 
               {/* Google Search Preview */}
-              <div className="p-4 rounded-xl bg-[#0B1120]/80 border border-white/5 space-y-1">
+              <div className="p-4 rounded-xl bg-[#09090B]/80 border border-white/5 space-y-1">
                 <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mb-2">
                   Search Preview
                 </p>

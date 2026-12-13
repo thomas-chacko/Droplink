@@ -60,7 +60,7 @@ export default function AdminAnnouncementsPage() {
         <p className="text-sm text-slate-400">Broadcast banners to creators in the dashboard</p>
       </div>
 
-      <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-5 space-y-4">
+      <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-5 space-y-4">
         <div className="grid sm:grid-cols-3 gap-3">
           <div>
             <label className="block text-xs text-slate-400 mb-1">Banner Title</label>
@@ -69,7 +69,7 @@ export default function AdminAnnouncementsPage() {
               placeholder="e.g. New Theme Studio"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
+              className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
             />
           </div>
           <div>
@@ -77,7 +77,7 @@ export default function AdminAnnouncementsPage() {
             <select
               value={type}
               onChange={(e) => setType(e.target.value)}
-              className="w-full px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
+              className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
             >
               {ANNOUNCEMENT_TYPES.map((t) => (
                 <option key={t} value={t}>{t}</option>
@@ -89,7 +89,7 @@ export default function AdminAnnouncementsPage() {
             <select
               value={audience}
               onChange={(e) => setAudience(e.target.value)}
-              className="w-full px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
+              className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
             >
               {ANNOUNCEMENT_AUDIENCES.map((a) => (
                 <option key={a} value={a}>{a}</option>
@@ -104,7 +104,7 @@ export default function AdminAnnouncementsPage() {
             placeholder="Message shown at the top of creators' dashboards..."
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            className="w-full px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
+            className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
           />
         </div>
         <button
@@ -122,7 +122,7 @@ export default function AdminAnnouncementsPage() {
         {items.map((item) => (
           <div
             key={item._id}
-            className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-4 flex items-center justify-between gap-4"
+            className="bg-[#111318]/50 border border-white/5 rounded-xl p-4 flex items-center justify-between gap-4"
           >
             <div>
               <div className="flex items-center gap-2 text-xs mb-1">

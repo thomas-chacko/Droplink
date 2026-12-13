@@ -48,7 +48,7 @@ export default function DeleteConfirmationModal({
             />
 
             {/* Modal Content */}
-            <div className={`relative w-full max-w-md bg-[#1E293B] border border-white/10 rounded-2xl shadow-2xl transform transition-all duration-300 ${isOpen ? 'scale-100 translate-y-0' : 'scale-95 translate-y-4'}`}>
+            <div className={`relative w-full max-w-md bg-[#111318] border border-white/10 rounded-2xl shadow-2xl transform transition-all duration-300 ${isOpen ? 'scale-100 translate-y-0' : 'scale-95 translate-y-4'}`}>
                 <button
                     onClick={onClose}
                     disabled={isLoading}

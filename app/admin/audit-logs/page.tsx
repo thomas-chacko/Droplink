@@ -46,11 +46,11 @@ export default function AdminAuditLogsPage() {
           placeholder="Filter by action (e.g. user.suspend)"
           value={actionFilter}
           onChange={(e) => setActionFilter(e.target.value)}
-          className="px-3 py-2 bg-[#1E293B] border border-white/10 rounded-xl text-sm text-white w-full sm:w-64"
+          className="px-3 py-2 bg-[#111318] border border-white/10 rounded-xl text-sm text-white w-full sm:w-64"
         />
       </div>
 
-      <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl overflow-x-auto">
+      <div className="bg-[#111318]/50 border border-white/5 rounded-xl overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-white/5 text-slate-400 text-xs uppercase">
             <tr>

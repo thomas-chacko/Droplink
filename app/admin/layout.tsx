@@ -43,20 +43,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <RequireAuth roles={ADMIN_ROLES}>
-      <div className="min-h-screen bg-[#0B1120] text-white flex">
+      <div className="min-h-screen bg-[#09090B] text-zinc-100 flex">
         {sidebarOpen && (
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden"
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 lg:hidden"
             onClick={() => setSidebarOpen(false)}
           />
         )}
 
         <aside
-          className={`fixed lg:static w-64 bg-[#0F172A] border-r border-white/5 h-screen z-50 transition-transform duration-200 flex flex-col ${
+          className={`fixed lg:static w-64 bg-[#111318] border-r border-white/[0.08] h-screen z-50 transition-transform duration-200 flex flex-col ${
             sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
           }`}
         >
-          <div className="h-16 px-5 border-b border-white/5 flex items-center justify-between">
+          <div className="h-16 px-5 border-b border-white/[0.08] flex items-center justify-between">
             <Link href="/admin" className="flex items-center gap-2.5 font-bold text-white">
               <Shield className="w-5 h-5 text-yellow-400" />
               <span>Droplink Admin</span>
@@ -81,26 +81,29 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   key={item.href}
                   href={item.href}
                   onClick={() => setSidebarOpen(false)}
-                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
                     isActive
-                      ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/20'
-                      : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                      ? 'bg-white/[0.08] text-white border border-white/10 shadow-sm'
+                      : 'text-zinc-400 hover:bg-white/[0.04] hover:text-white border border-transparent'
                   }`}
                 >
-                  <Icon className="w-4 h-4" />
-                  <span>{item.label}</span>
+                  <div className="flex items-center gap-3">
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-blue-400' : 'text-zinc-500'}`} />
+                    <span>{item.label}</span>
+                  </div>
+                  {isActive && <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />}
                 </Link>
               );
             })}
           </nav>
 
-          <div className="p-4 border-t border-white/5 space-y-3">
-            <div className="text-xs text-slate-400 px-2">
+          <div className="p-4 border-t border-white/[0.08] space-y-3">
+            <div className="text-xs text-zinc-400 px-2">
               Signed in as <span className="text-white font-medium">@{user?.username}</span> ({user?.role})
             </div>
             <Link
               href="/dashboard"
-              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm text-slate-300 bg-white/5 hover:bg-white/10 transition"
+              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm text-zinc-300 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to Dashboard</span>
@@ -108,8 +111,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </aside>
 
-        <div className="flex-1 flex flex-col h-screen overflow-hidden">
-          <header className="h-16 border-b border-white/5 px-6 flex items-center justify-between shrink-0 bg-[#0B1120]/80 backdrop-blur">
+        <div className="flex-1 flex flex-col h-screen overflow-hidden bg-[#09090B]">
+          <header className="h-16 border-b border-white/[0.08] px-6 flex items-center justify-between shrink-0 bg-[#09090B]/85 backdrop-blur">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}

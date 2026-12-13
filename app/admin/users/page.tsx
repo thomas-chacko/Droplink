@@ -85,7 +85,7 @@ export default function AdminUsersPage() {
               setPage(1);
               setQ(e.target.value);
             }}
-            className="w-full pl-9 pr-3 py-2 bg-[#1E293B]/60 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-9 pr-3 py-2 bg-[#111318]/60 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
@@ -95,7 +95,7 @@ export default function AdminUsersPage() {
             setPage(1);
             setPlan(e.target.value);
           }}
-          className="px-3 py-2 bg-[#1E293B]/60 border border-white/10 rounded-xl text-sm text-white outline-none"
+          className="px-3 py-2 bg-[#111318]/60 border border-white/10 rounded-xl text-sm text-white outline-none"
         >
           <option value="" className="bg-slate-900">All Plans</option>
           {PLAN_KEYS.map((p) => (
@@ -109,7 +109,7 @@ export default function AdminUsersPage() {
             setPage(1);
             setStatus(e.target.value);
           }}
-          className="px-3 py-2 bg-[#1E293B]/60 border border-white/10 rounded-xl text-sm text-white outline-none"
+          className="px-3 py-2 bg-[#111318]/60 border border-white/10 rounded-xl text-sm text-white outline-none"
         >
           <option value="" className="bg-slate-900">All Statuses</option>
           {USER_STATUSES.map((s) => (
@@ -123,7 +123,7 @@ export default function AdminUsersPage() {
             setPage(1);
             setRole(e.target.value);
           }}
-          className="px-3 py-2 bg-[#1E293B]/60 border border-white/10 rounded-xl text-sm text-white outline-none"
+          className="px-3 py-2 bg-[#111318]/60 border border-white/10 rounded-xl text-sm text-white outline-none"
         >
           <option value="" className="bg-slate-900">All Roles</option>
           {USER_ROLES.map((r) => (
@@ -133,7 +133,7 @@ export default function AdminUsersPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl overflow-x-auto">
+      <div className="bg-[#111318]/50 border border-white/5 rounded-xl overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-white/5 text-slate-400 text-xs uppercase">
             <tr>

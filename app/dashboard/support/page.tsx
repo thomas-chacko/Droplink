@@ -75,7 +75,7 @@ export default function SupportPage() {
 
   return (
     <div className="space-y-8">
-      <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-6 space-y-4">
+      <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-blue-500/10 rounded-lg">
             <Plus className="w-5 h-5 text-blue-400" />
@@ -89,12 +89,12 @@ export default function SupportPage() {
             placeholder="Subject"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            className="sm:col-span-2 px-4 py-2.5 bg-[#0B1120]/60 border border-white/10 rounded-xl text-sm text-white"
+            className="sm:col-span-2 px-4 py-2.5 bg-[#09090B]/60 border border-white/10 rounded-xl text-sm text-white"
           />
           <select
             value={priority}
             onChange={(e) => setPriority(e.target.value)}
-            className="px-4 py-2.5 bg-[#0B1120]/60 border border-white/10 rounded-xl text-sm text-white"
+            className="px-4 py-2.5 bg-[#09090B]/60 border border-white/10 rounded-xl text-sm text-white"
           >
             <option value="low">Low Priority</option>
             <option value="normal">Normal Priority</option>
@@ -108,7 +108,7 @@ export default function SupportPage() {
           placeholder="Describe your issue..."
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="w-full px-4 py-2.5 bg-[#0B1120]/60 border border-white/10 rounded-xl text-sm text-white"
+          className="w-full px-4 py-2.5 bg-[#09090B]/60 border border-white/10 rounded-xl text-sm text-white"
         />
 
         <button
@@ -135,7 +135,7 @@ export default function SupportPage() {
                 className={`w-full text-left p-4 rounded-xl border transition ${
                   selectedId === t._id
                     ? 'bg-blue-600/15 border-blue-500/40'
-                    : 'bg-[#1E293B]/50 border-white/5 hover:border-white/15'
+                    : 'bg-[#111318]/50 border-white/5 hover:border-white/15'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-1">
@@ -150,7 +150,7 @@ export default function SupportPage() {
           )}
         </div>
 
-        <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-5 flex flex-col min-h-[300px]">
+        <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-5 flex flex-col min-h-[300px]">
           {!selected ? (
             <div className="flex-1 flex flex-col items-center justify-center text-slate-400 text-sm">
               <MessageSquare className="w-8 h-8 mb-2 opacity-50" />
@@ -183,7 +183,7 @@ export default function SupportPage() {
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
                   placeholder="Write a reply..."
-                  className="flex-1 px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-xs text-white"
+                  className="flex-1 px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-xs text-white"
                 />
                 <button
                   type="button"

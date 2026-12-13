@@ -70,7 +70,7 @@ export default function VerifyEmailPage() {
 
   return (
     <RequireAuth>
-      <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#09090B] flex items-center justify-center p-6">
         <div className="w-full max-w-md bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-8 shadow-2xl">
           <div className="w-14 h-14 bg-yellow-400/20 border border-yellow-400/40 rounded-2xl flex items-center justify-center mb-6">
             <MailCheck className="w-7 h-7 text-yellow-400" />

@@ -83,7 +83,7 @@ export default function AdminUserDetailPage() {
         Back to users
       </Link>
 
-      <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-white">@{detail.username}</h1>
           <p className="text-sm text-slate-400">{detail.email}</p>
@@ -146,7 +146,7 @@ export default function AdminUserDetailPage() {
       </div>
 
       {/* Grant Plan */}
-      <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-6 space-y-4">
+      <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-6 space-y-4">
         <h2 className="text-lg font-semibold text-white">Grant / Change Plan</h2>
         <div className="grid sm:grid-cols-3 gap-3 items-end">
           <div>
@@ -154,7 +154,7 @@ export default function AdminUserDetailPage() {
             <select
               value={grantPlan}
               onChange={(e) => setGrantPlan(e.target.value as PlanKey)}
-              className="w-full px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
+              className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
             >
               {PLAN_KEYS.map((p) => (
                 <option key={p} value={p}>{p}</option>
@@ -168,7 +168,7 @@ export default function AdminUserDetailPage() {
               placeholder="Leave blank for no expiry"
               value={durationDays}
               onChange={(e) => setDurationDays(e.target.value)}
-              className="w-full px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
+              className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
             />
           </div>
           <button
@@ -191,7 +191,7 @@ export default function AdminUserDetailPage() {
       </div>
 
       {/* Limit Overrides */}
-      <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-6 space-y-4">
+      <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-6 space-y-4">
         <div>
           <h2 className="text-lg font-semibold text-white">Per-User Limit Overrides</h2>
           <p className="text-xs text-slate-400 mt-0.5">
@@ -206,7 +206,7 @@ export default function AdminUserDetailPage() {
               placeholder="e.g. 10 or -1"
               value={maxLinksOverride}
               onChange={(e) => setMaxLinksOverride(e.target.value)}
-              className="px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white w-64"
+              className="px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white w-64"
             />
           </div>
           <button
@@ -231,13 +231,13 @@ export default function AdminUserDetailPage() {
 
       {/* Superadmin Controls */}
       {currentUser?.role === 'superadmin' && (
-        <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-6 space-y-4">
+        <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-6 space-y-4">
           <h2 className="text-lg font-semibold text-white">Superadmin Actions</h2>
           <div className="flex flex-wrap items-center gap-3">
             <select
               value={selectedRole}
               onChange={(e) => setSelectedRole(e.target.value as UserRole)}
-              className="px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
+              className="px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
             >
               {USER_ROLES.map((r) => (
                 <option key={r} value={r}>{r}</option>

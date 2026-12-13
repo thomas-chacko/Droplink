@@ -76,7 +76,7 @@ export default function AdminThemesPage() {
         <p className="text-sm text-slate-400">Manage preset themes and Pro locks</p>
       </div>
 
-      <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-5 grid sm:grid-cols-5 gap-3 items-end">
+      <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-5 grid sm:grid-cols-5 gap-3 items-end">
         <div>
           <label className="block text-xs text-slate-400 mb-1">Name</label>
           <input
@@ -84,7 +84,7 @@ export default function AdminThemesPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Ocean Blue"
-            className="w-full px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
+            className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
           />
         </div>
         <div>
@@ -94,7 +94,7 @@ export default function AdminThemesPage() {
             value={slug}
             onChange={(e) => setSlug(e.target.value)}
             placeholder="ocean-blue"
-            className="w-full px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
+            className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
           />
         </div>
         <div>
@@ -102,7 +102,7 @@ export default function AdminThemesPage() {
           <select
             value={bgStyle}
             onChange={(e) => setBgStyle(e.target.value as 'light' | 'dark' | 'gradient')}
-            className="w-full px-3 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
+            className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
           >
             <option value="light">light</option>
             <option value="dark">dark</option>
@@ -115,7 +115,7 @@ export default function AdminThemesPage() {
             <select
               value={buttonStyle}
               onChange={(e) => setButtonStyle(e.target.value as 'rounded' | 'square' | 'outline')}
-              className="w-full px-2 py-2 bg-[#0B1120] border border-white/10 rounded-lg text-sm text-white"
+              className="w-full px-2 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
             >
               <option value="rounded">rounded</option>
               <option value="square">square</option>
@@ -142,7 +142,7 @@ export default function AdminThemesPage() {
         </button>
       </div>
 
-      <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl overflow-x-auto">
+      <div className="bg-[#111318]/50 border border-white/5 rounded-xl overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-white/5 text-slate-400 text-xs uppercase">
             <tr>

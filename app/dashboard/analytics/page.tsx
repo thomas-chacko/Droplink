@@ -98,7 +98,7 @@ function BreakdownCard({
   const max = Math.max(1, ...rows.map((r) => r.count));
 
   return (
-    <div className="bg-[#1E293B]/50 border border-white/5 rounded-2xl p-6">
+    <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-6">
       <h3 className="text-base font-semibold text-white mb-4">{title}</h3>
       {rows.length === 0 ? (
         <p className="text-sm text-slate-400">{emptyText}</p>
@@ -201,7 +201,7 @@ export default function AnalyticsPage() {
               className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition ${
                 range === r
                   ? 'bg-blue-600 text-white'
-                  : 'bg-[#1E293B]/60 text-slate-300 hover:bg-[#1E293B]'
+                  : 'bg-[#111318]/60 text-slate-300 hover:bg-[#111318]'
               }`}
             >
               {r}
@@ -234,28 +234,28 @@ export default function AnalyticsPage() {
 
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-[#1E293B]/50 border border-white/5 rounded-2xl p-5">
+        <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-slate-400">Profile Views</span>
             <Eye className="w-5 h-5 text-blue-400" />
           </div>
           <p className="text-2xl font-bold text-white">{overview?.views ?? 0}</p>
         </div>
-        <div className="bg-[#1E293B]/50 border border-white/5 rounded-2xl p-5">
+        <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-slate-400">Unique Visitors</span>
             <Users className="w-5 h-5 text-orange-400" />
           </div>
           <p className="text-2xl font-bold text-white">{overview?.uniqueVisitors ?? 0}</p>
         </div>
-        <div className="bg-[#1E293B]/50 border border-white/5 rounded-2xl p-5">
+        <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-slate-400">Link Clicks</span>
             <MousePointerClick className="w-5 h-5 text-purple-400" />
           </div>
           <p className="text-2xl font-bold text-white">{overview?.clicks ?? 0}</p>
         </div>
-        <div className="bg-[#1E293B]/50 border border-white/5 rounded-2xl p-5">
+        <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-slate-400">Click-Through Rate</span>
             <Percent className="w-5 h-5 text-emerald-400" />
@@ -266,7 +266,7 @@ export default function AnalyticsPage() {
 
       {/* Link Highlights: Most Clicked & Latest Clicked */}
       <div className="grid md:grid-cols-2 gap-4">
-        <div className="bg-[#1E293B]/50 border border-white/5 rounded-2xl p-5 flex items-center justify-between gap-4">
+        <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-5 flex items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 uppercase tracking-wider mb-1">
               <Trophy className="w-3.5 h-3.5" />
@@ -288,7 +288,7 @@ export default function AnalyticsPage() {
           )}
         </div>
 
-        <div className="bg-[#1E293B]/50 border border-white/5 rounded-2xl p-5 flex items-center justify-between gap-4">
+        <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-5 flex items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-300 uppercase tracking-wider mb-1">
               <Clock className="w-3.5 h-3.5" />
@@ -307,7 +307,7 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Chart */}
-      <div className="bg-[#1E293B]/50 border border-white/5 rounded-2xl p-6">
+      <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-6">
         <h3 className="text-lg font-semibold text-white mb-4">Views &amp; Clicks Over Time</h3>
         {loading ? (
           <div className="h-64 flex items-center justify-center text-slate-400">Loading chart...</div>
@@ -326,7 +326,7 @@ export default function AnalyticsPage() {
                 <Tooltip
                   labelFormatter={(label) => formatDateDDMMYYYY(String(label))}
                   contentStyle={{
-                    backgroundColor: '#0F172A',
+                    backgroundColor: '#111318',
                     borderColor: 'rgba(255,255,255,0.1)',
                     borderRadius: '0.75rem',
                     color: '#fff',
@@ -341,7 +341,7 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Detailed Link Performance */}
-      <div className="bg-[#1E293B]/50 border border-white/5 rounded-2xl p-6">
+      <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-base font-semibold text-white">Link Click Performance</h3>
@@ -355,7 +355,7 @@ export default function AnalyticsPage() {
         ) : (
           <div className="space-y-3">
             {topLinks.slice(0, 10).map((l, idx) => (
-              <div key={l.linkId} className="p-3.5 rounded-xl bg-[#0B1120]/60 border border-white/5 space-y-2">
+              <div key={l.linkId} className="p-3.5 rounded-xl bg-[#09090B]/60 border border-white/5 space-y-2">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="w-6 h-6 rounded-lg bg-blue-500/15 text-blue-300 text-xs font-bold flex items-center justify-center shrink-0">
@@ -430,7 +430,7 @@ export default function AnalyticsPage() {
         />
 
         {/* Quick Device/OS Summary Card */}
-        <div className="bg-[#1E293B]/50 border border-white/5 rounded-2xl p-6 flex flex-col justify-between space-y-4">
+        <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-6 flex flex-col justify-between space-y-4">
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-slate-300">
               <Globe className="w-4 h-4 text-purple-400" />

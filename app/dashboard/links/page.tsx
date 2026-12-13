@@ -79,7 +79,7 @@ function SortableLinkRow({
     <div
       ref={setNodeRef}
       style={style}
-      className="group bg-[#1E293B]/50 hover:bg-[#1E293B] border border-white/5 hover:border-white/10 rounded-xl p-3.5 sm:p-4 transition-all duration-200 shadow-sm hover:shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
+      className="group bg-[#111318]/50 hover:bg-[#111318] border border-white/5 hover:border-white/10 rounded-xl p-3.5 sm:p-4 transition-all duration-200 shadow-sm hover:shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
     >
       <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0 flex-1">
         <button
@@ -201,7 +201,7 @@ function LinkFormFields({
           <select
             value={form.type}
             onChange={(e) => onChange({ ...form, type: e.target.value as LinkType })}
-            className="w-full px-4 py-3 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white"
+            className="w-full px-4 py-3 bg-[#09090B]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white"
           >
             {LINK_TYPES.map((t) => (
               <option key={t} value={t} className="bg-slate-900">
@@ -220,7 +220,7 @@ function LinkFormFields({
               placeholder={form.type === 'header' ? 'e.g. Socials' : 'e.g. My Portfolio'}
               value={form.title}
               onChange={(e) => onChange({ ...form, title: e.target.value })}
-              className="w-full pl-10 pr-4 py-3 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600"
+              className="w-full pl-10 pr-4 py-3 bg-[#09090B]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600"
             />
           </div>
         </div>
@@ -243,7 +243,7 @@ function LinkFormFields({
                 }
                 value={form.url}
                 onChange={(e) => onChange({ ...form, url: e.target.value })}
-                className="w-full pl-10 pr-4 py-3 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600"
+                className="w-full pl-10 pr-4 py-3 bg-[#09090B]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600"
               />
             </div>
           </div>
@@ -258,7 +258,7 @@ function LinkFormFields({
             placeholder="Short subtitle under the link"
             value={form.description}
             onChange={(e) => onChange({ ...form, description: e.target.value })}
-            className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600 text-sm"
+            className="w-full px-4 py-2.5 bg-[#09090B]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600 text-sm"
           />
         </div>
 
@@ -269,7 +269,7 @@ function LinkFormFields({
             placeholder="https://..."
             value={form.thumbnail}
             onChange={(e) => onChange({ ...form, thumbnail: e.target.value })}
-            className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600 text-sm"
+            className="w-full px-4 py-2.5 bg-[#09090B]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600 text-sm"
           />
         </div>
       </div>
@@ -281,7 +281,7 @@ function LinkFormFields({
             type="datetime-local"
             value={form.scheduledStart}
             onChange={(e) => onChange({ ...form, scheduledStart: e.target.value })}
-            className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white text-sm"
+            className="w-full px-4 py-2.5 bg-[#09090B]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white text-sm"
           />
         </div>
 
@@ -291,7 +291,7 @@ function LinkFormFields({
             type="datetime-local"
             value={form.scheduledEnd}
             onChange={(e) => onChange({ ...form, scheduledEnd: e.target.value })}
-            className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white text-sm"
+            className="w-full px-4 py-2.5 bg-[#09090B]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white text-sm"
           />
         </div>
       </div>
@@ -409,7 +409,7 @@ export default function LinksPage() {
   return (
     <div className="space-y-8">
       {/* Plan Usage Meter */}
-      <div className="bg-[#1E293B]/50 backdrop-blur-sm rounded-xl border border-white/5 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-[#111318]/50 backdrop-blur-sm rounded-xl border border-white/5 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex-1">
           <div className="flex items-center justify-between text-sm mb-2">
             <span className="text-slate-300 font-medium">
@@ -442,7 +442,7 @@ export default function LinksPage() {
       </div>
 
       {/* Add Link Card */}
-      <div className="bg-[#1E293B]/50 backdrop-blur-sm rounded-xl border border-white/5 p-6 shadow-xl">
+      <div className="bg-[#111318]/50 backdrop-blur-sm rounded-xl border border-white/5 p-6 shadow-xl">
         <div className="flex items-center gap-3 mb-6">
           <div className="p-2 rounded-lg bg-blue-500/10">
             <Plus className="w-5 h-5 text-blue-400" />
@@ -482,7 +482,7 @@ export default function LinksPage() {
               placeholder="Search links..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-[#1E293B]/50 border border-white/5 rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              className="w-full pl-9 pr-4 py-2 bg-[#111318]/50 border border-white/5 rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
             />
           </div>
         </div>
@@ -494,7 +494,7 @@ export default function LinksPage() {
             ))}
           </div>
         ) : filteredLinks.length === 0 ? (
-          <div className="text-center py-12 bg-[#1E293B]/30 rounded-xl border border-white/5 border-dashed">
+          <div className="text-center py-12 bg-[#111318]/30 rounded-xl border border-white/5 border-dashed">
             <div className="w-12 h-12 bg-slate-800/50 rounded-full flex items-center justify-center mx-auto mb-3">
               <LinkIcon className="w-6 h-6 text-slate-500" />
             </div>
@@ -531,7 +531,7 @@ export default function LinksPage() {
           onClick={() => !isLoading && setEditingLink(null)}
         >
           <div
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0F172A] border border-white/10 p-6 shadow-2xl space-y-5"
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#111318] border border-white/10 p-6 shadow-2xl space-y-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3">

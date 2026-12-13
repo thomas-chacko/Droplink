@@ -57,7 +57,7 @@ export default function AdminHomePage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-5">
+        <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-slate-400">Total Users</span>
             <Users className="w-5 h-5 text-blue-400" />
@@ -66,7 +66,7 @@ export default function AdminHomePage() {
           <p className="text-xs text-slate-500 mt-1">{stats?.suspendedUsers ?? 0} suspended/banned</p>
         </div>
 
-        <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-5">
+        <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-slate-400">New Users (30d)</span>
             <UserPlus className="w-5 h-5 text-emerald-400" />
@@ -75,7 +75,7 @@ export default function AdminHomePage() {
           <p className="text-xs text-slate-500 mt-1">{stats?.newUsers7d ?? 0} in the last 7 days</p>
         </div>
 
-        <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-5">
+        <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-slate-400">Active Paid Plans</span>
             <CreditCard className="w-5 h-5 text-purple-400" />
@@ -86,7 +86,7 @@ export default function AdminHomePage() {
           </p>
         </div>
 
-        <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-5">
+        <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-5">
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-slate-400">Estimated MRR</span>
             <DollarSign className="w-5 h-5 text-yellow-400" />
@@ -99,7 +99,7 @@ export default function AdminHomePage() {
 
         <Link
           href="/admin/links"
-          className="bg-[#1E293B]/50 hover:bg-[#1E293B] border border-white/5 rounded-xl p-5 transition"
+          className="bg-[#111318]/50 hover:bg-[#111318] border border-white/5 rounded-xl p-5 transition"
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-slate-400">Total Links</span>
@@ -111,7 +111,7 @@ export default function AdminHomePage() {
 
         <Link
           href="/admin/reports"
-          className="bg-[#1E293B]/50 hover:bg-[#1E293B] border border-white/5 rounded-xl p-5 transition"
+          className="bg-[#111318]/50 hover:bg-[#111318] border border-white/5 rounded-xl p-5 transition"
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm text-slate-400">Open Reports</span>
@@ -123,7 +123,7 @@ export default function AdminHomePage() {
       </div>
 
       {/* Signups Timeseries */}
-      <div className="bg-[#1E293B]/50 border border-white/5 rounded-xl p-6">
+      <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-6">
         <h2 className="text-lg font-semibold text-white mb-4">Signups (Last 30 Days)</h2>
         {signups.length === 0 ? (
           <p className="text-sm text-slate-400">No signups recorded in the last 30 days.</p>

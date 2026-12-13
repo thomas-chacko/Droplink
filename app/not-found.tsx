@@ -5,7 +5,7 @@ import { Home, ArrowLeft, Link2 } from 'lucide-react'
 
 export default function NotFound() {
     return (
-        <div className="min-h-screen bg-linear-to-br from-purple-900 via-blue-900 to-indigo-900 overflow-hidden relative">
+        <div className="min-h-screen bg-[#09090B] overflow-hidden relative">
             {/* Animated Background Elements */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
                 <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse"></div>

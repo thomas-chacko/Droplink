@@ -155,10 +155,15 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Modern Glassmorphic Creator Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0F172A]/80 p-6 shadow-2xl">
-        <div className="absolute -top-24 -right-24 w-64 h-64 bg-blue-600/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
+      {/* Obsidian Creator Header */}
+      <div className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111318] p-6 shadow-xl">
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 60% 80% at 90% 0%, rgba(37, 99, 235, 0.12), transparent 70%)',
+          }}
+        />
 
         <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="flex items-center gap-4 min-w-0">
@@ -187,7 +192,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={copyProfileUrl}
-              className="px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#0B1120]/80 hover:bg-[#0B1120] border border-white/10 text-xs font-medium text-blue-200 inline-flex items-center gap-2 transition min-w-0 max-w-full"
+              className="px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#09090B] hover:bg-white/[0.05] border border-white/10 text-xs font-medium text-zinc-200 inline-flex items-center gap-2 transition min-w-0 max-w-full"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> : <Copy className="w-3.5 h-3.5 shrink-0" />}
               <span className="truncate max-w-[180px] sm:max-w-[240px]">{copied ? 'Copied URL!' : publicUrl}</span>
@@ -206,9 +211,9 @@ export default function DashboardPage() {
 
       {/* Bento KPI Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-3.5 sm:p-5 flex items-center justify-between gap-2 min-w-0">
+        <div className="bg-[#111318] border border-white/[0.08] rounded-2xl p-3.5 sm:p-5 flex items-center justify-between gap-2 min-w-0">
           <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs text-slate-400 font-medium truncate">Profile Views (7d)</p>
+            <p className="text-[11px] sm:text-xs text-zinc-400 font-medium truncate">Profile Views (7d)</p>
             <p className="text-xl sm:text-3xl font-bold text-white mt-1 truncate">{analytics.views}</p>
           </div>
           <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-blue-500/10 text-blue-400 shrink-0">
@@ -216,9 +221,9 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-3.5 sm:p-5 flex items-center justify-between gap-2 min-w-0">
+        <div className="bg-[#111318] border border-white/[0.08] rounded-2xl p-3.5 sm:p-5 flex items-center justify-between gap-2 min-w-0">
           <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs text-slate-400 font-medium truncate">Link Clicks (7d)</p>
+            <p className="text-[11px] sm:text-xs text-zinc-400 font-medium truncate">Link Clicks (7d)</p>
             <p className="text-xl sm:text-3xl font-bold text-white mt-1 truncate">{analytics.clicks}</p>
           </div>
           <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-purple-500/10 text-purple-400 shrink-0">
@@ -226,9 +231,9 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-3.5 sm:p-5 flex items-center justify-between gap-2 min-w-0">
+        <div className="bg-[#111318] border border-white/[0.08] rounded-2xl p-3.5 sm:p-5 flex items-center justify-between gap-2 min-w-0">
           <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs text-slate-400 font-medium truncate">Unique Visitors (7d)</p>
+            <p className="text-[11px] sm:text-xs text-zinc-400 font-medium truncate">Unique Visitors (7d)</p>
             <p className="text-xl sm:text-3xl font-bold text-white mt-1 truncate">{analytics.uniqueVisitors}</p>
           </div>
           <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-orange-500/10 text-orange-400 shrink-0">
@@ -236,7 +241,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-3.5 sm:p-5 min-w-0">
+        <div className="bg-[#111318] border border-white/[0.08] rounded-2xl p-3.5 sm:p-5 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <p className="text-[11px] sm:text-xs text-slate-400 font-medium truncate">Links Used</p>
@@ -263,7 +268,7 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-6 items-start">
         {/* Left: Mini Chart + Last 5 Days Activity */}
         <div className="min-w-0 space-y-6">
-          <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-6">
+          <div className="bg-[#111318] border border-white/[0.08] rounded-2xl p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-base font-semibold text-white">7-Day Traffic</h3>
@@ -282,7 +287,7 @@ export default function DashboardPage() {
                   <XAxis dataKey="date" stroke="#64748b" fontSize={11} tickFormatter={(v) => formatDateDDMMYYYY(String(v))} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#0F172A',
+                      backgroundColor: '#111318',
                       borderColor: 'rgba(255,255,255,0.1)',
                       borderRadius: '0.75rem',
                       color: '#fff',
@@ -296,7 +301,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-6">
+          <div className="bg-[#111318] border border-white/[0.08] rounded-2xl p-6">
             <div className="flex items-center justify-between gap-3 mb-4">
               <div>
                 <h3 className="text-base font-semibold text-white">Recent Activity</h3>
@@ -320,7 +325,7 @@ export default function DashboardPage() {
                 {activity.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-4 p-3 bg-[#0B1120]/60 rounded-xl border border-white/5"
+                    className="flex items-center justify-between gap-4 p-3 bg-[#09090B] rounded-xl border border-white/[0.06]"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
@@ -372,50 +377,50 @@ export default function DashboardPage() {
           <div className="grid grid-cols-2 gap-3">
             <Link
               href="/dashboard/links"
-              className="p-4 rounded-2xl bg-[#1E293B]/40 hover:bg-[#1E293B]/70 border border-white/5 hover:border-blue-500/30 transition space-y-2"
+              className="p-4 rounded-2xl bg-[#111318] hover:bg-white/[0.04] border border-white/[0.08] hover:border-white/15 transition space-y-2"
             >
               <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center">
                 <Plus className="w-4 h-4" />
               </div>
               <p className="text-sm font-semibold text-white">Add Link</p>
-              <p className="text-xs text-slate-400">Links &amp; scheduling</p>
+              <p className="text-xs text-zinc-400">Links &amp; scheduling</p>
             </Link>
 
             <Link
               href="/dashboard/profile"
-              className="p-4 rounded-2xl bg-[#1E293B]/40 hover:bg-[#1E293B]/70 border border-white/5 hover:border-purple-500/30 transition space-y-2"
+              className="p-4 rounded-2xl bg-[#111318] hover:bg-white/[0.04] border border-white/[0.08] hover:border-white/15 transition space-y-2"
             >
               <div className="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center">
                 <User className="w-4 h-4" />
               </div>
               <p className="text-sm font-semibold text-white">Profile Studio</p>
-              <p className="text-xs text-slate-400">Bio, media &amp; SEO</p>
+              <p className="text-xs text-zinc-400">Bio, media &amp; SEO</p>
             </Link>
 
             <Link
               href="/dashboard/theme"
-              className="p-4 rounded-2xl bg-[#1E293B]/40 hover:bg-[#1E293B]/70 border border-white/5 hover:border-pink-500/30 transition space-y-2"
+              className="p-4 rounded-2xl bg-[#111318] hover:bg-white/[0.04] border border-white/[0.08] hover:border-white/15 transition space-y-2"
             >
               <div className="w-9 h-9 rounded-xl bg-pink-500/10 text-pink-400 flex items-center justify-center">
                 <Palette className="w-4 h-4" />
               </div>
               <p className="text-sm font-semibold text-white">Appearance</p>
-              <p className="text-xs text-slate-400">Themes &amp; fonts</p>
+              <p className="text-xs text-zinc-400">Themes &amp; fonts</p>
             </Link>
 
             <Link
               href="/dashboard/analytics"
-              className="p-4 rounded-2xl bg-[#1E293B]/40 hover:bg-[#1E293B]/70 border border-white/5 hover:border-emerald-500/30 transition space-y-2"
+              className="p-4 rounded-2xl bg-[#111318] hover:bg-white/[0.04] border border-white/[0.08] hover:border-white/15 transition space-y-2"
             >
               <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
                 <BarChart3 className="w-4 h-4" />
               </div>
               <p className="text-sm font-semibold text-white">Analytics</p>
-              <p className="text-xs text-slate-400">Referrers &amp; export</p>
+              <p className="text-xs text-zinc-400">Referrers &amp; export</p>
             </Link>
           </div>
 
-          <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-6 space-y-4">
+          <div className="bg-[#111318] border border-white/[0.08] rounded-2xl p-6 space-y-4">
             <h3 className="text-base font-semibold text-white">Top Links (7d)</h3>
             {topLinks.length === 0 ? (
               <p className="text-xs text-slate-400">No link clicks recorded in the last 7 days.</p>
@@ -470,7 +475,7 @@ export default function DashboardPage() {
               )}
             </div>
           ) : (
-            <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-6 flex items-center justify-between gap-4">
+            <div className="bg-[#111318] border border-white/[0.08] rounded-2xl p-6 flex items-center justify-between gap-4">
               <div>
                 <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-300 uppercase">
                   <Crown className="w-3.5 h-3.5" />
@@ -502,7 +507,7 @@ export default function DashboardPage() {
           onClick={() => !startingTrial && setTrialModalOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-[#0F172A] border border-white/10 p-6 space-y-5 shadow-2xl"
+            className="w-full max-w-md rounded-2xl bg-[#111318] border border-white/10 p-6 space-y-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
@@ -527,7 +532,7 @@ export default function DashboardPage() {
               </button>
             </div>
 
-            <ul className="space-y-2 text-sm text-slate-300 bg-[#0B1120]/70 border border-white/5 rounded-xl p-4">
+            <ul className="space-y-2 text-sm text-zinc-300 bg-[#09090B] border border-white/[0.06] rounded-xl p-4">
               <li className="flex items-center gap-2">
                 <Check className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>Unlimited links &amp; scheduled publishing</span>

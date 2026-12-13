@@ -102,7 +102,7 @@ export default function ActivityPage() {
           </div>
         </div>
 
-        <div className="inline-flex rounded-xl bg-[#0F172A] border border-white/10 p-1 self-start sm:self-auto">
+        <div className="inline-flex rounded-xl bg-[#111318] border border-white/10 p-1 self-start sm:self-auto">
           {(
             [
               { value: 'all', label: 'All' },
@@ -126,7 +126,7 @@ export default function ActivityPage() {
         </div>
       </div>
 
-      <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-4 sm:p-6">
+      <div className="bg-[#111318]/40 border border-white/5 rounded-2xl p-4 sm:p-6">
         {loading ? (
           <div className="space-y-2.5">
             {[1, 2, 3, 4, 5].map((i) => (
@@ -142,7 +142,7 @@ export default function ActivityPage() {
             {items.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 p-3.5 bg-[#0B1120]/60 rounded-xl border border-white/5"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 p-3.5 bg-[#09090B]/60 rounded-xl border border-white/5"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div

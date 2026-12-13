@@ -181,7 +181,7 @@ export default function PublicProfileClient({
         ...(bgStyle === 'gradient' && customGradient ? { background: resolveGradientCss(customGradient) } : {}),
         ...(fontFamily ? { fontFamily } : {}),
       }}
-      className={`relative min-h-screen ${bgClass} flex flex-col items-center justify-between p-6 overflow-x-hidden`}
+      className={`relative min-h-screen ${bgClass} flex flex-col items-center justify-between p-4 sm:p-6 overflow-x-hidden`}
     >
       {bgStyle === 'image' && backgroundImage && (
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -252,19 +252,19 @@ export default function PublicProfileClient({
             </div>
           )}
 
-          <h1 className="text-3xl font-bold mb-1">
+          <h1 className="text-2xl sm:text-3xl font-bold mb-1 break-words max-w-full">
             {userData.name || `@${userData.username}`}
           </h1>
           {userData.name && (
-            <p className={`text-base ${subtextClass} mb-2`}>@{userData.username}</p>
+            <p className={`text-sm sm:text-base ${subtextClass} mb-2 break-words max-w-full`}>@{userData.username}</p>
           )}
           {userData.bio && (
-            <p className={`text-sm max-w-md mx-auto ${subtextClass} mb-2`}>{userData.bio}</p>
+            <p className={`text-sm max-w-md mx-auto ${subtextClass} mb-2 break-words`}>{userData.bio}</p>
           )}
           {userData.location && (
-            <p className={`text-xs inline-flex items-center gap-1 ${subtextClass}`}>
-              <MapPin className="w-3.5 h-3.5" />
-              {userData.location}
+            <p className={`text-xs inline-flex items-center justify-center gap-1 max-w-full ${subtextClass}`}>
+              <MapPin className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{userData.location}</span>
             </p>
           )}
         </div>

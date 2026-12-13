@@ -254,10 +254,10 @@ export default function ThemePage() {
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl transition text-xs font-semibold inline-flex items-center gap-2 disabled:opacity-50 shadow-lg shadow-blue-900/25"
+            className="px-4 sm:px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl transition text-xs font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50 shadow-lg shadow-blue-900/25"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-            {saving ? 'Saving...' : 'Save Theme'}
+            {saving ? 'Saving...' : 'Save'}
           </button>
         </div>
 

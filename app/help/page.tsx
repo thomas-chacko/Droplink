@@ -3,31 +3,38 @@ import Link from 'next/link';
 import PublicPageShell from '@/components/PublicPageShell';
 
 export const metadata: Metadata = {
-  title: 'Help Center',
+  title: 'Help Center — Setup Guides, Themes & Analytics',
   description:
-    'Guides, setup steps, theme customization tips, and direct support resources for Droplink creators.',
+    'Step-by-step guides for Droplink creators: setting up your bio link page, customizing background images and gradients, tracking country and browser analytics, and contacting support.',
+  keywords: ['Droplink help', 'Link in bio guide', 'Droplink setup', 'Theme studio guide'],
   alternates: { canonical: '/help' },
+  openGraph: {
+    title: 'Droplink Help Center',
+    description: 'Guides, setup steps, theme customization tips, and direct support resources for Droplink creators.',
+    url: '/help',
+    type: 'website',
+  },
 };
 
 const GUIDES = [
   {
     title: 'Getting Started',
     description:
-      'Create an account, verify your email with the 6-digit code, and add your first links in minutes.',
+      'Create an account, verify your email with the 6-digit code, and publish your bio link page in minutes.',
     href: '/faq',
     cta: 'Read FAQs →',
   },
   {
-    title: 'Customizing Your Theme',
+    title: 'Customizing Your Theme & Background Image',
     description:
-      'Switch between Light, Dark, and Gradient modes, adjust button shapes and fonts, and preview changes live.',
+      'Switch between Light, Dark, Gradient, and Image modes, adjust shadow overlay and blur, and preview changes live.',
     href: '/dashboard/theme',
     cta: 'Open Theme Studio →',
   },
   {
-    title: 'Understanding Analytics',
+    title: 'Understanding Country & Device Analytics',
     description:
-      'Track profile views, link clicks, top referrers, and device breakdowns with privacy-first analytics.',
+      'Track profile views, link clicks, CTR, countries, browsers, OS, and referrers with privacy-first analytics.',
     href: '/dashboard/analytics',
     cta: 'View Analytics →',
   },

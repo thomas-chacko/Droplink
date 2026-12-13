@@ -51,16 +51,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     return (
         <RequireAuth>
             <div className="min-h-screen bg-[#0B1120] text-white flex font-sans selection:bg-blue-500/30">
-                {/* Mobile Sidebar Overlay */}
+                {/* Mobile & Small Tablet Sidebar Overlay */}
                 {sidebarOpen && (
                     <div
-                        className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden transition-opacity duration-300"
+                        className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden transition-opacity duration-300"
                         onClick={() => setSidebarOpen(false)}
                     />
                 )}
 
                 {/* Sidebar */}
-                <aside className={`fixed md:static w-72 bg-[#0F172A] border-r border-white/5 h-screen z-50 transition-transform duration-300 ease-out flex flex-col ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+                <aside className={`fixed lg:static w-72 bg-[#0F172A] border-r border-white/5 h-screen z-50 transition-transform duration-300 ease-out flex flex-col ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
                     }`}>
                     <div className="flex items-center justify-between p-6 h-20 border-b border-white/5">
                         <Link href="/" className="flex items-center gap-3 group">
@@ -77,7 +77,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         </Link>
                         <button
                             onClick={() => setSidebarOpen(false)}
-                            className="md:hidden text-slate-400 hover:text-white hover:bg-white/5 p-2 rounded-lg transition-colors"
+                            className="lg:hidden text-slate-400 hover:text-white hover:bg-white/5 p-2 rounded-lg transition-colors"
                         >
                             <X className="w-5 h-5" />
                         </button>
@@ -170,17 +170,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 {/* Main Content */}
                 <main className="flex-1 min-w-0 flex flex-col h-screen overflow-hidden bg-[#0B1120]">
                     {/* Header */}
-                    <header className="h-20 shrink-0 z-30 bg-[#0B1120]/80 backdrop-blur-xl border-b border-white/5 px-4 sm:px-6 md:px-8 flex items-center justify-between sticky top-0">
-                        <div className="flex items-center gap-4">
+                    <header className="h-20 shrink-0 z-30 bg-[#0B1120]/80 backdrop-blur-xl border-b border-white/5 px-4 sm:px-6 md:px-8 flex items-center justify-between gap-3 sticky top-0">
+                        <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
                             <button
                                 onClick={() => setSidebarOpen(true)}
-                                className="md:hidden text-slate-400 hover:text-white hover:bg-white/5 p-2 rounded-lg transition-colors"
+                                className="lg:hidden text-slate-400 hover:text-white hover:bg-white/5 p-2 rounded-lg transition-colors shrink-0"
                             >
                                 <Menu className="w-6 h-6" />
                             </button>
 
-                            <div className="flex flex-col">
-                                <h1 className="text-xl font-bold text-white tracking-tight">
+                            <div className="flex flex-col min-w-0">
+                                <h1 className="text-lg sm:text-xl font-bold text-white tracking-tight truncate">
                                     {pathname === '/dashboard' && 'Dashboard'}
                                     {pathname === '/dashboard/profile' && 'Profile'}
                                     {pathname === '/dashboard/links' && 'Links'}

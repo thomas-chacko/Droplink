@@ -59,10 +59,10 @@ export default function HeroSection() {
     <section className="container mx-auto px-4 sm:px-6 lg:px-12 py-6 md:py-10">
       <main className="grid lg:grid-cols-2 gap-10 lg:gap-20 items-center lg:min-h-[600px]">
         {/* Left Side - Text Content */}
-        <div className="text-white space-y-6 sm:space-y-8 relative z-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-semibold text-yellow-300">
+        <div className="text-white space-y-6 sm:space-y-8 relative z-10 text-center lg:text-left">
+          <div className="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-semibold text-yellow-300 max-w-full">
             <Sparkles className="w-4 h-4 shrink-0" />
-            <span>Pay Once · Lifetime Pro Access · No Monthly Fees</span>
+            <span className="truncate">Pay Once · Lifetime Pro Access · No Monthly Fees</span>
           </div>
 
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight">
@@ -73,19 +73,21 @@ export default function HeroSection() {
             Share Everywhere
           </h1>
 
-          <p className="text-lg sm:text-xl md:text-2xl text-blue-200 leading-relaxed">
+          <p className="text-lg sm:text-xl md:text-2xl text-blue-200 leading-relaxed max-w-2xl mx-auto lg:mx-0">
             Build a fast, customizable link-in-bio page with custom image &amp; gradient themes, link scheduling, QR codes, and real-time analytics — free forever or Pro for life with a single one-time payment.
           </p>
 
-          <Link
-            href="/signup"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-white text-blue-900 text-lg font-bold rounded-xl hover:bg-blue-50 transition shadow-2xl hover:shadow-blue-500/50 hover:scale-105 transform"
-          >
-            Start Free
-            <ArrowRight className="w-5 h-5" />
-          </Link>
+          <div className="flex justify-center lg:justify-start">
+            <Link
+              href="/signup"
+              className="inline-flex items-center gap-2 px-8 py-4 bg-white text-blue-900 text-lg font-bold rounded-xl hover:bg-blue-50 transition shadow-2xl hover:shadow-blue-500/50 hover:scale-105 transform"
+            >
+              Start Free
+              <ArrowRight className="w-5 h-5" />
+            </Link>
+          </div>
 
-          <div className="flex items-center gap-6 pt-4">
+          <div className="flex items-center justify-center lg:justify-start gap-6 pt-4">
             <div>
               <div className="text-3xl font-bold">1,000+</div>
               <div className="text-blue-300 text-sm">Active Users</div>

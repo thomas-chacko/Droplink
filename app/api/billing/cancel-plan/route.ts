@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { requireAuth } from "@/lib/auth/guards";
-import { getLimits } from "@/lib/entitlements";
+import { enforceDowngradeLimits, getLimits } from "@/lib/entitlements";
 import { conflict, handleError, notFound } from "@/lib/errors";
 import { ok } from "@/lib/response";
 import { toAuthUser } from "@/lib/users/serialize";
@@ -35,6 +35,7 @@ export async function POST(request: NextRequest) {
         );
 
         const targetUser = updatedUser ?? user;
+        await enforceDowngradeLimits(auth.userId);
         const [limits, linkCount] = await Promise.all([
             getLimits(targetUser),
             LinkModel.countDocuments({ userId: targetUser._id, isArchived: { $ne: true } }),

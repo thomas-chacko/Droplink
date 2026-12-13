@@ -33,7 +33,7 @@ export default function FeaturesSection() {
         </div>
 
         {/* Right Side - Feature Text */}
-        <div className="text-white space-y-5 sm:space-y-6">
+        <div className="text-white space-y-5 sm:space-y-6 text-center lg:text-left">
           <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
             Create and customize
             <br />
@@ -42,33 +42,35 @@ export default function FeaturesSection() {
             in minutes
           </h2>
 
-          <p className="text-base sm:text-xl text-blue-200 leading-relaxed">
+          <p className="text-base sm:text-xl text-blue-200 leading-relaxed max-w-2xl mx-auto lg:mx-0">
             Connect all your content across social media, websites, stores and more in one link in bio.
             Customize every detail with gradients, background images, and privacy-first analytics.
           </p>
 
-          <div className="grid sm:grid-cols-2 gap-3 pt-1">
+          <div className="grid sm:grid-cols-2 gap-3 pt-1 text-left">
             {FEATURE_PILLS.map((item) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.label}
-                  className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white"
+                  className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white min-w-0"
                 >
                   <Icon className="w-4 h-4 text-yellow-400 shrink-0" />
-                  <span>{item.label}</span>
+                  <span className="truncate">{item.label}</span>
                 </div>
               );
             })}
           </div>
 
-          <Link
-            href="/signup"
-            className="inline-flex justify-center items-center gap-2 px-8 py-4 bg-yellow-400 text-gray-900 text-lg font-bold rounded-full hover:bg-yellow-300 transition shadow-lg hover:shadow-xl"
-          >
-            Get started for free
-            <ArrowRight className="w-5 h-5" />
-          </Link>
+          <div className="flex justify-center lg:justify-start pt-1">
+            <Link
+              href="/signup"
+              className="inline-flex justify-center items-center gap-2 px-8 py-4 bg-yellow-400 text-gray-900 text-lg font-bold rounded-full hover:bg-yellow-300 transition shadow-lg hover:shadow-xl"
+            >
+              Get started for free
+              <ArrowRight className="w-5 h-5" />
+            </Link>
+          </div>
         </div>
       </div>
     </section>

@@ -5,10 +5,17 @@ import ContactForm from '@/components/ContactForm';
 import PublicPageShell from '@/components/PublicPageShell';
 
 export const metadata: Metadata = {
-  title: 'Contact Us',
+  title: 'Contact Droplink Support',
   description:
-    'Get in touch with the Droplink team for account support, billing questions, bug reports, or partnership inquiries.',
+    'Get in touch with the Droplink team for account support, Lifetime Pro billing questions, bug reports, or partnership inquiries.',
+  keywords: ['Contact Droplink', 'Droplink support', 'Link in bio customer support'],
   alternates: { canonical: '/contact' },
+  openGraph: {
+    title: 'Contact Droplink Support',
+    description: 'Send a message to the Droplink team for support, billing help, or partnerships.',
+    url: '/contact',
+    type: 'website',
+  },
 };
 
 export default function ContactPage() {

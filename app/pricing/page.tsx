@@ -4,9 +4,29 @@ import Header from '@/components/Header';
 import PricingSection from '@/components/PricingSection';
 
 export const metadata: Metadata = {
-  title: 'Pricing Plans',
-  description: 'Simple, transparent pricing for creators and teams. Start free on Droplink and upgrade when you need unlimited links, pro themes, and extended analytics.',
+  title: 'Pricing Plans — Free Forever & One-Time Lifetime Pro',
+  description:
+    'Simple, transparent link-in-bio pricing with no monthly subscriptions. Start free on Droplink or unlock Lifetime Pro with a single one-time payment for unlimited links, custom background images, link scheduling, and full analytics.',
+  keywords: [
+    'Droplink pricing',
+    'Lifetime Pro link in bio',
+    'One-time payment link in bio',
+    'Free link in bio',
+    'Linktree alternative pricing',
+  ],
   alternates: { canonical: '/pricing' },
+  openGraph: {
+    title: 'Droplink Pricing — Free Forever & One-Time Lifetime Pro',
+    description:
+      'Pay once, keep Pro forever. Unlimited links, custom background images, link scheduling, and privacy-first analytics.',
+    url: '/pricing',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Droplink Pricing — One-Time Lifetime Pro',
+    description: 'Start free forever or pay once for Lifetime Pro access with no monthly bills.',
+  },
 };
 
 export default function PricingPage() {

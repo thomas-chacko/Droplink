@@ -161,7 +161,7 @@ export default function DashboardPage() {
         <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 min-w-0">
             <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center text-lg font-bold text-white shadow-lg relative overflow-hidden shrink-0">
               {user?.avatar ? (
                 <Image src={user.avatar} alt={username} fill className="object-cover" />
@@ -169,17 +169,17 @@ export default function DashboardPage() {
                 username.slice(0, 2).toUpperCase()
               )}
             </div>
-            <div>
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h2 className="text-xl sm:text-2xl font-bold text-white">@{username}</h2>
-                <span className="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 font-semibold">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap min-w-0">
+                <h2 className="text-xl sm:text-2xl font-bold text-white truncate max-w-full">@{username}</h2>
+                <span className="text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 font-semibold shrink-0">
                   {user?.plan || 'free'}
                 </span>
-                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/20 font-medium">
+                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/20 font-medium shrink-0">
                   {analytics.ctr}% CTR (7d)
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-1">Your creator studio overview</p>
+              <p className="text-xs text-slate-400 mt-1 truncate">Your creator studio overview</p>
             </div>
           </div>
 
@@ -187,15 +187,15 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={copyProfileUrl}
-              className="px-4 py-2.5 rounded-xl bg-[#0B1120]/80 hover:bg-[#0B1120] border border-white/10 text-xs font-medium text-blue-200 inline-flex items-center gap-2 transition"
+              className="px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#0B1120]/80 hover:bg-[#0B1120] border border-white/10 text-xs font-medium text-blue-200 inline-flex items-center gap-2 transition min-w-0 max-w-full"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-              <span className="truncate max-w-[220px]">{copied ? 'Copied URL!' : publicUrl}</span>
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> : <Copy className="w-3.5 h-3.5 shrink-0" />}
+              <span className="truncate max-w-[180px] sm:max-w-[240px]">{copied ? 'Copied URL!' : publicUrl}</span>
             </button>
             <Link
               href={`/${username}`}
               target="_blank"
-              className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white inline-flex items-center gap-1.5 shadow-lg shadow-blue-900/30 transition"
+              className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white inline-flex items-center gap-1.5 shadow-lg shadow-blue-900/30 transition shrink-0"
             >
               <span>Open Page</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -205,47 +205,47 @@ export default function DashboardPage() {
       </div>
 
       {/* Bento KPI Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-5 flex items-center justify-between">
-          <div>
-            <p className="text-xs text-slate-400 font-medium">Profile Views (7d)</p>
-            <p className="text-2xl sm:text-3xl font-bold text-white mt-1">{analytics.views}</p>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-3.5 sm:p-5 flex items-center justify-between gap-2 min-w-0">
+          <div className="min-w-0">
+            <p className="text-[11px] sm:text-xs text-slate-400 font-medium truncate">Profile Views (7d)</p>
+            <p className="text-xl sm:text-3xl font-bold text-white mt-1 truncate">{analytics.views}</p>
           </div>
-          <div className="p-3 rounded-2xl bg-blue-500/10 text-blue-400">
-            <Eye className="w-5 h-5" />
-          </div>
-        </div>
-
-        <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-5 flex items-center justify-between">
-          <div>
-            <p className="text-xs text-slate-400 font-medium">Link Clicks (7d)</p>
-            <p className="text-2xl sm:text-3xl font-bold text-white mt-1">{analytics.clicks}</p>
-          </div>
-          <div className="p-3 rounded-2xl bg-purple-500/10 text-purple-400">
-            <MousePointerClick className="w-5 h-5" />
+          <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-blue-500/10 text-blue-400 shrink-0">
+            <Eye className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
         </div>
 
-        <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-5 flex items-center justify-between">
-          <div>
-            <p className="text-xs text-slate-400 font-medium">Unique Visitors (7d)</p>
-            <p className="text-2xl sm:text-3xl font-bold text-white mt-1">{analytics.uniqueVisitors}</p>
+        <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-3.5 sm:p-5 flex items-center justify-between gap-2 min-w-0">
+          <div className="min-w-0">
+            <p className="text-[11px] sm:text-xs text-slate-400 font-medium truncate">Link Clicks (7d)</p>
+            <p className="text-xl sm:text-3xl font-bold text-white mt-1 truncate">{analytics.clicks}</p>
           </div>
-          <div className="p-3 rounded-2xl bg-orange-500/10 text-orange-400">
-            <Users className="w-5 h-5" />
+          <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-purple-500/10 text-purple-400 shrink-0">
+            <MousePointerClick className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
         </div>
 
-        <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-5">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs text-slate-400 font-medium">Links Used</p>
-              <p className="text-2xl sm:text-3xl font-bold text-white mt-1">
+        <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-3.5 sm:p-5 flex items-center justify-between gap-2 min-w-0">
+          <div className="min-w-0">
+            <p className="text-[11px] sm:text-xs text-slate-400 font-medium truncate">Unique Visitors (7d)</p>
+            <p className="text-xl sm:text-3xl font-bold text-white mt-1 truncate">{analytics.uniqueVisitors}</p>
+          </div>
+          <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-orange-500/10 text-orange-400 shrink-0">
+            <Users className="w-4 h-4 sm:w-5 sm:h-5" />
+          </div>
+        </div>
+
+        <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-3.5 sm:p-5 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs text-slate-400 font-medium truncate">Links Used</p>
+              <p className="text-xl sm:text-3xl font-bold text-white mt-1 truncate">
                 {maxLinks === -1 ? linkCount : `${linkCount} / ${maxLinks}`}
               </p>
             </div>
-            <div className="p-3 rounded-2xl bg-emerald-500/10 text-emerald-400">
-              <Link2 className="w-5 h-5" />
+            <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-emerald-500/10 text-emerald-400 shrink-0">
+              <Link2 className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
           {maxLinks !== -1 && (

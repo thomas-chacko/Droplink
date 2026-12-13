@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   DndContext,
   PointerSensor,
@@ -78,16 +79,16 @@ function SortableLinkRow({
     <div
       ref={setNodeRef}
       style={style}
-      className="group bg-[#1E293B]/50 hover:bg-[#1E293B] border border-white/5 hover:border-white/10 rounded-xl p-4 transition-all duration-200 shadow-sm hover:shadow-md flex items-center justify-between gap-4"
+      className="group bg-[#1E293B]/50 hover:bg-[#1E293B] border border-white/5 hover:border-white/10 rounded-xl p-3.5 sm:p-4 transition-all duration-200 shadow-sm hover:shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
     >
-      <div className="flex items-center gap-4 min-w-0 flex-1">
+      <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0 flex-1">
         <button
           type="button"
           {...attributes}
           {...listeners}
           disabled={dragDisabled}
           aria-label="Drag to reorder"
-          className={`text-slate-600 hover:text-slate-400 p-1 ${
+          className={`text-slate-600 hover:text-slate-400 p-1 shrink-0 ${
             dragDisabled ? 'opacity-30 cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'
           }`}
         >
@@ -95,23 +96,23 @@ function SortableLinkRow({
         </button>
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">
+          <div className="flex items-center gap-2 flex-wrap min-w-0">
+            <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10 shrink-0">
               {link.type || 'link'}
             </span>
-            <h4 className="font-semibold text-white truncate">{link.title}</h4>
+            <h4 className="font-semibold text-white truncate max-w-full min-w-0">{link.title}</h4>
             {!link.isActive && (
-              <span className="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full border border-white/5">
+              <span className="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full border border-white/5 shrink-0">
                 Inactive
               </span>
             )}
             {(link.scheduledStart || link.scheduledEnd) && (
-              <span className="text-[10px] bg-blue-500/10 text-blue-300 px-2 py-0.5 rounded-full border border-blue-500/20 inline-flex items-center gap-1">
+              <span className="text-[10px] bg-blue-500/10 text-blue-300 px-2 py-0.5 rounded-full border border-blue-500/20 inline-flex items-center gap-1 shrink-0">
                 <Calendar className="w-3 h-3" />
                 Scheduled
               </span>
             )}
-            <span className="text-[11px] text-slate-400 inline-flex items-center gap-1">
+            <span className="text-[11px] text-slate-400 inline-flex items-center gap-1 shrink-0">
               <MousePointerClick className="w-3 h-3" />
               {link.clickCount ?? 0}
             </span>
@@ -122,7 +123,7 @@ function SortableLinkRow({
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-slate-400 hover:text-blue-400 truncate flex items-center gap-1 mt-0.5 max-w-md transition-colors"
+              className="text-xs text-slate-400 hover:text-blue-400 truncate flex items-center gap-1 mt-1 w-full max-w-full sm:max-w-md transition-colors"
             >
               <span className="truncate">{link.url}</span>
               <ExternalLink className="w-3 h-3 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -131,7 +132,7 @@ function SortableLinkRow({
         </div>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div className="flex items-center justify-end gap-2 sm:gap-3 shrink-0 pt-2.5 border-t border-white/5 sm:border-t-0 sm:pt-0">
         <label className="relative inline-flex items-center cursor-pointer">
           <input
             type="checkbox"
@@ -429,11 +430,14 @@ export default function LinksPage() {
             </div>
           )}
         </div>
-        {isAtLinkLimit && (
-          <div className="flex items-center gap-2 text-xs text-blue-300 bg-blue-500/10 border border-blue-500/20 px-3 py-2 rounded-lg shrink-0">
-            <Sparkles className="w-4 h-4 text-yellow-400" />
-            <span>Upgrades coming soon</span>
-          </div>
+        {(isAtLinkLimit || user?.plan === 'free' || Boolean(user?.planExpiresAt)) && (
+          <Link
+            href="/pricing"
+            className="flex items-center justify-center gap-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded-lg shrink-0 transition"
+          >
+            <Sparkles className="w-4 h-4 text-yellow-300" />
+            <span>Upgrade Now</span>
+          </Link>
         )}
       </div>
 

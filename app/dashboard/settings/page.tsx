@@ -249,15 +249,15 @@ export default function SettingsPage() {
     <div className="space-y-8">
       {/* Account Information */}
       <div className="bg-[#1E293B]/50 backdrop-blur-sm rounded-xl border border-white/5 overflow-hidden">
-        <div className="p-6 border-b border-white/5">
+        <div className="p-4 sm:p-6 border-b border-white/5">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-500/10 rounded-lg">
+            <div className="p-2 bg-blue-500/10 rounded-lg shrink-0">
               <User className="w-5 h-5 text-blue-400" />
             </div>
             <h3 className="text-lg font-semibold text-white">Account Information</h3>
           </div>
         </div>
-        <div className="p-6 space-y-4">
+        <div className="p-4 sm:p-6 space-y-4">
           {accountMessage && (
             <div
               className={`flex items-center gap-2 p-3 rounded-lg text-sm ${
@@ -297,12 +297,12 @@ export default function SettingsPage() {
 
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">Email Address</label>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 min-w-0">
                 <input
                   type="email"
                   value={user?.email || ''}
                   disabled
-                  className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-lg text-slate-400 cursor-not-allowed"
+                  className="min-w-0 flex-1 px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-lg text-slate-400 cursor-not-allowed truncate"
                 />
                 {user?.emailVerified ? (
                   <span className="shrink-0 text-xs bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full">
@@ -322,9 +322,9 @@ export default function SettingsPage() {
 
           <div>
             <label className="block text-sm font-medium text-slate-300 mb-2">Public Profile</label>
-            <div className="w-full px-4 py-2.5 bg-[#0B1120]/50 border border-white/5 rounded-lg text-white flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium">Visible at /{user?.username}</p>
+            <div className="w-full px-4 py-3 bg-[#0B1120]/50 border border-white/5 rounded-lg text-white flex items-center justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium truncate">Visible at /{user?.username}</p>
                 <p className="text-xs text-slate-500">
                   {user?.emailVerified
                     ? 'Toggle whether visitors can view your public page'
@@ -352,7 +352,7 @@ export default function SettingsPage() {
                     });
                   }
                 }}
-                className={`relative w-12 h-6 rounded-full transition-colors disabled:opacity-40 ${
+                className={`relative w-12 h-6 rounded-full transition-colors disabled:opacity-40 shrink-0 ${
                   isPublic ? 'bg-blue-600' : 'bg-slate-700'
                 }`}
               >
@@ -370,7 +370,7 @@ export default function SettingsPage() {
               type="button"
               onClick={handleSaveAccount}
               disabled={savingAccount || usernameStatus.available === false}
-              className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-medium rounded-lg transition-all shadow-lg shadow-blue-900/20 inline-flex items-center gap-2"
+              className="w-full sm:w-auto justify-center px-6 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-medium rounded-lg transition-all shadow-lg shadow-blue-900/20 inline-flex items-center gap-2"
             >
               {savingAccount && <Loader2 className="w-4 h-4 animate-spin" />}
               Save Changes
@@ -381,15 +381,15 @@ export default function SettingsPage() {
 
       {/* Security */}
       <div className="bg-[#1E293B]/50 backdrop-blur-sm rounded-xl border border-white/5 overflow-hidden">
-        <div className="p-6 border-b border-white/5">
+        <div className="p-4 sm:p-6 border-b border-white/5">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-purple-500/10 rounded-lg">
+            <div className="p-2 bg-purple-500/10 rounded-lg shrink-0">
               <Lock className="w-5 h-5 text-purple-400" />
             </div>
             <h3 className="text-lg font-semibold text-white">Security</h3>
           </div>
         </div>
-        <div className="p-6 space-y-4">
+        <div className="p-4 sm:p-6 space-y-4">
           {passwordMessage && (
             <div
               className={`flex items-center gap-2 p-3 rounded-lg text-sm ${
@@ -456,7 +456,7 @@ export default function SettingsPage() {
               type="button"
               onClick={handleChangePassword}
               disabled={savingPassword}
-              className="px-6 py-2.5 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white font-medium rounded-lg transition-all shadow-lg shadow-purple-900/20 inline-flex items-center gap-2"
+              className="w-full sm:w-auto justify-center px-6 py-2.5 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white font-medium rounded-lg transition-all shadow-lg shadow-purple-900/20 inline-flex items-center gap-2"
             >
               {savingPassword && <Loader2 className="w-4 h-4 animate-spin" />}
               Update Password
@@ -467,15 +467,15 @@ export default function SettingsPage() {
 
       {/* Active Sessions */}
       <div className="bg-[#1E293B]/50 backdrop-blur-sm rounded-xl border border-white/5 overflow-hidden">
-        <div className="p-6 border-b border-white/5">
+        <div className="p-4 sm:p-6 border-b border-white/5">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-emerald-500/10 rounded-lg">
+            <div className="p-2 bg-emerald-500/10 rounded-lg shrink-0">
               <Monitor className="w-5 h-5 text-emerald-400" />
             </div>
             <h3 className="text-lg font-semibold text-white">Active Sessions</h3>
           </div>
         </div>
-        <div className="p-6 space-y-3">
+        <div className="p-4 sm:p-6 space-y-3">
           {loadingSessions ? (
             <p className="text-sm text-slate-400">Loading sessions...</p>
           ) : sessions.length === 0 ? (
@@ -529,9 +529,9 @@ export default function SettingsPage() {
 
       {/* Plan & Subscription */}
       <div className="bg-[#1E293B]/50 backdrop-blur-sm rounded-xl border border-white/5 overflow-hidden">
-        <div className="p-6 border-b border-white/5">
+        <div className="p-4 sm:p-6 border-b border-white/5">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-purple-500/10 rounded-lg">
+            <div className="p-2 bg-purple-500/10 rounded-lg shrink-0">
               <Crown className="w-5 h-5 text-purple-400" />
             </div>
             <div>
@@ -540,10 +540,10 @@ export default function SettingsPage() {
             </div>
           </div>
         </div>
-        <div className="p-6 space-y-4">
+        <div className="p-4 sm:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-sm font-semibold text-white uppercase">
                   {user?.plan || 'free'} Plan
                 </span>
@@ -566,12 +566,12 @@ export default function SettingsPage() {
 
             {Boolean(user?.isPremium || (user?.plan && user.plan !== 'free')) ? (
               confirmCancelPlan ? (
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto shrink-0">
                   <button
                     type="button"
                     onClick={() => setConfirmCancelPlan(false)}
                     disabled={cancelingPlan}
-                    className="px-3 py-2 bg-white/5 hover:bg-white/10 text-white text-xs sm:text-sm rounded-lg"
+                    className="px-3 py-2 bg-white/5 hover:bg-white/10 text-white text-xs sm:text-sm rounded-lg text-center"
                   >
                     Keep Plan
                   </button>
@@ -597,7 +597,7 @@ export default function SettingsPage() {
                         setCancelingPlan(false);
                       }
                     }}
-                    className="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-medium rounded-lg whitespace-nowrap disabled:opacity-50"
+                    className="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-medium rounded-lg whitespace-nowrap text-center disabled:opacity-50"
                   >
                     {cancelingPlan ? 'Deactivating...' : 'Confirm Deactivate'}
                   </button>
@@ -606,7 +606,7 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setConfirmCancelPlan(true)}
-                  className="px-4 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-sm font-medium rounded-lg transition whitespace-nowrap"
+                  className="w-full sm:w-auto text-center px-4 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-sm font-medium rounded-lg transition whitespace-nowrap shrink-0"
                 >
                   Deactivate Plan
                 </button>
@@ -614,7 +614,7 @@ export default function SettingsPage() {
             ) : (
               <Link
                 href="/pricing"
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition whitespace-nowrap text-center"
+                className="w-full sm:w-auto px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition whitespace-nowrap text-center shrink-0"
               >
                 View Plans
               </Link>
@@ -634,9 +634,9 @@ export default function SettingsPage() {
       {/* Install App (PWA) - shown when not already installed */}
       {!isInstalled && (
         <div className="bg-[#1E293B]/50 backdrop-blur-sm rounded-xl border border-white/5 overflow-hidden">
-          <div className="p-6 border-b border-white/5">
+          <div className="p-4 sm:p-6 border-b border-white/5">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-blue-500/10 rounded-lg">
+              <div className="p-2 bg-blue-500/10 rounded-lg shrink-0">
                 <Smartphone className="w-5 h-5 text-blue-400" />
               </div>
               <div>
@@ -647,7 +647,7 @@ export default function SettingsPage() {
               </div>
             </div>
           </div>
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-medium text-white">Droplink Web App</p>
@@ -663,7 +663,7 @@ export default function SettingsPage() {
                 type="button"
                 onClick={handleInstallApp}
                 disabled={installingApp}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition inline-flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-50"
+                className="w-full sm:w-auto px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50"
               >
                 <Download className="w-4 h-4" />
                 {installingApp ? 'Installing...' : 'Install Now'}
@@ -675,15 +675,15 @@ export default function SettingsPage() {
 
       {/* Danger Zone */}
       <div className="bg-red-500/5 backdrop-blur-sm rounded-xl border border-red-500/20 overflow-hidden">
-        <div className="p-6 border-b border-red-500/20">
+        <div className="p-4 sm:p-6 border-b border-red-500/20">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-red-500/10 rounded-lg">
+            <div className="p-2 bg-red-500/10 rounded-lg shrink-0">
               <Trash2 className="w-5 h-5 text-red-400" />
             </div>
             <h3 className="text-lg font-semibold text-white">Danger Zone</h3>
           </div>
         </div>
-        <div className="p-6 space-y-4">
+        <div className="p-4 sm:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <p className="text-sm font-medium text-white mb-1">Delete Account</p>
@@ -692,12 +692,12 @@ export default function SettingsPage() {
               </p>
             </div>
             {confirmDelete ? (
-              <div className="flex items-center gap-2">
+              <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto shrink-0">
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(false)}
                   disabled={deleting}
-                  className="px-3 py-2 bg-white/5 hover:bg-white/10 text-white text-sm rounded-lg"
+                  className="px-3 py-2 bg-white/5 hover:bg-white/10 text-white text-sm rounded-lg text-center"
                 >
                   Cancel
                 </button>
@@ -705,7 +705,7 @@ export default function SettingsPage() {
                   type="button"
                   onClick={handleDeleteAccount}
                   disabled={deleting}
-                  className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-sm font-medium rounded-lg whitespace-nowrap"
+                  className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-sm font-medium rounded-lg whitespace-nowrap text-center"
                 >
                   {deleting ? 'Deleting...' : 'Confirm Delete'}
                 </button>
@@ -714,7 +714,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
-                className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-sm font-medium rounded-lg transition-all whitespace-nowrap"
+                className="w-full sm:w-auto text-center px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-sm font-medium rounded-lg transition-all whitespace-nowrap shrink-0"
               >
                 Delete Account
               </button>

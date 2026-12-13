@@ -46,14 +46,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <div className="min-h-screen bg-[#0B1120] text-white flex">
         {sidebarOpen && (
           <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden"
             onClick={() => setSidebarOpen(false)}
           />
         )}
 
         <aside
-          className={`fixed md:static w-64 bg-[#0F172A] border-r border-white/5 h-screen z-50 transition-transform duration-200 flex flex-col ${
-            sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+          className={`fixed lg:static w-64 bg-[#0F172A] border-r border-white/5 h-screen z-50 transition-transform duration-200 flex flex-col ${
+            sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
           }`}
         >
           <div className="h-16 px-5 border-b border-white/5 flex items-center justify-between">
@@ -64,7 +64,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
-              className="md:hidden text-slate-400 hover:text-white p-1"
+              className="lg:hidden text-slate-400 hover:text-white p-1"
             >
               <X className="w-5 h-5" />
             </button>
@@ -113,12 +113,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="md:hidden text-slate-400 hover:text-white p-2 rounded-lg"
+              className="lg:hidden text-slate-400 hover:text-white p-2 rounded-lg"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="text-sm text-slate-400 hidden md:block">Platform Administration</div>
-            <Link href="/dashboard" className="text-xs text-slate-400 hover:text-white md:hidden">
+            <div className="text-sm text-slate-400 hidden lg:block">Platform Administration</div>
+            <Link href="/dashboard" className="text-xs text-slate-400 hover:text-white lg:hidden">
               Dashboard
             </Link>
           </header>

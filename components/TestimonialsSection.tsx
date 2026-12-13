@@ -109,7 +109,7 @@ export default function TestimonialsSection() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={testimonial.image}
-                alt={testimonial.name}
+                alt={`${testimonial.name}, ${testimonial.role} using Droplink`}
                 className="w-12 h-12 rounded-full bg-white/20"
               />
               <div>

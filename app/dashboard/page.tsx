@@ -378,7 +378,7 @@ export default function DashboardPage() {
                 <Plus className="w-4 h-4" />
               </div>
               <p className="text-sm font-semibold text-white">Add Link</p>
-              <p className="text-xs text-slate-400">Links & scheduling</p>
+              <p className="text-xs text-slate-400">Links &amp; scheduling</p>
             </Link>
 
             <Link
@@ -389,7 +389,7 @@ export default function DashboardPage() {
                 <User className="w-4 h-4" />
               </div>
               <p className="text-sm font-semibold text-white">Profile Studio</p>
-              <p className="text-xs text-slate-400">Bio, media & SEO</p>
+              <p className="text-xs text-slate-400">Bio, media &amp; SEO</p>
             </Link>
 
             <Link
@@ -400,7 +400,7 @@ export default function DashboardPage() {
                 <Palette className="w-4 h-4" />
               </div>
               <p className="text-sm font-semibold text-white">Appearance</p>
-              <p className="text-xs text-slate-400">Themes & fonts</p>
+              <p className="text-xs text-slate-400">Themes &amp; fonts</p>
             </Link>
 
             <Link
@@ -411,7 +411,7 @@ export default function DashboardPage() {
                 <BarChart3 className="w-4 h-4" />
               </div>
               <p className="text-sm font-semibold text-white">Analytics</p>
-              <p className="text-xs text-slate-400">Referrers & export</p>
+              <p className="text-xs text-slate-400">Referrers &amp; export</p>
             </Link>
           </div>
 

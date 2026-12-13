@@ -1,16 +1,15 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Twitter, Instagram, Linkedin, Youtube, Mail } from 'lucide-react';
-import LogoImage from "@/public/images/logoImage.png";
+import LogoImage from '@/public/images/logoImage.png';
 
 export default function Footer() {
   return (
-    <footer className="border-t border-white/10 mt-10">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-12 py-10">
-        {/* Brand Section - Full Width on Mobile */}
-        <div className="mb-12">
+    <footer className="border-t border-white/[0.08] bg-[#09090B]">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-12 py-12">
+        <div className="mb-10">
           <Link href="/" className="inline-block mb-4">
-            <div className="h-12 flex items-center">
+            <div className="h-10 flex items-center">
               <Image
                 src={LogoImage}
                 alt="Droplink Logo"
@@ -20,97 +19,106 @@ export default function Footer() {
               />
             </div>
           </Link>
-          <p className="text-blue-200 mb-6 max-w-sm">
-            The simplest way to share all your content. One link to rule them all.
+          <p className="text-zinc-400 text-sm sm:text-base mb-5 max-w-sm leading-relaxed">
+            The minimalist link-in-bio hub built for speed, customization, and lifetime value.
           </p>
-          <div className="flex gap-4">
-            <a href="#" className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-yellow-400 hover:text-gray-900 text-white transition">
-              <Twitter className="w-5 h-5" />
+          <div className="flex gap-3">
+            <a
+              href="#"
+              aria-label="Droplink on Twitter"
+              className="w-9 h-9 bg-white/[0.04] border border-white/[0.08] rounded-full flex items-center justify-center hover:bg-white hover:text-zinc-950 text-zinc-400 transition"
+            >
+              <Twitter className="w-4 h-4" />
             </a>
-            <a href="#" className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-yellow-400 hover:text-gray-900 text-white transition">
-              <Instagram className="w-5 h-5" />
+            <a
+              href="#"
+              aria-label="Droplink on Instagram"
+              className="w-9 h-9 bg-white/[0.04] border border-white/[0.08] rounded-full flex items-center justify-center hover:bg-white hover:text-zinc-950 text-zinc-400 transition"
+            >
+              <Instagram className="w-4 h-4" />
             </a>
-            <a href="#" className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-yellow-400 hover:text-gray-900 text-white transition">
-              <Linkedin className="w-5 h-5" />
+            <a
+              href="#"
+              aria-label="Droplink on LinkedIn"
+              className="w-9 h-9 bg-white/[0.04] border border-white/[0.08] rounded-full flex items-center justify-center hover:bg-white hover:text-zinc-950 text-zinc-400 transition"
+            >
+              <Linkedin className="w-4 h-4" />
             </a>
-            <a href="#" className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-yellow-400 hover:text-gray-900 text-white transition">
-              <Youtube className="w-5 h-5" />
+            <a
+              href="#"
+              aria-label="Droplink on YouTube"
+              className="w-9 h-9 bg-white/[0.04] border border-white/[0.08] rounded-full flex items-center justify-center hover:bg-white hover:text-zinc-950 text-zinc-400 transition"
+            >
+              <Youtube className="w-4 h-4" />
             </a>
           </div>
         </div>
 
-        {/* Links Grid - 2 cols on mobile, 3 cols on tablet, 4 cols on desktop */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 mb-12">
-          {/* Product Column */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 mb-10 text-sm">
           <div>
-            <h3 className="text-white font-bold text-lg mb-4">Product</h3>
-            <ul className="space-y-3">
-              <li><Link href="/#features" className="text-blue-200 hover:text-yellow-400 transition">Features</Link></li>
-              <li><Link href="/pricing" className="text-blue-200 hover:text-yellow-400 transition">Pricing</Link></li>
-              <li><Link href="/dashboard/theme" className="text-blue-200 hover:text-yellow-400 transition">Templates</Link></li>
-              <li><Link href="/dashboard/analytics" className="text-blue-200 hover:text-yellow-400 transition">Analytics</Link></li>
+            <h3 className="text-white font-semibold mb-4">Product</h3>
+            <ul className="space-y-2.5">
+              <li><Link href="/#features" className="text-zinc-400 hover:text-white transition">Features</Link></li>
+              <li><Link href="/pricing" className="text-zinc-400 hover:text-white transition">Pricing</Link></li>
+              <li><Link href="/dashboard/theme" className="text-zinc-400 hover:text-white transition">Themes</Link></li>
+              <li><Link href="/dashboard/analytics" className="text-zinc-400 hover:text-white transition">Analytics</Link></li>
             </ul>
           </div>
 
-          {/* Company Column */}
           <div>
-            <h3 className="text-white font-bold text-lg mb-4">Company</h3>
-            <ul className="space-y-3">
-              <li><Link href="/about" className="text-blue-200 hover:text-yellow-400 transition">About Us</Link></li>
-              <li><Link href="/contact" className="text-blue-200 hover:text-yellow-400 transition">Contact</Link></li>
-              <li><Link href="/pricing" className="text-blue-200 hover:text-yellow-400 transition">Plans</Link></li>
+            <h3 className="text-white font-semibold mb-4">Company</h3>
+            <ul className="space-y-2.5">
+              <li><Link href="/about" className="text-zinc-400 hover:text-white transition">About Us</Link></li>
+              <li><Link href="/contact" className="text-zinc-400 hover:text-white transition">Contact</Link></li>
+              <li><Link href="/pricing" className="text-zinc-400 hover:text-white transition">Plans</Link></li>
             </ul>
           </div>
 
-          {/* Resources Column */}
           <div>
-            <h3 className="text-white font-bold text-lg mb-4">Resources</h3>
-            <ul className="space-y-3">
-              <li><Link href="/help" className="text-blue-200 hover:text-yellow-400 transition">Help Center</Link></li>
-              <li><Link href="/faq" className="text-blue-200 hover:text-yellow-400 transition">FAQs</Link></li>
-              <li><Link href="/dashboard/support" className="text-blue-200 hover:text-yellow-400 transition">Support Tickets</Link></li>
+            <h3 className="text-white font-semibold mb-4">Resources</h3>
+            <ul className="space-y-2.5">
+              <li><Link href="/help" className="text-zinc-400 hover:text-white transition">Help Center</Link></li>
+              <li><Link href="/faq" className="text-zinc-400 hover:text-white transition">FAQs</Link></li>
+              <li><Link href="/dashboard/support" className="text-zinc-400 hover:text-white transition">Support Tickets</Link></li>
             </ul>
           </div>
 
-          {/* Support Column */}
           <div>
-            <h3 className="text-white font-bold text-lg mb-4">Support</h3>
-            <ul className="space-y-3">
-              <li><Link href="/contact" className="text-blue-200 hover:text-yellow-400 transition">Contact Us</Link></li>
-              <li><Link href="/faq" className="text-blue-200 hover:text-yellow-400 transition">FAQs</Link></li>
-              <li><Link href="/help" className="text-blue-200 hover:text-yellow-400 transition">Help Center</Link></li>
+            <h3 className="text-white font-semibold mb-4">Support</h3>
+            <ul className="space-y-2.5">
+              <li><Link href="/contact" className="text-zinc-400 hover:text-white transition">Contact Us</Link></li>
+              <li><Link href="/faq" className="text-zinc-400 hover:text-white transition">FAQs</Link></li>
+              <li><Link href="/help" className="text-zinc-400 hover:text-white transition">Help Center</Link></li>
             </ul>
           </div>
         </div>
 
-        {/* Newsletter Section */}
-        <div className="border-t border-white/10 pt-8 mb-8">
+        <div className="border-t border-white/[0.08] pt-8 mb-8">
           <div className="max-w-md">
-            <h3 className="text-white font-bold text-lg mb-2">Stay updated</h3>
-            <p className="text-blue-200 mb-4">Get the latest news and updates delivered to your inbox.</p>
+            <h3 className="text-white font-semibold mb-1.5">Stay updated</h3>
+            <p className="text-zinc-400 text-sm mb-4">Get product updates and creator tips delivered to your inbox.</p>
             <div className="flex flex-col sm:flex-row gap-2.5">
               <div className="flex-1 relative">
-                <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
                 <input
                   type="email"
                   placeholder="Enter your email"
-                  className="w-full pl-12 pr-4 py-3 bg-white/10 border border-white/20 rounded-full text-white placeholder-blue-300 focus:outline-none focus:border-yellow-400 transition"
+                  className="w-full pl-11 pr-4 py-2.5 bg-white/[0.04] border border-white/10 rounded-full text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-blue-400/60 transition"
                 />
               </div>
-              <button className="px-6 py-3 bg-yellow-400 text-gray-900 font-bold rounded-full hover:bg-yellow-300 transition whitespace-nowrap">
+              <button className="px-5 py-2.5 bg-white text-zinc-950 text-sm font-semibold rounded-full hover:bg-zinc-200 transition whitespace-nowrap">
                 Subscribe
               </button>
             </div>
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-blue-300 text-sm">© {new Date().getFullYear()} Droplink. All rights reserved.</p>
-          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-blue-200">
-            <Link href="/privacy" className="hover:text-yellow-400 transition">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-yellow-400 transition">Terms of Service</Link>
-            <Link href="/cookies" className="hover:text-yellow-400 transition">Cookie Policy</Link>
+        <div className="border-t border-white/[0.08] pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
+          <p className="text-zinc-500 text-xs sm:text-sm">© {new Date().getFullYear()} Droplink. All rights reserved.</p>
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-zinc-400">
+            <Link href="/privacy" className="hover:text-white transition">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-white transition">Terms of Service</Link>
+            <Link href="/cookies" className="hover:text-white transition">Cookie Policy</Link>
           </div>
         </div>
       </div>

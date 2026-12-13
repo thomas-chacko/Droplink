@@ -1,10 +1,16 @@
 import Header from '@/components/Header';
 import HeroSection from '@/components/HeroSection';
+import CreatorMarqueeSection from '@/components/CreatorMarqueeSection';
+import StackingShowcaseSection from '@/components/StackingShowcaseSection';
 import FeaturesSection from '@/components/FeaturesSection';
+import ComparisonSection from '@/components/ComparisonSection';
+import UseCasesSection from '@/components/UseCasesSection';
 import TestimonialsSection from '@/components/TestimonialsSection';
 import HowItWorksSection from '@/components/HowItWorksSection';
 import PricingSection from '@/components/PricingSection';
+import FinalCtaSection from '@/components/FinalCtaSection';
 import Footer from '@/components/Footer';
+import LandingMotion from '@/components/LandingMotion';
 
 export default function LandingPage() {
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://droplink-web.vercel.app').replace(/\/$/, '');
@@ -52,14 +58,33 @@ export default function LandingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="min-h-screen bg-linear-to-br from-purple-900 via-blue-900 to-indigo-900 overflow-hidden">
-        <Header />
-        <HeroSection />
-        <FeaturesSection />
-        <TestimonialsSection />
-        <HowItWorksSection />
-        <PricingSection />
-        <Footer />
+      <div className="relative min-h-screen bg-[#09090B] text-zinc-100 overflow-x-clip selection:bg-blue-500/30 selection:text-white">
+        {/* Lightweight Radial Ambient Glow (zero GPU blur filter cost on scroll) */}
+        <div
+          className="pointer-events-none fixed inset-0 z-0"
+          aria-hidden="true"
+          style={{
+            background:
+              'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(37, 99, 235, 0.12), transparent 70%), radial-gradient(ellipse 50% 40% at 90% 95%, rgba(79, 70, 229, 0.08), transparent 70%)',
+          }}
+        />
+
+        <div className="relative z-10">
+          <Header />
+          <LandingMotion>
+            <HeroSection />
+            <CreatorMarqueeSection />
+            <StackingShowcaseSection />
+            <FeaturesSection />
+            <ComparisonSection />
+            <UseCasesSection />
+            <TestimonialsSection />
+            <HowItWorksSection />
+            <PricingSection />
+            <FinalCtaSection />
+          </LandingMotion>
+          <Footer />
+        </div>
       </div>
     </>
   );

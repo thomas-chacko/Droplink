@@ -3,16 +3,28 @@
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import Lenis from 'lenis';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function SmoothScroll() {
   const pathname = usePathname();
 
   useEffect(() => {
     const isShellRoute = pathname.startsWith('/dashboard') || pathname.startsWith('/admin');
+    const isCoarsePointer =
+      typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+
+    // On mobile touchscreens, native momentum scrolling is faster and smoother than JS smooth wheel.
+    if (!isShellRoute && isCoarsePointer) {
+      return;
+    }
+
     let lenis: Lenis | null = null;
-    let rafId = 0;
     let resizeObserver: ResizeObserver | null = null;
     let mutationObserver: MutationObserver | null = null;
+    let tickerCallback: ((time: number) => void) | null = null;
 
     const startLenis = (container?: HTMLElement | null) => {
       if (lenis) return;
@@ -23,13 +35,18 @@ export default function SmoothScroll() {
           ? new Lenis({
               wrapper: container,
               content,
-              duration: 1.1,
+              lerp: 0.14,
               smoothWheel: true,
             })
           : new Lenis({
-              duration: 1.1,
+              lerp: 0.14,
               smoothWheel: true,
             });
+
+      if (!isShellRoute) {
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.lagSmoothing(0);
+      }
 
       if (container && content && typeof ResizeObserver !== 'undefined') {
         resizeObserver = new ResizeObserver(() => {
@@ -38,11 +55,10 @@ export default function SmoothScroll() {
         resizeObserver.observe(content);
       }
 
-      const raf = (time: number) => {
-        lenis?.raf(time);
-        rafId = requestAnimationFrame(raf);
+      tickerCallback = (time: number) => {
+        lenis?.raf(time * 1000);
       };
-      rafId = requestAnimationFrame(raf);
+      gsap.ticker.add(tickerCallback);
     };
 
     if (isShellRoute) {
@@ -50,7 +66,6 @@ export default function SmoothScroll() {
       if (container) {
         startLenis(container);
       } else {
-        // Wait for RequireAuth to finish initializing and mount [data-lenis-container].
         mutationObserver = new MutationObserver(() => {
           const found = document.querySelector<HTMLElement>('[data-lenis-container]');
           if (found) {
@@ -68,7 +83,9 @@ export default function SmoothScroll() {
     return () => {
       mutationObserver?.disconnect();
       resizeObserver?.disconnect();
-      cancelAnimationFrame(rafId);
+      if (tickerCallback) {
+        gsap.ticker.remove(tickerCallback);
+      }
       lenis?.destroy();
     };
   }, [pathname]);

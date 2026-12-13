@@ -59,85 +59,102 @@ function RatingStars({ rating }: { rating: number }) {
         const isHalf = !isFull && rating >= index - 0.5;
 
         if (isFull) {
-          return <Star key={index} className="w-5 h-5 fill-yellow-400 text-yellow-400" />;
+          return <Star key={index} className="w-4 h-4 fill-blue-400 text-blue-400" />;
         }
 
         if (isHalf) {
           return (
-            <span key={index} className="relative inline-block w-5 h-5">
-              <Star className="w-5 h-5 text-white/25" />
+            <span key={index} className="relative inline-block w-4 h-4">
+              <Star className="w-4 h-4 text-white/15" />
               <span className="absolute inset-0 overflow-hidden w-1/2">
-                <Star className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+                <Star className="w-4 h-4 fill-blue-400 text-blue-400" />
               </span>
             </span>
           );
         }
 
-        return <Star key={index} className="w-5 h-5 text-white/25" />;
+        return <Star key={index} className="w-4 h-4 text-white/15" />;
       })}
-      <span className="ml-1.5 text-xs font-semibold text-yellow-300">{rating.toFixed(1)}</span>
+      <span className="ml-1.5 text-xs font-semibold text-zinc-400">{rating.toFixed(1)}</span>
     </div>
   );
 }
 
 export default function TestimonialsSection() {
   return (
-    <section className="container mx-auto px-4 sm:px-6 lg:px-12 py-8 md:py-10">
-      <div className="text-center mb-12 sm:mb-16">
-        <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
-          Loved by <span className="text-yellow-400">creators</span> worldwide
+    <section
+      data-reveal-group
+      className="container mx-auto px-4 sm:px-6 lg:px-12 py-16 md:py-24 border-t border-white/[0.06]"
+    >
+      <div data-reveal-item className="text-center mb-12 sm:mb-16 space-y-3">
+        <p className="text-xs font-semibold uppercase tracking-widest text-blue-400">
+          Social Proof
+        </p>
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight">
+          Loved by creators worldwide
         </h2>
-        <p className="text-xl text-blue-200 max-w-2xl mx-auto">
+        <p className="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto">
           Honest feedback from creators, developers, and small businesses using Droplink
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
         {testimonials.map((testimonial) => (
-          <div
+          <article
             key={testimonial.name}
-            className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:scale-[1.02]"
+            data-reveal-item
+            className="bg-[#111318] hover:bg-white/[0.04] rounded-2xl p-6 border border-white/[0.08] transition duration-300 flex flex-col justify-between"
           >
-            <RatingStars rating={testimonial.rating} />
+            <div>
+              <RatingStars rating={testimonial.rating} />
+              <p className="text-zinc-200 text-sm sm:text-base mb-6 leading-relaxed">
+                &ldquo;{testimonial.content}&rdquo;
+              </p>
+            </div>
 
-            <p className="text-white text-base sm:text-lg mb-6 leading-relaxed">
-              &ldquo;{testimonial.content}&rdquo;
-            </p>
-
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3.5 pt-4 border-t border-white/[0.06]">
               {/* Avatars are external DiceBear SVGs; next/image would need a remotePatterns entry for them. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={testimonial.image}
                 alt={`${testimonial.name}, ${testimonial.role} using Droplink`}
-                className="w-12 h-12 rounded-full bg-white/20"
+                className="w-10 h-10 rounded-full bg-white/10 shrink-0"
               />
-              <div>
-                <h4 className="text-white font-semibold">{testimonial.name}</h4>
-                <p className="text-blue-200 text-sm">{testimonial.role}</p>
+              <div className="min-w-0">
+                <h4 className="text-sm text-white font-semibold truncate">{testimonial.name}</h4>
+                <p className="text-zinc-500 text-xs truncate">{testimonial.role}</p>
               </div>
             </div>
-          </div>
+          </article>
         ))}
       </div>
 
-      {/* Stats Section */}
-      <div className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+      {/* Animated Count-Up Stats */}
+      <div
+        data-reveal-item
+        className="mt-16 rounded-2xl bg-[#111318] border border-white/[0.08] p-6 sm:p-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-center"
+      >
         <div>
-          <div className="text-4xl md:text-5xl font-bold text-yellow-400 mb-2">1,000+</div>
-          <div className="text-blue-200">Active Users</div>
+          <div data-counter="1000" data-suffix="+" className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+            1,000+
+          </div>
+          <div className="text-zinc-500 text-xs sm:text-sm mt-1">Active Users</div>
         </div>
         <div>
-          <div className="text-4xl md:text-5xl font-bold text-yellow-400 mb-2">5,000+</div>
-          <div className="text-blue-200">Links Created</div>
+          <div data-counter="5000" data-suffix="+" className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+            5,000+
+          </div>
+          <div className="text-zinc-500 text-xs sm:text-sm mt-1">Links Created</div>
         </div>
         <div>
-          <div className="text-4xl md:text-5xl font-bold text-yellow-400 mb-2">99%</div>
-          <div className="text-blue-200">Satisfaction Rate</div>
+          <div data-counter="99" data-suffix="%" className="text-3xl sm:text-4xl font-bold text-blue-400 tracking-tight">
+            99%
+          </div>
+          <div className="text-zinc-500 text-xs sm:text-sm mt-1">Satisfaction Rate</div>
         </div>
         <div>
-          <div className="text-4xl md:text-5xl font-bold text-yellow-400 mb-2">24/7</div>
-          <div className="text-blue-200">Support</div>
+          <div className="text-3xl sm:text-4xl font-bold text-white tracking-tight">24/7</div>
+          <div className="text-zinc-500 text-xs sm:text-sm mt-1">Support</div>
         </div>
       </div>
     </section>

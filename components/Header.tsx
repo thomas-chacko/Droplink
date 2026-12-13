@@ -1,37 +1,60 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import LogoImage from "@/public/images/logoImage.png"
+import LogoImage from '@/public/images/logoImage.png';
 import { useAuthStore } from '@/store/useAuthStore';
 
 export default function Header() {
   const { isAuthenticated } = useAuthStore();
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 18);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
-    <header className="container mx-auto px-4 sm:px-6 lg:px-12 py-4 flex justify-between items-center gap-3 relative z-10">
-      <Link href="/" className="flex items-center shrink-0">
-        <div className="h-10 sm:h-12 flex items-center">
-          <Image
-            src={LogoImage}
-            alt="Droplink Logo"
-            width={180}
-            height={48}
-            className="object-contain h-full w-auto"
-            priority
-          />
+    <header
+      className={`sticky top-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? 'bg-[#09090B]/85 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_8px_30px_rgba(0,0,0,0.45)]'
+          : 'bg-transparent border-b border-transparent'
+      }`}
+    >
+      <div className="container mx-auto px-4 sm:px-6 lg:px-12 py-3.5 sm:py-4 flex justify-between items-center gap-3">
+        <Link href="/" className="flex items-center shrink-0">
+          <div className="h-9 sm:h-11 flex items-center">
+            <Image
+              src={LogoImage}
+              alt="Droplink Logo"
+              width={180}
+              height={48}
+              className="object-contain h-full w-auto"
+              priority
+            />
+          </div>
+        </Link>
+        <div className="flex items-center gap-3">
+          {isAuthenticated ? (
+            <Link
+              href="/dashboard"
+              className="px-4 sm:px-5 py-2 text-xs sm:text-sm bg-white text-slate-950 rounded-full hover:bg-slate-200 transition font-semibold whitespace-nowrap shadow-sm"
+            >
+              Go to Dashboard
+            </Link>
+          ) : (
+            <Link
+              href="/login"
+              className="px-4 sm:px-5 py-2 text-xs sm:text-sm bg-white text-slate-950 rounded-full hover:bg-slate-200 transition font-semibold whitespace-nowrap shadow-sm"
+            >
+              Join Now
+            </Link>
+          )}
         </div>
-      </Link>
-      <div className="flex items-center gap-3">
-        {isAuthenticated ? (
-          <Link href="/dashboard" className="px-4 sm:px-6 py-2 text-sm sm:text-base bg-white text-blue-900 rounded-lg hover:bg-blue-50 transition font-semibold whitespace-nowrap">
-            Go to Dashboard
-          </Link>
-        ) : (
-          <Link href="/login" className="px-4 sm:px-6 py-2 text-sm sm:text-base bg-white text-blue-900 rounded-lg hover:bg-blue-50 transition font-semibold whitespace-nowrap">
-            Join Now
-          </Link>
-        )}
       </div>
     </header>
   );

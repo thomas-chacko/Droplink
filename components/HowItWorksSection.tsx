@@ -1,84 +1,112 @@
 import Link from 'next/link';
-import { UserPlus, Palette, Share2 } from 'lucide-react';
+import { ArrowRight, Palette, Share2, UserPlus } from 'lucide-react';
 
 const steps = [
   {
     icon: UserPlus,
-    step: "01",
-    title: "Sign Up Free",
-    description: "Create your account in seconds. No credit card required, no hidden fees."
+    step: '01',
+    time: '30 sec',
+    dir: 'left' as const,
+    title: 'Claim Your Handle',
+    description:
+      'Pick your unique droplink/username and verify your email in seconds. No credit card required.',
   },
   {
     icon: Palette,
-    step: "02",
-    title: "Customize Your Page",
-    description: "Add your links, choose your style, and make it uniquely yours with our easy editor."
+    step: '02',
+    time: '1 min',
+    dir: 'center' as const,
+    title: 'Design Your Hub',
+    description:
+      'Add your links, upload a custom background image or gradient, and preview every change live.',
   },
   {
     icon: Share2,
-    step: "03",
-    title: "Share Your Link",
-    description: "Get your personalized droplink.com/yourname and share it everywhere."
-  }
+    step: '03',
+    time: 'Instant',
+    dir: 'right' as const,
+    title: 'Share & Track Growth',
+    description:
+      'Drop your URL or QR code anywhere and watch country, browser & click insights roll in.',
+  },
 ];
 
 export default function HowItWorksSection() {
   return (
-    <section className="container mx-auto px-4 sm:px-6 lg:px-12 py-8 md:py-10">
-      <div className="text-center mb-12 sm:mb-16">
-        <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
-          Get started in <span className="text-yellow-400">3 simple steps</span>
+    <section className="container mx-auto px-4 sm:px-6 lg:px-12 py-16 md:py-24 border-t border-white/[0.06] overflow-x-clip">
+      <div data-reveal-group className="text-center mb-12 sm:mb-16 space-y-3">
+        <p
+          data-reveal-item
+          className="text-xs font-semibold uppercase tracking-widest text-blue-400"
+        >
+          How It Works
+        </p>
+        <h2
+          data-reveal-item
+          className="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight"
+        >
+          Live in 3 simple steps
         </h2>
-        <p className="text-xl text-blue-200 max-w-2xl mx-auto">
-          From signup to success in minutes. No technical skills needed.
+        <p data-reveal-item className="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto">
+          From signup to a high-converting bio page in under two minutes.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 relative">
-        {/* Connection Line - Hidden on mobile */}
-        <div className="hidden lg:block absolute top-20 left-0 right-0 h-1 bg-linear-to-r from-yellow-400 via-blue-400 to-purple-400 opacity-30"
-          style={{ width: 'calc(100% - 8rem)', left: '4rem' }} />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+        {/* Subtle Horizontal Connector on Desktop */}
+        <div
+          className="hidden md:block absolute top-14 left-0 right-0 h-px bg-linear-to-r from-transparent via-blue-500/30 to-transparent pointer-events-none"
+          style={{ width: 'calc(100% - 8rem)', left: '4rem' }}
+        />
 
-        {steps.map((step, index) => {
+        {steps.map((step) => {
           const Icon = step.icon;
           return (
-            <div key={index} className="relative">
-              {/* Step Card */}
-              <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 hover:bg-white/15 transition-all duration-300 hover:scale-105 relative z-10">
-                {/* Step Number */}
-                <div className="text-yellow-400 text-6xl font-bold opacity-20 absolute top-4 right-4">
-                  {step.step}
+            <div key={step.step} data-step-dir={step.dir} className="relative group">
+              <div className="h-full bg-[#111318]/80 backdrop-blur-md hover:bg-[#151821] rounded-3xl p-6 sm:p-7 border border-white/[0.08] hover:border-blue-500/35 transition duration-300 flex flex-col justify-between relative z-10">
+                <div>
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="w-12 h-12 bg-blue-500/10 border border-blue-500/25 rounded-2xl flex items-center justify-center group-hover:scale-105 transition">
+                      <Icon className="w-5 h-5 text-blue-400" />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/[0.04] text-zinc-400 border border-white/[0.08]">
+                        {step.time}
+                      </span>
+                      <span className="text-lg font-bold font-mono text-zinc-600">{step.step}</span>
+                    </div>
+                  </div>
+                  <h3 className="text-xl font-bold text-white mb-2.5">{step.title}</h3>
+                  <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
+                    {step.description}
+                  </p>
                 </div>
 
-                {/* Icon */}
-                <div className="w-16 h-16 bg-yellow-400 rounded-full flex items-center justify-center mb-6 relative z-10">
-                  <Icon className="w-8 h-8 text-gray-900" />
+                <div className="mt-6 pt-4 border-t border-white/[0.05] flex items-center justify-between text-xs text-zinc-500">
+                  <span>Step {step.step}</span>
+                  <span className="text-blue-400 font-medium opacity-0 group-hover:opacity-100 transition">
+                    Ready in {step.time} →
+                  </span>
                 </div>
-
-                {/* Content */}
-                <h3 className="text-2xl font-bold text-white mb-3">
-                  {step.title}
-                </h3>
-                <p className="text-blue-200 leading-relaxed">
-                  {step.description}
-                </p>
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* CTA */}
-      <div className="text-center mt-16">
-        <Link
-          href="/signup"
-          className="inline-flex items-center gap-2 px-10 py-5 bg-yellow-400 text-gray-900 text-xl font-bold rounded-full hover:bg-yellow-300 transition shadow-lg hover:shadow-xl"
-        >
-          Start building now
-        </Link>
-        <p className="text-blue-200 mt-4">
-          Join 1,000+ creators already using Droplink
-        </p>
+      <div data-reveal-group className="text-center mt-12">
+        <div data-reveal-item>
+          <Link
+            href="/signup"
+            className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-white text-zinc-950 text-sm sm:text-base font-semibold rounded-full hover:bg-zinc-200 transition"
+          >
+            Start building now
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+          <p className="text-zinc-500 text-sm mt-3.5">
+            Join 1,000+ creators already using Droplink
+          </p>
+        </div>
       </div>
     </section>
   );

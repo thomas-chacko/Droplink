@@ -101,85 +101,89 @@ export default function PricingSection() {
     plans.find((p) => (p.price?.monthly ?? 0) > 0)?.price?.currency || plans[0]?.price?.currency || 'USD';
 
   return (
-    <section className="container mx-auto px-4 sm:px-6 lg:px-12 py-8 md:py-12">
-      <div className="text-center mb-10 space-y-4">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-yellow-400/15 border border-yellow-400/30 text-yellow-300 text-xs font-bold uppercase tracking-wider">
+    <section
+      data-reveal-group
+      className="container mx-auto px-4 sm:px-6 lg:px-12 py-16 md:py-24 border-t border-white/[0.06]"
+    >
+      <div data-reveal-item className="text-center mb-12 space-y-4">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs font-semibold uppercase tracking-wider">
           <Sparkles className="w-3.5 h-3.5" />
           <span>One-Time Payment · Lifetime Pro Access</span>
         </div>
 
-        <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white">
-          Pay once, <span className="text-yellow-400">keep Pro forever</span>
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight">
+          Pay once, keep Pro forever
         </h2>
-        <p className="text-base sm:text-xl text-blue-200 max-w-2xl mx-auto">
-          No recurring monthly subscriptions. Start free or unlock every Pro feature for life with a single one-time payment.
+        <p className="text-base sm:text-lg text-zinc-400 max-w-2xl mx-auto">
+          No recurring monthly subscriptions. Start free or unlock every Pro feature for life with a
+          single one-time payment.
         </p>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto items-stretch">
+      <div className="grid md:grid-cols-2 gap-6 sm:gap-8 max-w-4xl mx-auto items-stretch">
         {plans.slice(0, 2).map((plan) => {
           const isPopular = plan.key === 'pro';
           const amount = plan.price?.monthly ?? 0;
           const cardCurrency = amount === 0 ? regionCurrency : plan.price.currency;
 
-          const ctaLabel =
-            plan.key === 'free'
-              ? 'Get Started Free'
-              : 'Unlock Pro Lifetime';
+          const ctaLabel = plan.key === 'free' ? 'Get Started Free' : 'Unlock Pro Lifetime';
 
           return (
             <div
               key={plan.key}
-              className={`relative rounded-3xl p-7 sm:p-8 border-2 transition-all duration-300 flex flex-col justify-between ${
+              data-reveal-item
+              className={`relative rounded-3xl p-7 sm:p-8 border backdrop-blur-md transition-all duration-300 flex flex-col justify-between ${
                 isPopular
-                  ? 'bg-yellow-400 border-yellow-400 shadow-2xl md:scale-[1.02]'
-                  : 'bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15'
+                  ? 'bg-[#111318]/85 border-blue-500/45 shadow-[0_0_60px_rgba(59,130,246,0.14)] text-white'
+                  : 'bg-[#111318]/65 border-white/[0.08] text-white'
               }`}
             >
               {isPopular && (
-                <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                  <div className="bg-purple-600 text-white px-4 py-1 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1 whitespace-nowrap shadow-lg">
-                    <Zap className="w-4 h-4" />
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
+                  <div className="bg-blue-600 text-white px-4 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shadow-lg">
+                    <Zap className="w-3.5 h-3.5" />
                     Lifetime Deal · Best Value
                   </div>
                 </div>
               )}
 
               <div>
-                <h3 className={`text-2xl font-bold mb-2 ${isPopular ? 'text-gray-900' : 'text-white'}`}>
+                <h3 className="text-2xl font-bold mb-1.5 text-white">
                   {plan.name}
                 </h3>
 
-                <p className={`mb-6 text-sm sm:text-base ${isPopular ? 'text-gray-800' : 'text-blue-200'}`}>
+                <p className="mb-6 text-sm sm:text-base text-zinc-400">
                   {plan.description}
                 </p>
 
                 <div className="mb-7 flex items-baseline gap-2 flex-wrap">
-                  <span className={`text-4xl sm:text-5xl font-extrabold ${isPopular ? 'text-gray-900' : 'text-white'}`}>
+                  <span className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
                     {formatPrice(amount, cardCurrency)}
                   </span>
-                  <span className={`text-sm sm:text-base font-medium ${isPopular ? 'text-gray-800' : 'text-blue-200'}`}>
+                  <span className="text-sm font-medium text-zinc-400">
                     {amount === 0 ? 'forever' : 'one-time · lifetime access'}
                   </span>
                 </div>
 
                 <Link
                   href="/signup"
-                  className={`block w-full py-3.5 sm:py-4 rounded-full font-bold text-center mb-7 transition ${
+                  className={`block w-full py-3.5 rounded-full font-semibold text-center mb-7 transition ${
                     isPopular
-                      ? 'bg-gray-900 text-white hover:bg-gray-800 shadow-lg'
-                      : 'bg-yellow-400 text-gray-900 hover:bg-yellow-300'
+                      ? 'bg-blue-600 text-white hover:bg-blue-500 shadow-[0_0_25px_rgba(37,99,235,0.35)]'
+                      : 'bg-white/[0.08] text-white hover:bg-white/[0.14] border border-white/10'
                   }`}
                 >
                   {ctaLabel}
                 </Link>
 
                 {plan.features.length > 0 && (
-                  <ul className="space-y-3.5 text-sm sm:text-base">
+                  <ul className="space-y-3 text-sm sm:text-base">
                     {plan.features.map((feature, i) => (
                       <li key={i} className="flex items-start gap-3">
-                        <Check className={`w-5 h-5 shrink-0 mt-0.5 ${isPopular ? 'text-gray-900' : 'text-yellow-400'}`} />
-                        <span className={isPopular ? 'text-gray-900' : 'text-white'}>{feature}</span>
+                        <Check className="w-5 h-5 shrink-0 mt-0.5 text-blue-400" />
+                        <span className="text-zinc-300">
+                          {feature}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -190,8 +194,8 @@ export default function PricingSection() {
         })}
       </div>
 
-      <div className="text-center mt-12 space-y-1">
-        <p className="text-blue-200 text-base sm:text-lg">
+      <div data-reveal-item className="text-center mt-10">
+        <p className="text-zinc-500 text-sm sm:text-base">
           {proTrialDays > 0
             ? `Includes a ${proTrialDays}-day free Pro trial in your dashboard — upgrade once to keep it forever.`
             : 'No monthly subscriptions. Pay once and own Pro access forever.'}

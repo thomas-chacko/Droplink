@@ -31,12 +31,17 @@ export const metadata: Metadata = {
 
 export default function PricingPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 flex flex-col overflow-x-hidden">
-      <Header />
-      <main className="flex-1 pt-6 sm:pt-10 pb-12">
-        <PricingSection />
-      </main>
-      <Footer />
+    <div className="relative min-h-screen bg-[#09090B] text-zinc-100 flex flex-col overflow-x-clip">
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[400px] rounded-full bg-blue-600/10 blur-[140px]" />
+      </div>
+      <div className="relative z-10 flex flex-col flex-1">
+        <Header />
+        <main className="flex-1 pt-4 sm:pt-8 pb-12">
+          <PricingSection />
+        </main>
+        <Footer />
+      </div>
     </div>
   );
 }

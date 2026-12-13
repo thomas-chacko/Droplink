@@ -97,6 +97,8 @@ export default function PricingSection() {
   }, []);
 
   const proTrialDays = plans.find((p) => p.key === 'pro')?.trialDays ?? 0;
+  const regionCurrency =
+    plans.find((p) => (p.price?.monthly ?? 0) > 0)?.price?.currency || plans[0]?.price?.currency || 'USD';
 
   return (
     <section className="container mx-auto px-4 sm:px-6 lg:px-12 py-8 md:py-12">
@@ -118,10 +120,7 @@ export default function PricingSection() {
         {plans.slice(0, 2).map((plan) => {
           const isPopular = plan.key === 'pro';
           const amount = plan.price?.monthly ?? 0;
-          const linkLimitLabel =
-            plan.limits?.maxLinks === -1
-              ? 'Unlimited links & sections'
-              : `Up to ${plan.limits?.maxLinks ?? 2} active links`;
+          const cardCurrency = amount === 0 ? regionCurrency : plan.price.currency;
 
           const ctaLabel =
             plan.key === 'free'
@@ -157,7 +156,7 @@ export default function PricingSection() {
 
                 <div className="mb-7 flex items-baseline gap-2 flex-wrap">
                   <span className={`text-4xl sm:text-5xl font-extrabold ${isPopular ? 'text-gray-900' : 'text-white'}`}>
-                    {formatPrice(amount, plan.price.currency)}
+                    {formatPrice(amount, cardCurrency)}
                   </span>
                   <span className={`text-sm sm:text-base font-medium ${isPopular ? 'text-gray-800' : 'text-blue-200'}`}>
                     {amount === 0 ? 'forever' : 'one-time · lifetime access'}
@@ -175,20 +174,16 @@ export default function PricingSection() {
                   {ctaLabel}
                 </Link>
 
-                <ul className="space-y-3.5 text-sm sm:text-base">
-                  <li className="flex items-start gap-3">
-                    <Check className={`w-5 h-5 shrink-0 mt-0.5 ${isPopular ? 'text-gray-900' : 'text-yellow-400'}`} />
-                    <span className={`font-semibold ${isPopular ? 'text-gray-900' : 'text-white'}`}>
-                      {linkLimitLabel}
-                    </span>
-                  </li>
-                  {plan.features.map((feature, i) => (
-                    <li key={i} className="flex items-start gap-3">
-                      <Check className={`w-5 h-5 shrink-0 mt-0.5 ${isPopular ? 'text-gray-900' : 'text-yellow-400'}`} />
-                      <span className={isPopular ? 'text-gray-900' : 'text-white'}>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
+                {plan.features.length > 0 && (
+                  <ul className="space-y-3.5 text-sm sm:text-base">
+                    {plan.features.map((feature, i) => (
+                      <li key={i} className="flex items-start gap-3">
+                        <Check className={`w-5 h-5 shrink-0 mt-0.5 ${isPopular ? 'text-gray-900' : 'text-yellow-400'}`} />
+                        <span className={isPopular ? 'text-gray-900' : 'text-white'}>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </div>
           );

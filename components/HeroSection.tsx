@@ -87,12 +87,12 @@ export default function HeroSection() {
 
           <div className="flex items-center gap-6 pt-4">
             <div>
-              <div className="text-3xl font-bold">100+</div>
+              <div className="text-3xl font-bold">1,000+</div>
               <div className="text-blue-300 text-sm">Active Users</div>
             </div>
             <div className="w-px h-12 bg-blue-700"></div>
             <div>
-              <div className="text-3xl font-bold">500+</div>
+              <div className="text-3xl font-bold">5,000+</div>
               <div className="text-blue-300 text-sm">Links Shared</div>
             </div>
           </div>

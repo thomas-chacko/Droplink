@@ -46,7 +46,7 @@ export default function ForgotPasswordPage() {
             </div>
             <Link
               href="/login"
-              className="w-full py-3 bg-yellow-400 text-gray-900 font-bold rounded-xl hover:bg-yellow-300 transition flex items-center justify-center gap-2"
+              className="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-500 transition flex items-center justify-center gap-2"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to login
@@ -73,7 +73,7 @@ export default function ForgotPasswordPage() {
                     setError('');
                   }}
                   placeholder="you@example.com"
-                  className="w-full pl-10 pr-4 py-3 bg-white/10 border border-white/20 rounded-xl focus:ring-2 focus:ring-yellow-400 focus:border-transparent outline-none transition text-white placeholder-blue-300"
+                  className="w-full pl-10 pr-4 py-3 bg-[#09090B]/70 border border-white/10 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-white placeholder-zinc-500"
                   required
                   disabled={isLoading}
                 />
@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 bg-yellow-400 text-gray-900 font-bold rounded-xl hover:bg-yellow-300 transition shadow-lg disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-500 transition shadow-lg disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {isLoading ? (
                 <>

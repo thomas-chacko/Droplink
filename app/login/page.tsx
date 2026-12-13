@@ -100,7 +100,7 @@ function LoginForm() {
                   setEmail(e.target.value);
                   setError('');
                 }}
-                className="w-full pl-10 pr-4 py-3 bg-white/10 border border-white/20 rounded-xl focus:ring-2 focus:ring-yellow-400 focus:border-transparent outline-none transition text-white placeholder-blue-300"
+                className="w-full pl-10 pr-4 py-3 bg-[#09090B]/70 border border-white/10 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-white placeholder-zinc-500"
                 placeholder="you@example.com"
                 required
                 disabled={isLoading}
@@ -111,7 +111,7 @@ function LoginForm() {
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="block text-sm font-medium text-white">Password</label>
-              <Link href="/forgot-password" className="text-xs text-yellow-400 hover:text-yellow-300">
+              <Link href="/forgot-password" className="text-xs text-blue-400 hover:text-blue-300">
                 Forgot password?
               </Link>
             </div>
@@ -124,7 +124,7 @@ function LoginForm() {
                   setPassword(e.target.value);
                   setError('');
                 }}
-                className="w-full pl-10 pr-4 py-3 bg-white/10 border border-white/20 rounded-xl focus:ring-2 focus:ring-yellow-400 focus:border-transparent outline-none transition text-white placeholder-blue-300"
+                className="w-full pl-10 pr-4 py-3 bg-[#09090B]/70 border border-white/10 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-white placeholder-zinc-500"
                 placeholder="••••••••"
                 required
                 disabled={isLoading}
@@ -135,7 +135,7 @@ function LoginForm() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3 bg-yellow-400 text-gray-900 font-bold rounded-xl hover:bg-yellow-300 transition shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-500 transition shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {isLoading ? (
               <>
@@ -150,7 +150,7 @@ function LoginForm() {
 
         <p className="text-center text-blue-200 mt-6">
           Don&apos;t have an account?{' '}
-          <Link href="/signup" className="text-yellow-400 font-semibold hover:text-yellow-300">
+          <Link href="/signup" className="text-blue-400 font-semibold hover:text-blue-300">
             Sign up
           </Link>
         </p>

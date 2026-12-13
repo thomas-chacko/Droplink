@@ -95,7 +95,7 @@ export default function SignupPage() {
           <div className="w-full max-w-md">
             {/* Logo */}
             {/* <Link href="/" className="flex items-center gap-2 mb-8">
-              <div className="w-10 h-10 bg-yellow-400 rounded-xl flex items-center justify-center">
+              <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
                 <Link2 className="w-6 h-6 text-gray-900" />
               </div>
               <span className="text-2xl font-bold text-white">Droplink</span>
@@ -157,7 +157,7 @@ export default function SignupPage() {
                         setValidationErrors({ ...validationErrors, username: '' });
                       }}
                       className={`w-full pl-10 pr-4 py-3 bg-white/10 border ${validationErrors.username ? 'border-red-500' : 'border-white/20'
-                        } rounded-xl focus:ring-2 focus:ring-yellow-400 focus:border-transparent outline-none transition text-white placeholder-blue-300`}
+                        } rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-white placeholder-zinc-500`}
                       placeholder="johndoe"
                       required
                       disabled={isLoading}
@@ -186,7 +186,7 @@ export default function SignupPage() {
                         setValidationErrors({ ...validationErrors, email: '' });
                       }}
                       className={`w-full pl-10 pr-4 py-3 bg-white/10 border ${validationErrors.email ? 'border-red-500' : 'border-white/20'
-                        } rounded-xl focus:ring-2 focus:ring-yellow-400 focus:border-transparent outline-none transition text-white placeholder-blue-300`}
+                        } rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-white placeholder-zinc-500`}
                       placeholder="you@example.com"
                       required
                       disabled={isLoading}
@@ -215,7 +215,7 @@ export default function SignupPage() {
                         setValidationErrors({ ...validationErrors, password: '' });
                       }}
                       className={`w-full pl-10 pr-4 py-3 bg-white/10 border ${validationErrors.password ? 'border-red-500' : 'border-white/20'
-                        } rounded-xl focus:ring-2 focus:ring-yellow-400 focus:border-transparent outline-none transition text-white placeholder-blue-300`}
+                        } rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-white placeholder-zinc-500`}
                       placeholder="••••••••"
                       required
                       disabled={isLoading}
@@ -238,7 +238,7 @@ export default function SignupPage() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3 bg-yellow-400 text-gray-900 font-bold rounded-xl hover:bg-yellow-300 transition shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-500 transition shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   {isLoading ? (
                     <>
@@ -253,7 +253,7 @@ export default function SignupPage() {
 
               <p className="text-center text-blue-200 mt-6">
                 Already have an account?{' '}
-                <Link href="/login" className="text-yellow-400 font-semibold hover:text-yellow-300">
+                <Link href="/login" className="text-blue-400 font-semibold hover:text-blue-300">
                   Login
                 </Link>
               </p>

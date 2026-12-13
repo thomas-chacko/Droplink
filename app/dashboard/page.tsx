@@ -28,6 +28,7 @@ import {
   X,
 } from 'lucide-react';
 import axiosInstance from '@/axios/config';
+import { DashboardSkeleton } from '@/components/ui/Skeleton';
 import { LIVE_URL } from '@/constants/constant';
 import { formatDateDDMMYYYY } from '@/lib/date';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -78,6 +79,7 @@ export default function DashboardPage() {
   const [topLinks, setTopLinks] = useState<TopLink[]>([]);
   const [series, setSeries] = useState<SeriesPoint[]>([]);
   const [proTrialDays, setProTrialDays] = useState<number>(14);
+  const [loading, setLoading] = useState(true);
 
   const { user, setUser } = useAuthStore();
   const { addToast } = useToastStore();
@@ -115,8 +117,13 @@ export default function DashboardPage() {
           }
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
+
+  if (loading) {
+    return <DashboardSkeleton />;
+  }
 
   const copyProfileUrl = () => {
     navigator.clipboard.writeText(publicUrl);

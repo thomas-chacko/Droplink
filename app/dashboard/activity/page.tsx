@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Eye, Loader2, MousePointerClick } from 'lucide-react';
 import axiosInstance from '@/axios/config';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { formatDateDDMMYYYY } from '@/lib/date';
 
 interface ActivityItem {
@@ -127,9 +128,10 @@ export default function ActivityPage() {
 
       <div className="bg-[#1E293B]/40 border border-white/5 rounded-2xl p-4 sm:p-6">
         {loading ? (
-          <div className="py-12 flex items-center justify-center gap-2 text-sm text-slate-400">
-            <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
-            <span>Loading activity...</span>
+          <div className="space-y-2.5">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <Skeleton key={i} className="h-16 w-full" />
+            ))}
           </div>
         ) : items.length === 0 ? (
           <p className="text-sm text-slate-400 py-10 text-center">

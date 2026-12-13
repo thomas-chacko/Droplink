@@ -23,6 +23,7 @@ import {
   Users,
 } from 'lucide-react';
 import axiosInstance from '@/axios/config';
+import { AnalyticsSkeleton } from '@/components/ui/Skeleton';
 import { formatDateDDMMYYYY } from '@/lib/date';
 import { useAuthStore } from '@/store/useAuthStore';
 
@@ -182,6 +183,10 @@ export default function AnalyticsPage() {
       )[0] ?? null;
 
   const maxLinkClicks = Math.max(1, ...topLinks.map((l) => l.clicks));
+
+  if (loading && !overview) {
+    return <AnalyticsSkeleton />;
+  }
 
   return (
     <div className="space-y-6 sm:space-y-8">

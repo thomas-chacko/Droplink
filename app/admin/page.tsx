@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Users, UserPlus, CreditCard, DollarSign, Link2, Flag } from 'lucide-react';
 import axiosInstance from '@/axios/config';
+import { AdminOverviewSkeleton } from '@/components/ui/Skeleton';
 
 interface AdminStats {
   totalUsers: number;
@@ -42,7 +43,7 @@ export default function AdminHomePage() {
   }, []);
 
   if (loading) {
-    return <div className="text-slate-400">Loading admin dashboard...</div>;
+    return <AdminOverviewSkeleton />;
   }
 
   const maxSignup = Math.max(1, ...signups.map((s) => s.count));

@@ -18,7 +18,7 @@ export default function LandingPage() {
       price: '0',
       priceCurrency: 'USD',
     },
-    description: 'Manage and share all your social links through a single customizable profile.',
+    description: 'Create a fast, customizable link-in-bio profile with custom image & gradient themes, link scheduling, and analytics. Free forever or one-time Lifetime Pro with no monthly fees.',
     aggregateRating: {
       '@type': 'AggregateRating',
       ratingValue: '4.8',

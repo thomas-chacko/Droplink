@@ -1,5 +1,12 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, BarChart3, Calendar, Image as ImageIcon, Sparkles } from 'lucide-react';
+
+const FEATURE_PILLS = [
+  { icon: ImageIcon, label: 'Custom Image & Gradient Themes' },
+  { icon: Calendar, label: 'Link Scheduling & Sections' },
+  { icon: BarChart3, label: 'Country, Browser & OS Analytics' },
+  { icon: Sparkles, label: 'One-Time Lifetime Pro Access' },
+];
 
 export default function FeaturesSection() {
   return (
@@ -37,8 +44,23 @@ export default function FeaturesSection() {
 
           <p className="text-base sm:text-xl text-blue-200 leading-relaxed">
             Connect all your content across social media, websites, stores and more in one link in bio.
-            Customize every detail or let Droplink automatically enhance it to match your brand and drive more clicks.
+            Customize every detail with gradients, background images, and privacy-first analytics.
           </p>
+
+          <div className="grid sm:grid-cols-2 gap-3 pt-1">
+            {FEATURE_PILLS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.label}
+                  className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/15 text-sm text-white"
+                >
+                  <Icon className="w-4 h-4 text-yellow-400 shrink-0" />
+                  <span>{item.label}</span>
+                </div>
+              );
+            })}
+          </div>
 
           <Link
             href="/signup"

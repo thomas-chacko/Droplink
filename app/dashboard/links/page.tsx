@@ -34,6 +34,7 @@ import {
   X,
 } from 'lucide-react';
 import DeleteConfirmationModal from '@/components/ui/DeleteConfirmationModal';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { LINK_TYPES, type LinkType } from '@/constants/enums';
 import type { LinkItem } from '@/services/linkServices';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -482,7 +483,13 @@ export default function LinksPage() {
           </div>
         </div>
 
-        {filteredLinks.length === 0 ? (
+        {isLoading && links.length === 0 ? (
+          <div className="space-y-3">
+            {[1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-20 w-full rounded-xl" />
+            ))}
+          </div>
+        ) : filteredLinks.length === 0 ? (
           <div className="text-center py-12 bg-[#1E293B]/30 rounded-xl border border-white/5 border-dashed">
             <div className="w-12 h-12 bg-slate-800/50 rounded-full flex items-center justify-center mx-auto mb-3">
               <LinkIcon className="w-6 h-6 text-slate-500" />

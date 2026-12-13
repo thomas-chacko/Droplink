@@ -92,7 +92,7 @@ export async function getPlansForRequest(request: NextRequest): Promise<{
     const country = detectCountry(request);
     const preferredCurrency = request.nextUrl.searchParams.get("currency")?.trim().toUpperCase() || null;
 
-    const rawPlans = await PlanModel.find({ isActive: true })
+    const rawPlans = await PlanModel.find({ isActive: true, key: { $in: ["free", "pro"] } })
         .sort({ sortOrder: 1 })
         .select("key name description features limits prices trialDays")
         .lean() as unknown as Array<{

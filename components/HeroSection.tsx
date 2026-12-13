@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 
 function BrandIcon({ name }: { name: 'instagram' | 'facebook' | 'x' | 'linkedin' | 'youtube' | 'github' | 'whatsapp' | 'tiktok' }) {
   switch (name) {
@@ -60,6 +60,11 @@ export default function HeroSection() {
       <main className="grid lg:grid-cols-2 gap-10 lg:gap-20 items-center lg:min-h-[600px]">
         {/* Left Side - Text Content */}
         <div className="text-white space-y-6 sm:space-y-8 relative z-10">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs sm:text-sm font-semibold text-yellow-300">
+            <Sparkles className="w-4 h-4 shrink-0" />
+            <span>Pay Once · Lifetime Pro Access · No Monthly Fees</span>
+          </div>
+
           <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-tight">
             All Your Links
             <br />
@@ -69,7 +74,7 @@ export default function HeroSection() {
           </h1>
 
           <p className="text-lg sm:text-xl md:text-2xl text-blue-200 leading-relaxed">
-            Connect all your social profiles, portfolio, and content with a single customizable link
+            Build a fast, customizable link-in-bio page with custom image &amp; gradient themes, link scheduling, QR codes, and real-time analytics — free forever or Pro for life with a single one-time payment.
           </p>
 
           <Link

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Check, ImageIcon, Loader2, Lock, Palette, Sparkles, Trash2, Type, Upload } from 'lucide-react';
 import axiosInstance from '@/axios/config';
+import { StudioWithPreviewSkeleton } from '@/components/ui/Skeleton';
 import { GRADIENT_PRESETS, isFreeGradientPreset, resolveGradientCss } from '@/lib/theme-presets';
 import { userServices } from '@/services/userServices';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -74,6 +75,7 @@ export default function ThemePage() {
     backgroundBlur: 0,
   });
   const [saving, setSaving] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [uploadingBg, setUploadingBg] = useState(false);
   const bgInputRef = useRef<HTMLInputElement>(null);
 
@@ -95,11 +97,13 @@ export default function ThemePage() {
   };
 
   useEffect(() => {
-    userServices
-      .getMe()
-      .then((res) => {
-        if (res.success && res.data?.theme) {
-          const t = res.data.theme;
+    Promise.all([
+      userServices.getMe().catch(() => null),
+      axiosInstance.get('/api/themes').catch(() => null),
+    ])
+      .then(([meRes, themesRes]) => {
+        if (meRes?.success && meRes.data?.theme) {
+          const t = meRes.data.theme;
           setTheme({
             bgColor: t.bgColor || '#2563eb',
             textColor: t.textColor || '#ffffff',
@@ -112,15 +116,9 @@ export default function ThemePage() {
             backgroundBlur: typeof t.backgroundBlur === 'number' ? t.backgroundBlur : 0,
           });
         }
+        if (themesRes?.data?.success) setTemplates(themesRes.data.data || []);
       })
-      .catch(() => {});
-
-    axiosInstance
-      .get('/api/themes')
-      .then((res) => {
-        if (res.data?.success) setTemplates(res.data.data || []);
-      })
-      .catch(() => {});
+      .finally(() => setLoading(false));
   }, []);
 
   const handleBgImageUpload = async (file: File) => {
@@ -233,6 +231,10 @@ export default function ThemePage() {
         ? { backgroundColor: '#020617' }
         : { backgroundColor: '#f1f5f9' }),
   };
+
+  if (loading) {
+    return <StudioWithPreviewSkeleton />;
+  }
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-8 items-start">

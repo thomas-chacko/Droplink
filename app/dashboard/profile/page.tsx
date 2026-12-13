@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { GRADIENT_PRESETS, resolveGradientCss } from '@/lib/theme-presets';
+import { StudioWithPreviewSkeleton } from '@/components/ui/Skeleton';
 import {
   Camera,
   Check,
@@ -211,11 +212,7 @@ export default function ProfilePage() {
   };
 
   if (fetching) {
-    return (
-      <div className="flex items-center justify-center min-h-[50vh]">
-        <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
-      </div>
-    );
+    return <StudioWithPreviewSkeleton />;
   }
 
   return (

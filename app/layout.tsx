@@ -22,11 +22,19 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL("https://droplink-web.vercel.app"),
   title: {
-    default: "Droplink - Social Links Manager",
+    default: "Droplink - Lifetime Link in Bio & Social Links Manager",
     template: "%s | Droplink",
   },
-  description: "Manage and share all your social links through a single customizable profile. The ultimate link in bio tool.",
-  keywords: ["Droplink", "Link in bio", "Social Links Manager", "Profile Manager", "Social Media Tools"],
+  description: "Create a fast, customizable link-in-bio page with custom image & gradient themes, link scheduling, QR codes, and real-time analytics. Free forever or unlock Lifetime Pro with one payment — no monthly fees.",
+  keywords: [
+    "Droplink",
+    "Link in bio",
+    "Lifetime link in bio",
+    "Linktree alternative",
+    "No monthly fee link in bio",
+    "Social Links Manager",
+    "Creator profile page",
+  ],
   applicationName: "Droplink",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
@@ -50,8 +58,8 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "Droplink - Social Links Manager",
-    description: "Manage and share all your social links through a single customizable profile",
+    title: "Droplink - Lifetime Link in Bio & Social Links Manager",
+    description: "Share all your social links on one customizable page. Pay once for Lifetime Pro — no monthly subscriptions.",
     url: "https://droplink-web.vercel.app/",
     siteName: "Droplink",
     locale: "en_US",

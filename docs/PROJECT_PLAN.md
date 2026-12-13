@@ -1,7 +1,13 @@
 # Droplink - Product Completion Plan
 
-Link-in-bio SaaS (Linktree-style) with a public profile page, user dashboard, admin panel, subscriptions and payments (Razorpay / Stripe).
+Link-in-bio SaaS (Linktree-style) with a public profile page, user dashboard, admin panel, and one-time Lifetime Pro payments (Razorpay / Stripe).
 Live reference: https://droplink-web.vercel.app/
+
+> **Updated 2026-12-13:**
+> - **2-Plan Model (No Monthly Subscriptions):** **Free** ($0 forever, admin-configurable `maxLinks`, default 2) + **Pro Lifetime** (one-time payment: `₹49` in India `IN`, `$1.99` USD globally by default, admin-editable) + one-time Free Trial (`trialDays` admin-configurable).
+> - **Business Tier & Custom Domains Cancelled/Removed:** Business tier (Teams, API keys, White label) and Custom Domains were removed to keep the product fast, simple, and focused on `/[username]`.
+> - **Added Features:** Custom background images (`bgStyle: 'image'`) with overlay & blur sliders, Country/Browser/OS analytics + `/dashboard/activity` infinite scroll, PWA installable app, Mobile & iPad Mini UX (`lg:` drawer), and sitewide SEO + JSON-LD.
+> - **Remaining Phases (8–11):** See [PHASE_TRACKER.md](PHASE_TRACKER.md) for the live checklist (Phase 8: Google OAuth UI & extras; Phase 9: Hardening; Phase 10: One-time Razorpay/Stripe Payments; Phase 11: Go-live).
 
 ---
 

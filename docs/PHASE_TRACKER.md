@@ -8,28 +8,28 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 
 | Item | Value |
 |---|---|
-| Current phase | **Phase 7 - Support, notifications, legal** |
-| Current step | Phase 7 implementation complete; ready for **Phase 8 - Business tier** |
-| Last completed step | Phase 7 - Support, notifications, legal |
-| Payments | Last phase (10); not before Phase 9 |
-| Last updated | 2026-12-12 |
+| Current phase | **Phase 7 complete (+ Post-Phase 7 UX/SEO/Lifetime Pro updates)** |
+| Current step | Ready for **Phase 8 - Auth & Growth Extras** (Business tier removed; 2-plan Free + Pro Lifetime active) |
+| Last completed step | Phase 7 + Pro Lifetime 2-plan migration, Custom Image BG, PWA, Mobile/iPad UX, Sitewide SEO |
+| Payments | Phase 10 (One-time Razorpay INR / Stripe USD checkout); after Phase 9 Hardening |
+| Last updated | 2026-12-13 |
 
 ## Phase overview
 
 | Phase | Name | Status | Progress |
 |---|---|---|---|
 | 0 | Foundation and security fixes | Done | 0A-0D and exit criteria complete |
-| 1 | Auth v2 | Done | Complete (Brevo SMTP verified locally) |
-| 2 | Core creator product | Done | Complete |
-| 3 | Plans, limits, price data | Done | Complete |
-| 4 | Admin panel | Done | Complete |
-| 5 | Analytics | Done | Complete |
-| 6 | Themes, SEO, domains | Done | Complete |
-| 7 | Support, notifications, legal | Done | Complete |
-| 8 | Business tier | Not started | |
-| 9 | Hardening | Not started | |
-| 10 | Payments | Not started | |
-| 11 | Go-live | Not started | |
+| 1 | Auth v2 | Done | Complete (Brevo SMTP verified locally; Google OAuth UI pending) |
+| 2 | Core creator product | Done | Complete (+ Edit Link modal, Activity infinite scroll) |
+| 3 | Plans, limits, price data | Done | Complete (Updated to 2-plan Free + One-Time Pro Lifetime: ₹49 IN / $1.99 USD) |
+| 4 | Admin panel | Done | Complete (+ INR/USD one-time price editor, Contacts/Tickets) |
+| 5 | Analytics | Done | Complete (+ Country, Browser, OS, Most/Latest Clicked, Activity page) |
+| 6 | Themes, SEO | Done | Complete (+ Custom Image BG with overlay/blur, Sitewide SEO & JSON-LD; Custom Domains removed) |
+| 7 | Support, notifications, legal | Done | Complete (+ PWA installable app, Mobile/iPad Mini UX) |
+| 8 | Auth & Growth Extras | Not started | Google OAuth UI & final creator polish (Business tier cancelled) |
+| 9 | Hardening | Not started | Tests, Sentry, `/api/health`, CSP/CSRF, GDPR export |
+| 10 | Payments | Not started | One-time Razorpay (INR) & Stripe (USD) checkout + webhooks |
+| 11 | Go-live | Not started | Live keys, custom domain, SPF/DKIM/DMARC, Search Console, smoke test |
 
 ## Decisions log
 
@@ -43,6 +43,9 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 | 2026-12-10 | The Bearer header is no longer accepted and login/signup no longer return the token in the body. Server-to-server API access arrives later as API keys (Phase 8). |
 | 2026-12-10 | `proxy.ts` only does an optimistic JWT check (no DB). The real role/status check stays in `requireAuth` on every API call. |
 | 2026-12-10 | `/api/auth/me` clears the cookie on 401 and 403, so a deleted or blocked user cannot loop between `proxy.ts` and the dashboard. |
+| 2026-12-12 | Custom Domains module removed cleanly to simplify hosting and focus on core link-in-bio speed. |
+| 2026-12-13 | Switched from 3-tier monthly/yearly plans (Free/Pro/Business) to a **2-plan model**: **Free** + **One-Time Pro Lifetime** (₹49 in India `IN`, $1.99 USD globally; admin-editable). |
+| 2026-12-13 | Added Custom Background Image uploads (`bgStyle: 'image'`) with shadow overlay & blur controls, PWA install support, and `lg:` (`1024px+`) sidebar breakpoint for iPad Mini UX. |
 | 2026-12-10 | The auth store is no longer persisted. `AuthProvider` reloads the user from `/api/auth/me` on each full page load. |
 | 2026-12-10 | Axios redirects to `/login` on 401 only inside `/dashboard` and `/admin`. Before, a wrong password on the login page caused a full reload that wiped the error message. |
 | 2026-12-10 | Local MongoDB maps to host port 27018 because 27017 is used by another local container (`mcp-mongodb`). |
@@ -193,10 +196,10 @@ Notes:
 - [x] `lib/entitlements.ts` (`canCreateLink`, `canUseFeature`, `getLimits`, `enforceDowngradeLimits`)
 - [x] `requirePlan` guard in `lib/auth/guards.ts`
 - [x] Enforce `maxLinks` and other limits in link/settings code paths
-- [x] Downgrade handling, trial logic (`POST /api/billing/start-trial`), trial-expiry cron (`GET /api/cron/trials`)
+- [x] Downgrade handling, trial logic (`POST /api/billing/start-trial`), trial-expiry cron (`GET /api/cron/trials`), plan deactivation (`POST /api/billing/cancel-plan`)
 - [x] `GET /api/billing/plans`, `GET /api/public/plans` (country-based currency)
-- [x] Price rows: USD (default), INR (IN), AED (AE); other countries fall back to USD
-- [x] Pricing page (`/pricing` + `PricingSection`) from API; dashboard usage meter ("X of Y links")
+- [x] 2-plan model: **Free** + **One-Time Pro Lifetime** (`INR` ₹49 for `IN`, `USD` $1.99 default globally; admin-editable)
+- [x] Pricing page (`/pricing` + `PricingSection`) from API; dashboard usage meter ("X of Y links") + `Upgrade Now` CTA
 - [x] `POST /api/admin/users/[id]/grant-plan`
 
 ## Phase 4 - Admin panel
@@ -213,41 +216,44 @@ Notes:
 - [x] `/api/analytics/*` (overview, timeseries, links, referrers, countries, devices, export)
 - [x] Dashboard analytics page (`/dashboard/analytics`) with Recharts charts; retention by plan
 
-## Phase 6 - Themes, SEO, domains
+## Phase 6 - Themes, SEO
 - [x] `/api/themes`, `/api/themes/apply`, `/api/public/themes`, `/api/admin/themes` (+ `scripts/seed-themes.ts`)
-- [x] Custom colors/fonts/backgrounds with live preview (`/dashboard/theme`)
-- [x] Custom domains: `/api/domains*`, DNS TXT verification, host-to-username middleware rewrite (`proxy.ts`) + `/dashboard/domains`, `robots.ts` / `sitemap.ts` updates
+- [x] Custom colors/fonts/gradients/background images with shadow overlay & blur controls and live preview (`/dashboard/theme`)
+- [x] Sitewide SEO: `robots.ts`, `sitemap.ts` (all public pages + active profiles), `Organization` / `WebSite` / `SoftwareApplication` / `FAQPage` / `AboutPage` JSON-LD, enriched `/about` and `/faq`
+- [x] Custom Domains module removed (kept profiles fast and simple at `/[username]`)
 
-## Phase 7 - Support, notifications, legal
+## Phase 7 - Support, notifications, legal & UX
 - [x] `/api/contact`, `/api/report`, `/api/support/tickets*`, `/api/admin/tickets*`
 - [x] `/api/admin/announcements`, `/api/public/announcements` (+ dashboard banners)
 - [x] Email templates (welcome, trial ending in `emails/templates.ts`)
 - [x] Pages: Privacy, Terms, Cookies, About, FAQ, Help, Contact; fixed footer links; dashboard Support & admin Tickets/Announcements UI
+- [x] PWA support (`manifest.webmanifest`, service worker, icons, Install App card in Settings)
+- [x] Mobile & iPad Mini UX overhaul (`lg:` sidebar drawer, loading skeletons, modal link editing, `/dashboard/activity` infinite scroll)
 
-## Phase 8 - Business tier
-- [ ] Teams and invitations
-- [ ] `/api/api-keys`, `/api/v1/*`
-- [ ] White label, API docs page
+## Phase 8 - Auth & Growth Extras (Business tier cancelled)
+- [~] Business tier (Teams, API keys, White label) — **cancelled** in favor of Free + One-Time Pro Lifetime
+- [ ] "Continue with Google" UI button on Login/Signup + `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` configuration
+- [ ] Optional: Dynamic OG image generation per creator profile (`/[username]/opengraph-image`) & comparison/blog SEO landing pages
 
-## Phase 9 - Hardening
-- [ ] Vitest route tests, Playwright E2E
-- [ ] Sentry, structured logging, `GET /api/health`
+## Phase 9 - Hardening (Pre-Payment)
+- [ ] Vitest unit/route tests, Playwright E2E
+- [ ] Sentry error tracking, structured logging, `GET /api/health`
 - [ ] Security headers/CSP, CSRF checks, rate-limit audit
 - [ ] GDPR export/delete (`GET /api/me/export`)
 - [ ] Indexes review, public page caching, backups, `npm audit`, staging env
 
-## Phase 10 - Payments
-- [~] Provider routing decided (INR -> Razorpay, other currencies -> Stripe); tax decision open
-- [ ] `PaymentProvider` abstraction (Razorpay, Stripe)
-- [ ] `/api/billing/*` (checkout, verify, portal, change-plan, cancel, resume, coupon, invoices, start-trial)
-- [ ] `/api/webhooks/razorpay`, `/api/webhooks/stripe`, `/api/cron/subscriptions`
-- [ ] Admin: subscriptions, payments, refunds, coupons, webhook inspector
-- [ ] Billing page; replace "coming soon" upgrade buttons
+## Phase 10 - Payments (One-Time Lifetime Pro)
+- [~] Provider routing decided (`INR` -> Razorpay, `USD` / rest of world -> Stripe; one-time payment model)
+- [ ] `PaymentProvider` abstraction (`lib/payments/{razorpay,stripe}.ts`)
+- [ ] `/api/billing/checkout`, `/api/billing/verify` (one-time order/session verification)
+- [ ] `/api/webhooks/razorpay`, `/api/webhooks/stripe`
+- [ ] Admin: payments log, refunds, webhook inspector
+- [ ] Connect Pricing & Dashboard `Upgrade Now` buttons to live checkout flow
 
 ## Phase 11 - Go-live
-- [ ] Live keys and webhooks, production env, own domain and cookie domain
-- [ ] Email domain (SPF/DKIM/DMARC), monitoring, backup test
-- [ ] Smoke test with a real small payment and refund
+- [ ] Live Razorpay/Stripe keys and webhooks, production env on Vercel, own custom domain and cookie domain
+- [ ] Email domain (SPF/DKIM/DMARC), Google Search Console `sitemap.xml` submission, monitoring, backup test
+- [ ] Smoke test with a real small one-time payment and refund
 
 ---
 
@@ -312,3 +318,4 @@ Total handlers: 15 existing, about 108 new planned. New handlers are marked per 
 | 2026-12-12 | 5 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |
 | 2026-12-12 | 6 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |
 | 2026-12-12 | 7 | `npx next typegen`, `npm run typecheck`, `npm run lint` | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |
+| 2026-12-13 | Post-7 | `npm run typecheck`, `npm run lint` after Lifetime Pro, Image BG, PWA, Mobile/iPad UX & SEO | Exit 0 across all checks (0 TS errors, 0 ESLint problems) |

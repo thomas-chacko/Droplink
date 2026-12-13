@@ -20,12 +20,15 @@ export async function GET(request: NextRequest) {
             LinkModel.countDocuments({ userId: user._id, isArchived: { $ne: true } }),
         ]);
 
+        const effectivePlan = getEffectivePlanKey(user);
+
         return NextResponse.json({
             success: true,
             message: "Session is valid",
             user: {
                 ...toAuthUser(user),
-                plan: getEffectivePlanKey(user),
+                plan: effectivePlan,
+                isPremium: effectivePlan !== "free",
                 trialEndsAt: user.trialEndsAt ?? null,
                 planExpiresAt: user.planExpiresAt ?? null,
                 limits,

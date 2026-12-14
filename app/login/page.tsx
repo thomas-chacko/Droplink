@@ -10,6 +10,8 @@ import type { ApiErrorLike } from '@/types/api-error';
 
 const OAUTH_ERRORS: Record<string, string> = {
   google_not_configured: 'Google sign-in is not configured on this server.',
+  google_disabled: 'Google sign-in is currently disabled by the administrator.',
+  signups_disabled: 'New registrations are temporarily disabled.',
   oauth_failed: 'Google sign-in failed. Please try again.',
   oauth_unverified_email: 'Your Google email address must be verified.',
   account_blocked: 'Your account is not allowed to access this service.',

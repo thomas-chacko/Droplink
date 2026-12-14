@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { requireAuth } from "@/lib/auth/guards";
 import { clearAuthCookies } from "@/lib/auth/session";
 import { conflict, forbidden, handleError, notFound } from "@/lib/errors";
+import { getPlatformSettings, isExtraReservedUsername } from "@/lib/platform-settings";
 import { ok } from "@/lib/response";
 import { parseBody } from "@/lib/validators/common";
 import { updateUserSchema } from "@/lib/validators/user";
@@ -41,6 +42,10 @@ export async function PUT(request: NextRequest) {
         }
 
         if (data.username && data.username !== existingUser.username) {
+            const platform = await getPlatformSettings();
+            if (isExtraReservedUsername(data.username, platform.reservedUsernames)) {
+                throw conflict("This username is reserved", "USERNAME_RESERVED");
+            }
             const taken = await UserModel.exists({
                 username: data.username,
                 _id: { $ne: auth.userId },

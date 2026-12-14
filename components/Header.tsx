@@ -9,12 +9,27 @@ import { useAuthStore } from '@/store/useAuthStore';
 export default function Header() {
   const { isAuthenticated } = useAuthStore();
   const [scrolled, setScrolled] = useState(false);
+  const [maintenanceBanner, setMaintenanceBanner] = useState<string | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    fetch('/api/public/settings', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.success && json.data?.maintenanceMode) {
+          setMaintenanceBanner(
+            json.data.maintenanceMessage ||
+              'We are performing scheduled maintenance. Please check back shortly.'
+          );
+        }
+      })
+      .catch(() => {});
   }, []);
 
   return (
@@ -25,6 +40,11 @@ export default function Header() {
           : 'bg-transparent border-b border-transparent'
       }`}
     >
+      {maintenanceBanner && (
+        <div className="bg-amber-500/15 border-b border-amber-500/30 px-4 py-2 text-center text-xs sm:text-sm text-amber-200 font-medium">
+          {maintenanceBanner}
+        </div>
+      )}
       <div className="container mx-auto px-4 sm:px-6 lg:px-12 py-3.5 sm:py-4 flex justify-between items-center gap-3">
         <Link href="/" className="flex items-center shrink-0">
           <div className="h-9 sm:h-11 flex items-center">

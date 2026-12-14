@@ -18,8 +18,13 @@ export default function AdminSettingsPage() {
   const { addToast } = useToastStore();
 
   const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [maintenanceMessage, setMaintenanceMessage] = useState(
+    'We are performing scheduled maintenance. Please check back shortly.'
+  );
   const [signupsEnabled, setSignupsEnabled] = useState(true);
-  const [defaultTrialDays, setDefaultTrialDays] = useState(14);
+  const [googleLoginEnabled, setGoogleLoginEnabled] = useState(true);
+  const [defaultTrialDays, setDefaultTrialDays] = useState(7);
+  const [supportEmail, setSupportEmail] = useState('');
   const [reservedText, setReservedText] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -32,8 +37,13 @@ export default function AdminSettingsPage() {
       if (res.data?.success) {
         const s = res.data.data;
         setMaintenanceMode(Boolean(s.maintenanceMode));
+        setMaintenanceMessage(
+          s.maintenanceMessage || 'We are performing scheduled maintenance. Please check back shortly.'
+        );
         setSignupsEnabled(s.signupsEnabled !== false);
-        setDefaultTrialDays(Number(s.defaultTrialDays ?? 14));
+        setGoogleLoginEnabled(s.googleLoginEnabled !== false);
+        setDefaultTrialDays(Number(s.defaultTrialDays ?? 7));
+        setSupportEmail(s.supportEmail || '');
         setReservedText((s.reservedUsernames || []).join(', '));
       }
     });
@@ -53,16 +63,20 @@ export default function AdminSettingsPage() {
     try {
       await axiosInstance.put('/api/admin/settings', {
         maintenanceMode,
+        maintenanceMessage,
         signupsEnabled,
+        googleLoginEnabled,
         defaultTrialDays,
+        supportEmail: supportEmail.trim(),
         reservedUsernames: reservedText
           .split(',')
           .map((s) => s.trim().toLowerCase())
           .filter(Boolean),
       });
       addToast('Platform settings saved', 'success');
-    } catch {
-      addToast('Failed to save settings', 'error');
+    } catch (err) {
+      const apiErr = err as ApiErrorLike;
+      addToast(apiErr.response?.data?.message || 'Failed to save settings', 'error');
     } finally {
       setSaving(false);
     }
@@ -88,45 +102,105 @@ export default function AdminSettingsPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-bold text-white">Platform Settings</h1>
-        <p className="text-sm text-slate-400">Global toggles and admin management</p>
+        <p className="text-sm text-slate-400">
+          Global platform controls, authentication toggles, and admin management
+        </p>
       </div>
 
-      <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-6 space-y-5">
-        <label className="flex items-center justify-between cursor-pointer">
-          <div>
-            <p className="text-sm font-medium text-white">Maintenance Mode</p>
-            <p className="text-xs text-slate-400">Temporarily show maintenance notice to visitors</p>
-          </div>
-          <input
-            type="checkbox"
-            checked={maintenanceMode}
-            onChange={(e) => setMaintenanceMode(e.target.checked)}
-          />
-        </label>
+      <div className="bg-[#111318] border border-white/[0.08] rounded-xl p-6 space-y-6">
+        <div className="space-y-4">
+          <label className="flex items-center justify-between gap-4 cursor-pointer">
+            <div>
+              <p className="text-sm font-medium text-white">Maintenance Mode</p>
+              <p className="text-xs text-slate-400">
+                Displays a live maintenance notice banner across public pages
+              </p>
+            </div>
+            <input
+              type="checkbox"
+              checked={maintenanceMode}
+              onChange={(e) => setMaintenanceMode(e.target.checked)}
+              className="w-4 h-4 accent-blue-600"
+            />
+          </label>
 
-        <label className="flex items-center justify-between cursor-pointer">
+          {maintenanceMode && (
+            <div>
+              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                Maintenance Banner Message
+              </label>
+              <input
+                type="text"
+                value={maintenanceMessage}
+                onChange={(e) => setMaintenanceMessage(e.target.value)}
+                maxLength={300}
+                className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+              />
+            </div>
+          )}
+        </div>
+
+        <label className="flex items-center justify-between gap-4 cursor-pointer">
           <div>
             <p className="text-sm font-medium text-white">Signups Enabled</p>
-            <p className="text-xs text-slate-400">Allow new creators to register</p>
+            <p className="text-xs text-slate-400">
+              Allow new creators to register via email or Google OAuth
+            </p>
           </div>
           <input
             type="checkbox"
             checked={signupsEnabled}
             onChange={(e) => setSignupsEnabled(e.target.checked)}
+            className="w-4 h-4 accent-blue-600"
           />
         </label>
 
-        <div>
-          <label className="block text-sm font-medium text-white mb-1">Default Trial Days</label>
-          <p className="text-xs text-slate-400 mb-2">
-            Number of free trial days applied to Pro &amp; Business plans across Pricing and Dashboard.
-          </p>
+        <label className="flex items-center justify-between gap-4 cursor-pointer">
+          <div>
+            <p className="text-sm font-medium text-white">Google Sign-In Enabled</p>
+            <p className="text-xs text-slate-400">
+              Show and allow &ldquo;Continue with Google&rdquo; on Login &amp; Signup
+            </p>
+          </div>
           <input
-            type="number"
-            value={defaultTrialDays}
-            onChange={(e) => setDefaultTrialDays(Number(e.target.value) || 0)}
-            className="w-40 px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+            type="checkbox"
+            checked={googleLoginEnabled}
+            onChange={(e) => setGoogleLoginEnabled(e.target.checked)}
+            className="w-4 h-4 accent-blue-600"
           />
+        </label>
+
+        <div className="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-white mb-1">Default Trial Days</label>
+            <p className="text-xs text-slate-400 mb-2">
+              Free trial length synced to the Pro Lifetime plan (0 = disable trial).
+            </p>
+            <input
+              type="number"
+              min={0}
+              max={90}
+              value={defaultTrialDays}
+              onChange={(e) => setDefaultTrialDays(Number(e.target.value) || 0)}
+              className="w-40 px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-white mb-1">
+              Public Support Email
+            </label>
+            <p className="text-xs text-slate-400 mb-2">
+              Optional email shown on the Contact page for direct inquiries.
+            </p>
+            <input
+              type="email"
+              value={supportEmail}
+              onChange={(e) => setSupportEmail(e.target.value)}
+              placeholder="support@droplink.com"
+              className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+            />
+          </div>
         </div>
 
         <div>
@@ -134,7 +208,7 @@ export default function AdminSettingsPage() {
             Extra Reserved Usernames
           </label>
           <p className="text-xs text-slate-400 mb-2">
-            Comma-separated usernames blocked from signup (e.g. brand names or internal routes).
+            Comma-separated usernames blocked from signup, profile updates, and Google auto-handles.
           </p>
           <textarea
             rows={3}
@@ -149,14 +223,14 @@ export default function AdminSettingsPage() {
           type="button"
           onClick={handleSaveSettings}
           disabled={saving}
-          className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-lg disabled:opacity-50"
+          className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-lg disabled:opacity-50 transition"
         >
           {saving ? 'Saving...' : 'Save Settings'}
         </button>
       </div>
 
       {user?.role === 'superadmin' && (
-        <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-6 space-y-4">
+        <div className="bg-[#111318] border border-white/[0.08] rounded-xl p-6 space-y-4">
           <div>
             <h2 className="text-lg font-semibold text-white">Admin Management (Superadmin)</h2>
             <p className="text-xs text-slate-400 mt-0.5">
@@ -190,7 +264,7 @@ export default function AdminSettingsPage() {
             <button
               type="button"
               onClick={handleManageAdmin}
-              className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold rounded-lg"
+              className="px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold rounded-lg transition"
             >
               Update Role
             </button>

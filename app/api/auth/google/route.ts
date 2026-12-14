@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { env } from "@/lib/env";
+import { getPlatformSettings } from "@/lib/platform-settings";
 
 const OAUTH_STATE_COOKIE = "droplink_oauth_state";
 
@@ -18,6 +19,11 @@ export async function GET(request: NextRequest) {
 
     if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
         return NextResponse.redirect(new URL("/login?error=google_not_configured", origin));
+    }
+
+    const platform = await getPlatformSettings();
+    if (!platform.googleLoginEnabled) {
+        return NextResponse.redirect(new URL("/login?error=google_disabled", origin));
     }
 
     const state = crypto.randomBytes(24).toString("hex");

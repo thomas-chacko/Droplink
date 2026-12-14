@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { verificationCodeEmail } from "@/emails/templates";
 import { hashPassword } from "@/lib/bcrypt";
 import { sendEmail } from "@/lib/email";
-import { conflict, handleError } from "@/lib/errors";
+import { conflict, forbidden, handleError } from "@/lib/errors";
+import { getPlatformSettings, isExtraReservedUsername } from "@/lib/platform-settings";
 import { setAuthCookies } from "@/lib/auth/session";
 import { createEmailVerificationCode, issueSessionTokens } from "@/lib/auth/tokens";
 import { enforceRateLimit, getClientIp } from "@/lib/rate-limit";
@@ -22,6 +23,14 @@ export async function POST(req: Request) {
 
         const { username, email, password } = await parseBody(req, signupSchema);
         await connectDB();
+
+        const platform = await getPlatformSettings();
+        if (!platform.signupsEnabled) {
+            throw forbidden("New registrations are temporarily disabled", "SIGNUPS_DISABLED");
+        }
+        if (isExtraReservedUsername(username, platform.reservedUsernames)) {
+            throw conflict("This username is reserved", "USERNAME_RESERVED");
+        }
 
         // One generic message, so the response does not reveal which field is taken.
         const existingUser = await UserModel.exists({ $or: [{ email }, { username }] });

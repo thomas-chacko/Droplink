@@ -5,6 +5,7 @@ import { isBlocked } from "@/lib/auth/guards";
 import { setAuthCookies } from "@/lib/auth/session";
 import { issueSessionTokens } from "@/lib/auth/tokens";
 import { env } from "@/lib/env";
+import { getPlatformSettings, isExtraReservedUsername } from "@/lib/platform-settings";
 import connectDB from "@/server/db/connection";
 import UserModel from "@/server/models/User";
 
@@ -33,11 +34,11 @@ function redirectWithError(code: string, origin: string) {
     return response;
 }
 
-async function generateUniqueUsername(email: string): Promise<string> {
+async function generateUniqueUsername(email: string, extraReserved: string[]): Promise<string> {
     const rawPrefix = email.split("@")[0]?.toLowerCase().replace(/[^a-z0-9_]/g, "") ?? "user";
     const base = rawPrefix.length >= 3 ? rawPrefix.slice(0, 22) : `${rawPrefix}user`.slice(0, 22);
 
-    if (!RESERVED_USERNAMES.has(base)) {
+    if (!RESERVED_USERNAMES.has(base) && !isExtraReservedUsername(base, extraReserved)) {
         const exists = await UserModel.exists({ username: base });
         if (!exists) return base;
     }
@@ -45,7 +46,7 @@ async function generateUniqueUsername(email: string): Promise<string> {
     for (let i = 0; i < 10; i++) {
         const suffix = crypto.randomInt(1000, 9999).toString();
         const candidate = `${base}_${suffix}`.slice(0, 30);
-        if (!RESERVED_USERNAMES.has(candidate)) {
+        if (!RESERVED_USERNAMES.has(candidate) && !isExtraReservedUsername(candidate, extraReserved)) {
             const exists = await UserModel.exists({ username: candidate });
             if (!exists) return candidate;
         }
@@ -107,6 +108,11 @@ export async function GET(request: NextRequest) {
         }
 
         await connectDB();
+        const platform = await getPlatformSettings();
+        if (!platform.googleLoginEnabled) {
+            return redirectWithError("google_disabled", origin);
+        }
+
         const email = profile.email.toLowerCase();
 
         let user = await UserModel.findOne({ $or: [{ googleId: profile.id }, { email }] });
@@ -129,7 +135,10 @@ export async function GET(request: NextRequest) {
                 }
             );
         } else {
-            const username = await generateUniqueUsername(email);
+            if (!platform.signupsEnabled) {
+                return redirectWithError("signups_disabled", origin);
+            }
+            const username = await generateUniqueUsername(email, platform.reservedUsernames);
             user = await UserModel.create({
                 username,
                 email,

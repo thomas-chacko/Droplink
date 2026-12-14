@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Clock, HelpCircle, ShieldCheck } from 'lucide-react';
+import { Clock, HelpCircle, Mail, ShieldCheck } from 'lucide-react';
 import ContactForm from '@/components/ContactForm';
 import PublicPageShell from '@/components/PublicPageShell';
+import { getPlatformSettings } from '@/lib/platform-settings';
 
 export const metadata: Metadata = {
   title: 'Contact Droplink Support',
@@ -18,7 +19,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ContactPage() {
+export const dynamic = 'force-dynamic';
+
+export default async function ContactPage() {
+  const settings = await getPlatformSettings().catch(() => null);
+
   return (
     <PublicPageShell
       title="Contact Us"
@@ -65,6 +70,20 @@ export default function ContactPage() {
               </p>
             </div>
           </div>
+          {settings?.supportEmail && (
+            <div className="flex items-start gap-3">
+              <Mail className="w-5 h-5 text-yellow-400 shrink-0 mt-0.5" />
+              <div className="min-w-0">
+                <h2 className="font-semibold text-white">Direct Email</h2>
+                <a
+                  href={`mailto:${settings.supportEmail}`}
+                  className="text-yellow-300 underline hover:text-yellow-200 break-all"
+                >
+                  {settings.supportEmail}
+                </a>
+              </div>
+            </div>
+          )}
         </aside>
       </div>
     </PublicPageShell>

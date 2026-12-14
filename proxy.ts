@@ -4,9 +4,39 @@ import { ADMIN_ROLES } from "@/constants/enums";
 import { REFRESH_COOKIE, SESSION_COOKIE } from "@/lib/auth/session";
 import { verifyAccessToken, verifyRefreshToken } from "@/lib/jwt";
 
-// Optimistic check on the JWT only (no DB).
+const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+// Optimistic check on the JWT only (no DB), plus same-origin CSRF check on mutating API routes.
 export async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
+
+    if (pathname.startsWith("/api/")) {
+        if (
+            MUTATING_METHODS.has(request.method) &&
+            !pathname.startsWith("/api/webhooks/") &&
+            !pathname.startsWith("/api/cron/")
+        ) {
+            const origin = request.headers.get("origin");
+            const host = request.headers.get("host");
+            if (origin && host) {
+                try {
+                    const originHost = new URL(origin).host;
+                    if (originHost !== host) {
+                        return NextResponse.json(
+                            { success: false, message: "Cross-origin request blocked", code: "CSRF_FORBIDDEN" },
+                            { status: 403 }
+                        );
+                    }
+                } catch {
+                    return NextResponse.json(
+                        { success: false, message: "Invalid Origin header", code: "CSRF_FORBIDDEN" },
+                        { status: 403 }
+                    );
+                }
+            }
+        }
+        return NextResponse.next();
+    }
 
     if (pathname === "/") {
         return NextResponse.next();
@@ -36,5 +66,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ["/", "/dashboard/:path*", "/admin/:path*", "/login", "/signup"],
+    matcher: ["/", "/dashboard/:path*", "/admin/:path*", "/login", "/signup", "/api/:path*"],
 };

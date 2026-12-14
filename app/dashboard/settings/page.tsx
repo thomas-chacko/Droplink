@@ -673,6 +673,28 @@ export default function SettingsPage() {
         </div>
       )}
 
+      {/* Data & Privacy Export (GDPR) */}
+      <div className="bg-[#111318]/50 backdrop-blur-sm rounded-xl border border-white/5 overflow-hidden">
+        <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium text-white mb-1">Export Your Data</p>
+            <p className="text-xs text-slate-400">
+              Download a JSON copy of your profile, links, active sessions, and support tickets.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              window.location.href = '/api/me/export';
+            }}
+            className="w-full sm:w-auto px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 text-white text-sm font-medium rounded-lg transition inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+          >
+            <Download className="w-4 h-4" />
+            Download JSON
+          </button>
+        </div>
+      </div>
+
       {/* Danger Zone */}
       <div className="bg-red-500/5 backdrop-blur-sm rounded-xl border border-red-500/20 overflow-hidden">
         <div className="p-4 sm:p-6 border-b border-red-500/20">

@@ -18,8 +18,17 @@ interface GoogleUserInfo {
     picture?: string;
 }
 
-function redirectWithError(code: string) {
-    const response = NextResponse.redirect(new URL(`/login?error=${encodeURIComponent(code)}`, env.NEXT_PUBLIC_APP_URL));
+function getRequestOrigin(request: NextRequest): string {
+    const forwardedHost = request.headers.get("x-forwarded-host");
+    const forwardedProto = request.headers.get("x-forwarded-proto") || "https";
+    if (forwardedHost) {
+        return `${forwardedProto}://${forwardedHost}`;
+    }
+    return request.nextUrl.origin || env.NEXT_PUBLIC_APP_URL;
+}
+
+function redirectWithError(code: string, origin: string) {
+    const response = NextResponse.redirect(new URL(`/login?error=${encodeURIComponent(code)}`, origin));
     response.cookies.set(OAUTH_STATE_COOKIE, "", { path: "/", maxAge: 0 });
     return response;
 }
@@ -46,8 +55,10 @@ async function generateUniqueUsername(email: string): Promise<string> {
 }
 
 export async function GET(request: NextRequest) {
+    const origin = getRequestOrigin(request);
+
     if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
-        return redirectWithError("google_not_configured");
+        return redirectWithError("google_not_configured", origin);
     }
 
     const { searchParams } = request.nextUrl;
@@ -57,7 +68,7 @@ export async function GET(request: NextRequest) {
     const storedState = request.cookies.get(OAUTH_STATE_COOKIE)?.value;
 
     if (oauthError || !code || !state || !storedState || state !== storedState) {
-        return redirectWithError("oauth_failed");
+        return redirectWithError("oauth_failed", origin);
     }
 
     try {
@@ -68,18 +79,18 @@ export async function GET(request: NextRequest) {
                 code,
                 client_id: env.GOOGLE_CLIENT_ID,
                 client_secret: env.GOOGLE_CLIENT_SECRET,
-                redirect_uri: `${env.NEXT_PUBLIC_APP_URL}/api/auth/google/callback`,
+                redirect_uri: `${origin}/api/auth/google/callback`,
                 grant_type: "authorization_code",
             }),
         });
 
         if (!tokenRes.ok) {
-            return redirectWithError("oauth_failed");
+            return redirectWithError("oauth_failed", origin);
         }
 
         const tokenData = (await tokenRes.json()) as { access_token?: string };
         if (!tokenData.access_token) {
-            return redirectWithError("oauth_failed");
+            return redirectWithError("oauth_failed", origin);
         }
 
         const profileRes = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
@@ -87,12 +98,12 @@ export async function GET(request: NextRequest) {
         });
 
         if (!profileRes.ok) {
-            return redirectWithError("oauth_failed");
+            return redirectWithError("oauth_failed", origin);
         }
 
         const profile = (await profileRes.json()) as GoogleUserInfo;
         if (!profile.id || !profile.email || !profile.verified_email) {
-            return redirectWithError("oauth_unverified_email");
+            return redirectWithError("oauth_unverified_email", origin);
         }
 
         await connectDB();
@@ -102,7 +113,7 @@ export async function GET(request: NextRequest) {
 
         if (user) {
             if (user.deletedAt || isBlocked(user.status)) {
-                return redirectWithError("account_blocked");
+                return redirectWithError("account_blocked", origin);
             }
 
             const now = new Date();
@@ -134,11 +145,11 @@ export async function GET(request: NextRequest) {
         }
 
         const { accessToken, refreshToken } = await issueSessionTokens(user, request);
-        const response = NextResponse.redirect(new URL("/dashboard", env.NEXT_PUBLIC_APP_URL));
+        const response = NextResponse.redirect(new URL("/dashboard", origin));
         response.cookies.set(OAUTH_STATE_COOKIE, "", { path: "/", maxAge: 0 });
         return setAuthCookies(response, accessToken, refreshToken);
     } catch (error) {
         console.error("Google OAuth callback error:", error);
-        return redirectWithError("oauth_failed");
+        return redirectWithError("oauth_failed", origin);
     }
 }

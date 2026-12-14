@@ -1,18 +1,29 @@
 import crypto from "crypto";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { env } from "@/lib/env";
 
 const OAUTH_STATE_COOKIE = "droplink_oauth_state";
 
-export async function GET() {
+function getRequestOrigin(request: NextRequest): string {
+    const forwardedHost = request.headers.get("x-forwarded-host");
+    const forwardedProto = request.headers.get("x-forwarded-proto") || "https";
+    if (forwardedHost) {
+        return `${forwardedProto}://${forwardedHost}`;
+    }
+    return request.nextUrl.origin || env.NEXT_PUBLIC_APP_URL;
+}
+
+export async function GET(request: NextRequest) {
+    const origin = getRequestOrigin(request);
+
     if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) {
-        return NextResponse.redirect(new URL("/login?error=google_not_configured", env.NEXT_PUBLIC_APP_URL));
+        return NextResponse.redirect(new URL("/login?error=google_not_configured", origin));
     }
 
     const state = crypto.randomBytes(24).toString("hex");
     const params = new URLSearchParams({
         client_id: env.GOOGLE_CLIENT_ID,
-        redirect_uri: `${env.NEXT_PUBLIC_APP_URL}/api/auth/google/callback`,
+        redirect_uri: `${origin}/api/auth/google/callback`,
         response_type: "code",
         scope: "openid email profile",
         state,

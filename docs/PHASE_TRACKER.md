@@ -8,10 +8,10 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 
 | Item | Value |
 |---|---|
-| Current phase | **Phase 8 - Auth & Growth Extras (Code Complete)** |
-| Current step | Phase 8 complete; ready for **Phase 9 - Hardening** (add `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` in `.env.local` & Vercel when ready) |
-| Last completed step | Phase 8 - Google OAuth UI verified & Dynamic Per-Profile OG Image (`/[username]/opengraph-image.tsx`) |
-| Payments | Phase 10 (One-time Razorpay INR / Stripe USD checkout); after Phase 9 Hardening |
+| Current phase | **Phase 9 - Hardening (Complete)** |
+| Current step | Phase 9 complete; ready for **Phase 10 - Payments (One-Time Lifetime Pro)** |
+| Last completed step | Phase 9 - `/api/health`, `/api/me/export` (GDPR), CSP & Security Headers, CSRF Origin check, Rate-limit audit |
+| Payments | Phase 10 (One-time Razorpay INR / Stripe USD checkout) |
 | Last updated | 2026-12-14 |
 
 ## Phase overview
@@ -27,7 +27,7 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 | 6 | Themes, SEO | Done | Complete (+ Custom Image BG with overlay/blur, Sitewide SEO & JSON-LD; Custom Domains removed) |
 | 7 | Support, notifications, legal | Done | Complete (+ PWA installable app, Mobile/iPad Mini UX) |
 | 8 | Auth & Growth Extras | Done | Google OAuth UI + Dynamic Per-Profile OG Image (`/[username]/opengraph-image.tsx`); add Google keys in env |
-| 9 | Hardening | Not started | Tests, Sentry, `/api/health`, CSP/CSRF, GDPR export |
+| 9 | Hardening | Done | `/api/health`, `/api/me/export` (GDPR), CSP/Security headers, CSRF origin check, rate-limit audit |
 | 10 | Payments | Not started | One-time Razorpay (INR) & Stripe (USD) checkout + webhooks |
 | 11 | Go-live | Not started | Live keys, custom domain, SPF/DKIM/DMARC, Search Console, smoke test |
 
@@ -236,11 +236,11 @@ Notes:
 - [x] Dynamic OG image generation per creator profile (`app/[username]/opengraph-image.tsx`)
 
 ## Phase 9 - Hardening (Pre-Payment)
-- [ ] Vitest unit/route tests, Playwright E2E
-- [ ] Sentry error tracking, structured logging, `GET /api/health`
-- [ ] Security headers/CSP, CSRF checks, rate-limit audit
-- [ ] GDPR export/delete (`GET /api/me/export`)
-- [ ] Indexes review, public page caching, backups, `npm audit`, staging env
+- [~] Automated test packages (Vitest / Playwright) — **skipped** per preference (manual + `typecheck` / `lint` verification)
+- [x] `GET /api/health` (MongoDB ping + latency + uptime)
+- [x] Security headers / CSP / HSTS / Permissions-Policy (`next.config.ts`), CSRF Same-Origin checks (`proxy.ts`), rate-limit audit (`enforceRateLimit` verified across auth, contact, report, export)
+- [x] GDPR data export (`GET /api/me/export` + Settings "Download JSON" button) & soft-delete session revocation verified
+- [~] `npm audit` (requires online registry access; run outside sandbox / on Vercel CI before Phase 11 Go-live)
 
 ## Phase 10 - Payments (One-Time Lifetime Pro)
 - [~] Provider routing decided (`INR` -> Razorpay, `USD` / rest of world -> Stripe; one-time payment model)

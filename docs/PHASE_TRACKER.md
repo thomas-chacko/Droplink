@@ -8,11 +8,11 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 
 | Item | Value |
 |---|---|
-| Current phase | **Phase 7 complete (+ Post-Phase 7 UX/SEO/Lifetime Pro updates)** |
-| Current step | Ready for **Phase 8 - Auth & Growth Extras** (Business tier removed; 2-plan Free + Pro Lifetime active) |
-| Last completed step | Phase 7 + Pro Lifetime 2-plan migration, Custom Image BG, PWA, Mobile/iPad UX, Sitewide SEO |
+| Current phase | **Phase 8 - Auth & Growth Extras (Code Complete)** |
+| Current step | Phase 8 complete; ready for **Phase 9 - Hardening** (add `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` in `.env.local` & Vercel when ready) |
+| Last completed step | Phase 8 - Google OAuth UI verified & Dynamic Per-Profile OG Image (`/[username]/opengraph-image.tsx`) |
 | Payments | Phase 10 (One-time Razorpay INR / Stripe USD checkout); after Phase 9 Hardening |
-| Last updated | 2026-12-13 |
+| Last updated | 2026-12-14 |
 
 ## Phase overview
 
@@ -26,7 +26,7 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 | 5 | Analytics | Done | Complete (+ Country, Browser, OS, Most/Latest Clicked, Activity page) |
 | 6 | Themes, SEO | Done | Complete (+ Custom Image BG with overlay/blur, Sitewide SEO & JSON-LD; Custom Domains removed) |
 | 7 | Support, notifications, legal | Done | Complete (+ PWA installable app, Mobile/iPad Mini UX) |
-| 8 | Auth & Growth Extras | Not started | Google OAuth UI & final creator polish (Business tier cancelled) |
+| 8 | Auth & Growth Extras | Done | Google OAuth UI + Dynamic Per-Profile OG Image (`/[username]/opengraph-image.tsx`); add Google keys in env |
 | 9 | Hardening | Not started | Tests, Sentry, `/api/health`, CSP/CSRF, GDPR export |
 | 10 | Payments | Not started | One-time Razorpay (INR) & Stripe (USD) checkout + webhooks |
 | 11 | Go-live | Not started | Live keys, custom domain, SPF/DKIM/DMARC, Search Console, smoke test |
@@ -232,8 +232,8 @@ Notes:
 
 ## Phase 8 - Auth & Growth Extras (Business tier cancelled)
 - [~] Business tier (Teams, API keys, White label) — **cancelled** in favor of Free + One-Time Pro Lifetime
-- [ ] "Continue with Google" UI button on Login/Signup + `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` configuration
-- [ ] Optional: Dynamic OG image generation per creator profile (`/[username]/opengraph-image`) & comparison/blog SEO landing pages
+- [x] "Continue with Google" UI button on Login/Signup + OAuth error handling (backend ready; owner to add `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET` in env)
+- [x] Dynamic OG image generation per creator profile (`app/[username]/opengraph-image.tsx`)
 
 ## Phase 9 - Hardening (Pre-Payment)
 - [ ] Vitest unit/route tests, Playwright E2E

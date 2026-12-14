@@ -83,7 +83,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     (user.name ? `${user.name} (@${user.username}) | Droplink` : `@${user.username} | Droplink`);
   const description =
     user.settings?.seoDescription || user.bio || `Check out @${user.username}'s links on Droplink.`;
-  const ogImage = user.settings?.ogImage || user.avatar || '/images/og-image.png';
+  const customOgImage = user.settings?.ogImage;
 
   return {
     title,
@@ -91,14 +91,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: {
       title,
       description,
-      images: [ogImage],
+      ...(customOgImage ? { images: [customOgImage] } : {}),
       type: 'profile',
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [ogImage],
+      ...(customOgImage ? { images: [customOgImage] } : {}),
     },
   };
 }

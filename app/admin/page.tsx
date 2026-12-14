@@ -2,9 +2,19 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { Users, UserPlus, CreditCard, DollarSign, Link2, Flag } from 'lucide-react';
 import axiosInstance from '@/axios/config';
 import { AdminOverviewSkeleton } from '@/components/ui/Skeleton';
+import { formatDateDDMMYYYY } from '@/lib/date';
 
 interface AdminStats {
   totalUsers: number;
@@ -45,8 +55,6 @@ export default function AdminHomePage() {
   if (loading) {
     return <AdminOverviewSkeleton />;
   }
-
-  const maxSignup = Math.max(1, ...signups.map((s) => s.count));
 
   return (
     <div className="space-y-8">
@@ -124,20 +132,46 @@ export default function AdminHomePage() {
 
       {/* Signups Timeseries */}
       <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-6">
-        <h2 className="text-lg font-semibold text-white mb-4">Signups (Last 30 Days)</h2>
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <h2 className="text-lg font-semibold text-white">Signups (Last 30 Days)</h2>
+          <span className="text-xs text-slate-400">
+            {signups.reduce((sum, p) => sum + p.count, 0)} total
+          </span>
+        </div>
         {signups.length === 0 ? (
           <p className="text-sm text-slate-400">No signups recorded in the last 30 days.</p>
         ) : (
-          <div className="flex items-end gap-1.5 h-36 pt-4">
-            {signups.map((point) => (
-              <div key={point.date} className="flex-1 flex flex-col items-center gap-1 group">
-                <div
-                  className="w-full bg-blue-500/80 hover:bg-blue-400 rounded-t transition-all min-h-[4px]"
-                  style={{ height: `${Math.max(6, Math.round((point.count / maxSignup) * 100))}%` }}
-                  title={`${point.date}: ${point.count} signups`}
+          <div className="h-56 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={signups}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+                <XAxis
+                  dataKey="date"
+                  stroke="#71717a"
+                  fontSize={11}
+                  tickFormatter={(v) => formatDateDDMMYYYY(String(v))}
                 />
-              </div>
-            ))}
+                <YAxis stroke="#71717a" fontSize={11} allowDecimals={false} />
+                <Tooltip
+                  labelFormatter={(label) => formatDateDDMMYYYY(String(label))}
+                  contentStyle={{
+                    backgroundColor: '#111318',
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    borderRadius: '0.75rem',
+                    color: '#fff',
+                    fontSize: '12px',
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="count"
+                  name="Signups"
+                  stroke="#3b82f6"
+                  fill="#3b82f6"
+                  fillOpacity={0.22}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
           </div>
         )}
       </div>

@@ -32,10 +32,18 @@ export async function GET(request: NextRequest) {
             { $sort: { _id: 1 } },
         ]);
 
+        const byDate = new Map(signups.map((item) => [item._id, item.count]));
+        const series: Array<{ date: string; count: number }> = [];
+        for (let i = days - 1; i >= 0; i--) {
+            const d = new Date(Date.now() - i * 86400_000);
+            const key = d.toISOString().slice(0, 10);
+            series.push({ date: key, count: byDate.get(key) ?? 0 });
+        }
+
         return ok(
             {
                 days,
-                signups: signups.map((item) => ({ date: item._id, count: item.count })),
+                signups: series,
             },
             "Admin timeseries fetched successfully"
         );

@@ -15,6 +15,7 @@ import {
   AlertCircle,
   Crown,
   Download,
+  LogOut,
   Smartphone,
 } from 'lucide-react';
 import axiosInstance from '@/axios/config';
@@ -117,6 +118,8 @@ export default function SettingsPage() {
   const [deleting, setDeleting] = useState(false);
   const [confirmCancelPlan, setConfirmCancelPlan] = useState(false);
   const [cancelingPlan, setCancelingPlan] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     if (user?.username) {
@@ -692,6 +695,52 @@ export default function SettingsPage() {
             <Download className="w-4 h-4" />
             Download JSON
           </button>
+        </div>
+      </div>
+
+      {/* Sign Out / Logout */}
+      <div className="bg-[#111318]/50 backdrop-blur-sm rounded-xl border border-white/5 overflow-hidden">
+        <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium text-white mb-1">Sign Out</p>
+            <p className="text-xs text-slate-400">
+              End your current session on this device.
+            </p>
+          </div>
+          {confirmLogout ? (
+            <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto shrink-0">
+              <button
+                type="button"
+                onClick={() => setConfirmLogout(false)}
+                disabled={loggingOut}
+                className="px-3 py-2 bg-white/5 hover:bg-white/10 text-white text-sm rounded-lg text-center"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={loggingOut}
+                onClick={async () => {
+                  setLoggingOut(true);
+                  await authServices.logout();
+                  router.push('/login');
+                }}
+                className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-sm font-medium rounded-lg whitespace-nowrap text-center inline-flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                <LogOut className="w-4 h-4" />
+                {loggingOut ? 'Signing out...' : 'Confirm Logout'}
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmLogout(true)}
+              className="w-full sm:w-auto px-4 py-2 bg-white/5 hover:bg-red-500/15 hover:text-red-300 border border-white/10 hover:border-red-500/30 text-white text-sm font-medium rounded-lg transition inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+            >
+              <LogOut className="w-4 h-4" />
+              Logout
+            </button>
+          )}
         </div>
       </div>
 

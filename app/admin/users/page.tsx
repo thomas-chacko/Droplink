@@ -59,14 +59,14 @@ export default function AdminUsersPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-white">Users</h1>
-          <p className="text-sm text-slate-400">Search, filter, moderate, and manage plans</p>
+          <p className="text-sm text-text-muted">Search, filter, moderate, and manage plans</p>
         </div>
         <button
           type="button"
           onClick={() => {
             window.location.href = '/api/admin/users/export';
           }}
-          className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-sm font-medium inline-flex items-center gap-2 transition"
+          className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-border-subtle rounded-xl text-sm font-medium inline-flex items-center gap-2 transition"
         >
           <Download className="w-4 h-4" />
           Export CSV
@@ -85,7 +85,7 @@ export default function AdminUsersPage() {
               setPage(1);
               setQ(e.target.value);
             }}
-            className="w-full pl-9 pr-3 py-2 bg-[#111318]/60 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-9 pr-3 py-2 bg-surface-1/60 border border-border-subtle rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
@@ -95,7 +95,7 @@ export default function AdminUsersPage() {
             setPage(1);
             setPlan(e.target.value);
           }}
-          className="px-3 py-2 bg-[#111318]/60 border border-white/10 rounded-xl text-sm text-white outline-none"
+          className="px-3 py-2 bg-surface-1/60 border border-border-subtle rounded-xl text-sm text-white outline-none"
         >
           <option value="" className="bg-slate-900">All Plans</option>
           {PLAN_KEYS.map((p) => (
@@ -109,7 +109,7 @@ export default function AdminUsersPage() {
             setPage(1);
             setStatus(e.target.value);
           }}
-          className="px-3 py-2 bg-[#111318]/60 border border-white/10 rounded-xl text-sm text-white outline-none"
+          className="px-3 py-2 bg-surface-1/60 border border-border-subtle rounded-xl text-sm text-white outline-none"
         >
           <option value="" className="bg-slate-900">All Statuses</option>
           {USER_STATUSES.map((s) => (
@@ -123,7 +123,7 @@ export default function AdminUsersPage() {
             setPage(1);
             setRole(e.target.value);
           }}
-          className="px-3 py-2 bg-[#111318]/60 border border-white/10 rounded-xl text-sm text-white outline-none"
+          className="px-3 py-2 bg-surface-1/60 border border-border-subtle rounded-xl text-sm text-white outline-none"
         >
           <option value="" className="bg-slate-900">All Roles</option>
           {USER_ROLES.map((r) => (
@@ -133,9 +133,9 @@ export default function AdminUsersPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-[#111318]/50 border border-white/5 rounded-xl overflow-x-auto">
+      <div className="bg-surface-1/50 border border-border-subtle rounded-xl overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-white/5 text-slate-400 text-xs uppercase">
+          <thead className="border-b border-border-subtle text-text-muted text-xs uppercase">
             <tr>
               <th className="px-4 py-3">User</th>
               <th className="px-4 py-3">Plan</th>
@@ -148,18 +148,18 @@ export default function AdminUsersPage() {
           <tbody className="divide-y divide-white/5">
             {loading ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-400">Loading users...</td>
+                <td colSpan={6} className="px-4 py-8 text-center text-text-muted">Loading users...</td>
               </tr>
             ) : users.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-400">No users found.</td>
+                <td colSpan={6} className="px-4 py-8 text-center text-text-muted">No users found.</td>
               </tr>
             ) : (
               users.map((u) => (
                 <tr key={u._id} className="hover:bg-white/5">
                   <td className="px-4 py-3">
                     <div className="font-medium text-white">@{u.username}</div>
-                    <div className="text-xs text-slate-400">{u.email}</div>
+                    <div className="text-xs text-text-muted">{u.email}</div>
                   </td>
                   <td className="px-4 py-3 uppercase text-xs font-semibold text-blue-300">{u.plan}</td>
                   <td className="px-4 py-3">
@@ -178,7 +178,7 @@ export default function AdminUsersPage() {
                   <td className="px-4 py-3 text-right">
                     <Link
                       href={`/admin/users/${u._id}`}
-                      className="text-xs px-3 py-1.5 rounded-lg bg-blue-600/20 text-blue-300 hover:bg-blue-600/30 transition"
+                      className="text-xs px-3 py-1.5 rounded-lg bg-brand/20 text-blue-300 hover:bg-brand/30 transition"
                     >
                       Manage
                     </Link>
@@ -201,7 +201,7 @@ export default function AdminUsersPage() {
           >
             Previous
           </button>
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-text-muted">
             Page {page} of {totalPages}
           </span>
           <button

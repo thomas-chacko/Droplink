@@ -79,7 +79,7 @@ function SortableLinkRow({
     <div
       ref={setNodeRef}
       style={style}
-      className="group bg-[#111318]/50 hover:bg-[#111318] border border-white/5 hover:border-white/10 rounded-xl p-3.5 sm:p-4 transition-all duration-200 shadow-sm hover:shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
+      className="group bg-surface-1/50 hover:bg-surface-1 border border-border-subtle hover:border-border-subtle rounded-xl p-3.5 sm:p-4 transition-all duration-200 shadow-sm hover:shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
     >
       <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0 flex-1">
         <button
@@ -88,7 +88,7 @@ function SortableLinkRow({
           {...listeners}
           disabled={dragDisabled}
           aria-label="Drag to reorder"
-          className={`text-slate-600 hover:text-slate-400 p-1 shrink-0 ${
+          className={`text-slate-600 hover:text-text-muted p-1 shrink-0 ${
             dragDisabled ? 'opacity-30 cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'
           }`}
         >
@@ -97,12 +97,12 @@ function SortableLinkRow({
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap min-w-0">
-            <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10 shrink-0">
+            <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-border-subtle shrink-0">
               {link.type || 'link'}
             </span>
             <h4 className="font-semibold text-white truncate max-w-full min-w-0">{link.title}</h4>
             {!link.isActive && (
-              <span className="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full border border-white/5 shrink-0">
+              <span className="text-[10px] bg-slate-800 text-text-muted px-2 py-0.5 rounded-full border border-border-subtle shrink-0">
                 Inactive
               </span>
             )}
@@ -112,7 +112,7 @@ function SortableLinkRow({
                 Scheduled
               </span>
             )}
-            <span className="text-[11px] text-slate-400 inline-flex items-center gap-1 shrink-0">
+            <span className="text-[11px] text-text-muted inline-flex items-center gap-1 shrink-0">
               <MousePointerClick className="w-3 h-3" />
               {link.clickCount ?? 0}
             </span>
@@ -123,7 +123,7 @@ function SortableLinkRow({
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-slate-400 hover:text-blue-400 truncate flex items-center gap-1 mt-1 w-full max-w-full sm:max-w-md transition-colors"
+              className="text-xs text-text-muted hover:text-brand-accent truncate flex items-center gap-1 mt-1 w-full max-w-full sm:max-w-md transition-colors"
             >
               <span className="truncate">{link.url}</span>
               <ExternalLink className="w-3 h-3 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -132,7 +132,7 @@ function SortableLinkRow({
         </div>
       </div>
 
-      <div className="flex items-center justify-end gap-2 sm:gap-3 shrink-0 pt-2.5 border-t border-white/5 sm:border-t-0 sm:pt-0">
+      <div className="flex items-center justify-end gap-2 sm:gap-3 shrink-0 pt-2.5 border-t border-border-subtle sm:border-t-0 sm:pt-0">
         <label className="relative inline-flex items-center cursor-pointer">
           <input
             type="checkbox"
@@ -140,13 +140,13 @@ function SortableLinkRow({
             onChange={() => onToggle(link._id)}
             className="sr-only peer"
           />
-          <div className="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+          <div className="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand"></div>
         </label>
 
         <button
           type="button"
           onClick={() => onDuplicate(link._id)}
-          className="p-2 text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition-colors"
+          className="p-2 text-text-muted hover:text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition-colors"
           title="Duplicate"
         >
           <Copy className="w-4 h-4" />
@@ -155,7 +155,7 @@ function SortableLinkRow({
         <button
           type="button"
           onClick={() => onEdit(link)}
-          className="p-2 text-slate-400 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+          className="p-2 text-text-muted hover:text-white hover:bg-white/5 rounded-lg transition-colors"
           title="Edit"
         >
           <Edit2 className="w-4 h-4" />
@@ -164,7 +164,7 @@ function SortableLinkRow({
         <button
           type="button"
           onClick={() => onDelete(link._id)}
-          className="p-2 text-slate-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
+          className="p-2 text-text-muted hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
           title="Delete"
         >
           <Trash2 className="w-4 h-4" />
@@ -197,11 +197,11 @@ function LinkFormFields({
     <>
       <div className="grid md:grid-cols-3 gap-4 mb-4">
         <div className="space-y-2">
-          <label className="text-xs font-medium text-slate-400 ml-1">Type</label>
+          <label className="text-xs font-medium text-text-muted ml-1">Type</label>
           <select
             value={form.type}
             onChange={(e) => onChange({ ...form, type: e.target.value as LinkType })}
-            className="w-full px-4 py-3 bg-[#09090B]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white"
+            className="w-full px-4 py-3 bg-bg-primary/50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white"
           >
             {LINK_TYPES.map((t) => (
               <option key={t} value={t} className="bg-slate-900">
@@ -212,7 +212,7 @@ function LinkFormFields({
         </div>
 
         <div className="space-y-2">
-          <label className="text-xs font-medium text-slate-400 ml-1">Title</label>
+          <label className="text-xs font-medium text-text-muted ml-1">Title</label>
           <div className="relative group">
             <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
             <input
@@ -220,14 +220,14 @@ function LinkFormFields({
               placeholder={form.type === 'header' ? 'e.g. Socials' : 'e.g. My Portfolio'}
               value={form.title}
               onChange={(e) => onChange({ ...form, title: e.target.value })}
-              className="w-full pl-10 pr-4 py-3 bg-[#09090B]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600"
+              className="w-full pl-10 pr-4 py-3 bg-bg-primary/50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600"
             />
           </div>
         </div>
 
         {form.type !== 'header' && (
           <div className="space-y-2">
-            <label className="text-xs font-medium text-slate-400 ml-1">
+            <label className="text-xs font-medium text-text-muted ml-1">
               {form.type === 'email' ? 'Email' : form.type === 'phone' ? 'Phone' : 'Destination URL'}
             </label>
             <div className="relative group">
@@ -243,7 +243,7 @@ function LinkFormFields({
                 }
                 value={form.url}
                 onChange={(e) => onChange({ ...form, url: e.target.value })}
-                className="w-full pl-10 pr-4 py-3 bg-[#09090B]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600"
+                className="w-full pl-10 pr-4 py-3 bg-bg-primary/50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600"
               />
             </div>
           </div>
@@ -252,46 +252,46 @@ function LinkFormFields({
 
       <div className="grid md:grid-cols-2 gap-4 mb-4">
         <div className="space-y-2">
-          <label className="text-xs font-medium text-slate-400 ml-1">Description (optional)</label>
+          <label className="text-xs font-medium text-text-muted ml-1">Description (optional)</label>
           <input
             type="text"
             placeholder="Short subtitle under the link"
             value={form.description}
             onChange={(e) => onChange({ ...form, description: e.target.value })}
-            className="w-full px-4 py-2.5 bg-[#09090B]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600 text-sm"
+            className="w-full px-4 py-2.5 bg-bg-primary/50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600 text-sm"
           />
         </div>
 
         <div className="space-y-2">
-          <label className="text-xs font-medium text-slate-400 ml-1">Thumbnail URL (optional)</label>
+          <label className="text-xs font-medium text-text-muted ml-1">Thumbnail URL (optional)</label>
           <input
             type="url"
             placeholder="https://..."
             value={form.thumbnail}
             onChange={(e) => onChange({ ...form, thumbnail: e.target.value })}
-            className="w-full px-4 py-2.5 bg-[#09090B]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600 text-sm"
+            className="w-full px-4 py-2.5 bg-bg-primary/50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600 text-sm"
           />
         </div>
       </div>
 
       <div className="grid md:grid-cols-2 gap-4">
         <div className="space-y-2">
-          <label className="text-xs font-medium text-slate-400 ml-1">Schedule Start (optional)</label>
+          <label className="text-xs font-medium text-text-muted ml-1">Schedule Start (optional)</label>
           <input
             type="datetime-local"
             value={form.scheduledStart}
             onChange={(e) => onChange({ ...form, scheduledStart: e.target.value })}
-            className="w-full px-4 py-2.5 bg-[#09090B]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white text-sm"
+            className="w-full px-4 py-2.5 bg-bg-primary/50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white text-sm"
           />
         </div>
 
         <div className="space-y-2">
-          <label className="text-xs font-medium text-slate-400 ml-1">Schedule End (optional)</label>
+          <label className="text-xs font-medium text-text-muted ml-1">Schedule End (optional)</label>
           <input
             type="datetime-local"
             value={form.scheduledEnd}
             onChange={(e) => onChange({ ...form, scheduledEnd: e.target.value })}
-            className="w-full px-4 py-2.5 bg-[#09090B]/50 border border-white/5 rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white text-sm"
+            className="w-full px-4 py-2.5 bg-bg-primary/50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white text-sm"
           />
         </div>
       </div>
@@ -409,7 +409,7 @@ export default function LinksPage() {
   return (
     <div className="space-y-8">
       {/* Plan Usage Meter */}
-      <div className="bg-[#111318]/50 backdrop-blur-sm rounded-xl border border-white/5 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-surface-1/50 backdrop-blur-sm rounded-xl border border-border-subtle p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex-1">
           <div className="flex items-center justify-between text-sm mb-2">
             <span className="text-slate-300 font-medium">
@@ -433,7 +433,7 @@ export default function LinksPage() {
         {(isAtLinkLimit || user?.plan === 'free' || Boolean(user?.planExpiresAt)) && (
           <Link
             href="/pricing"
-            className="flex items-center justify-center gap-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 px-4 py-2 rounded-lg shrink-0 transition"
+            className="flex items-center justify-center gap-2 text-xs font-semibold text-white bg-brand hover:bg-brand-hover px-4 py-2 rounded-lg shrink-0 transition"
           >
             <Sparkles className="w-4 h-4 text-yellow-300" />
             <span>Upgrade Now</span>
@@ -442,10 +442,10 @@ export default function LinksPage() {
       </div>
 
       {/* Add Link Card */}
-      <div className="bg-[#111318]/50 backdrop-blur-sm rounded-xl border border-white/5 p-6 shadow-xl">
+      <div className="bg-surface-1/50 backdrop-blur-sm rounded-xl border border-border-subtle p-6 shadow-xl">
         <div className="flex items-center gap-3 mb-6">
           <div className="p-2 rounded-lg bg-blue-500/10">
-            <Plus className="w-5 h-5 text-blue-400" />
+            <Plus className="w-5 h-5 text-brand-accent" />
           </div>
           <h3 className="text-lg font-semibold text-white">Add New Link</h3>
         </div>
@@ -457,7 +457,7 @@ export default function LinksPage() {
             type="button"
             onClick={handleAdd}
             disabled={!form.title.trim() || (form.type !== 'header' && !form.url.trim()) || isLoading}
-            className="flex items-center gap-2 cursor-pointer px-6 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-all shadow-lg font-medium bg-blue-600 hover:bg-blue-500 shadow-blue-900/20"
+            className="flex items-center gap-2 cursor-pointer px-6 py-2.5 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-all shadow-lg font-medium bg-brand hover:bg-brand-hover shadow-blue-900/20"
           >
             <Plus className="w-4 h-4" />
             <span>Add Link</span>
@@ -470,7 +470,7 @@ export default function LinksPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <h3 className="text-lg font-semibold text-white flex items-center gap-2">
             <span>Your Links</span>
-            <span className="text-xs bg-slate-800 text-slate-400 px-2.5 py-0.5 rounded-full border border-white/5">
+            <span className="text-xs bg-slate-800 text-text-muted px-2.5 py-0.5 rounded-full border border-border-subtle">
               {links.length}
             </span>
           </h3>
@@ -482,7 +482,7 @@ export default function LinksPage() {
               placeholder="Search links..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-[#111318]/50 border border-white/5 rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              className="w-full pl-9 pr-4 py-2 bg-surface-1/50 border border-border-subtle rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
             />
           </div>
         </div>
@@ -494,11 +494,11 @@ export default function LinksPage() {
             ))}
           </div>
         ) : filteredLinks.length === 0 ? (
-          <div className="text-center py-12 bg-[#111318]/30 rounded-xl border border-white/5 border-dashed">
+          <div className="text-center py-12 bg-surface-1/30 rounded-xl border border-border-subtle border-dashed">
             <div className="w-12 h-12 bg-slate-800/50 rounded-full flex items-center justify-center mx-auto mb-3">
               <LinkIcon className="w-6 h-6 text-slate-500" />
             </div>
-            <p className="text-slate-400 font-medium">No links found</p>
+            <p className="text-text-muted font-medium">No links found</p>
             <p className="text-slate-600 text-sm mt-1">
               {searchQuery ? 'Try a different search term' : 'Add your first link above to get started'}
             </p>
@@ -531,7 +531,7 @@ export default function LinksPage() {
           onClick={() => !isLoading && setEditingLink(null)}
         >
           <div
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#111318] border border-white/10 p-6 shadow-2xl space-y-5"
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-surface-1 border border-border-subtle p-6 shadow-2xl space-y-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3">
@@ -541,14 +541,14 @@ export default function LinksPage() {
                 </div>
                 <div>
                   <h3 className="text-lg font-semibold text-white">Edit Link</h3>
-                  <p className="text-xs text-slate-400">Update link details and schedule</p>
+                  <p className="text-xs text-text-muted">Update link details and schedule</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingLink(null)}
                 disabled={isLoading}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5"
+                className="p-1.5 rounded-lg text-text-muted hover:text-white hover:bg-white/5"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -573,7 +573,7 @@ export default function LinksPage() {
                   (editForm.type !== 'header' && !editForm.url.trim()) ||
                   isLoading
                 }
-                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-semibold text-white transition disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-sm font-semibold text-white transition disabled:opacity-50"
               >
                 <Edit2 className="w-4 h-4" />
                 <span>{isLoading ? 'Saving...' : 'Save Changes'}</span>

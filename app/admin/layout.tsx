@@ -43,7 +43,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <RequireAuth roles={ADMIN_ROLES}>
-      <div className="min-h-screen bg-[#09090B] text-zinc-100 flex">
+      <div className="min-h-screen bg-bg-primary text-text-primary flex">
         {sidebarOpen && (
           <div
             className="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 lg:hidden"
@@ -52,19 +52,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         )}
 
         <aside
-          className={`fixed lg:static w-64 bg-[#111318] border-r border-white/[0.08] h-screen z-50 transition-transform duration-200 flex flex-col ${
+          className={`fixed lg:static w-64 bg-surface-1 border-r border-border-subtle h-screen z-50 transition-transform duration-200 flex flex-col ${
             sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
           }`}
         >
-          <div className="h-16 px-5 border-b border-white/[0.08] flex items-center justify-between">
-            <Link href="/admin" className="flex items-center gap-2.5 font-bold text-white">
+          <div className="h-16 px-5 border-b border-border-subtle flex items-center justify-between">
+            <Link href="/admin" className="flex items-center gap-2.5 font-bold text-text-primary">
               <Shield className="w-5 h-5 text-yellow-400" />
               <span>Droplink Admin</span>
             </Link>
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
-              className="lg:hidden text-slate-400 hover:text-white p-1"
+              className="lg:hidden text-text-muted hover:text-text-primary p-1"
             >
               <X className="w-5 h-5" />
             </button>
@@ -83,27 +83,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   onClick={() => setSidebarOpen(false)}
                   className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
                     isActive
-                      ? 'bg-white/[0.08] text-white border border-white/10 shadow-sm'
-                      : 'text-zinc-400 hover:bg-white/[0.04] hover:text-white border border-transparent'
+                      ? 'bg-surface-2 text-text-primary border border-border-subtle shadow-sm'
+                      : 'text-text-muted hover:bg-surface-2/60 hover:text-text-primary border border-transparent'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <Icon className={`w-4 h-4 ${isActive ? 'text-blue-400' : 'text-zinc-500'}`} />
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-brand-accent' : 'text-text-muted'}`} />
                     <span>{item.label}</span>
                   </div>
-                  {isActive && <span className="w-1.5 h-1.5 rounded-full bg-blue-400" />}
+                  {isActive && <span className="w-1.5 h-1.5 rounded-full bg-brand-accent" />}
                 </Link>
               );
             })}
           </nav>
 
-          <div className="p-4 border-t border-white/[0.08] space-y-3">
-            <div className="text-xs text-zinc-400 px-2">
-              Signed in as <span className="text-white font-medium">@{user?.username}</span> ({user?.role})
+          <div className="p-4 border-t border-border-subtle space-y-3">
+            <div className="text-xs text-text-muted px-2">
+              Signed in as <span className="text-text-primary font-medium">@{user?.username}</span> ({user?.role})
             </div>
             <Link
               href="/dashboard"
-              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm text-zinc-300 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition"
+              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm text-text-primary bg-surface-2 hover:bg-surface-3 border border-border-subtle transition"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to Dashboard</span>
@@ -111,17 +111,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </aside>
 
-        <div className="flex-1 flex flex-col h-screen overflow-hidden bg-[#09090B]">
-          <header className="h-16 border-b border-white/[0.08] px-6 flex items-center justify-between shrink-0 bg-[#09090B]/85 backdrop-blur">
+        <div className="flex-1 flex flex-col h-screen overflow-hidden bg-bg-primary">
+          <header className="h-16 border-b border-border-subtle px-6 flex items-center justify-between shrink-0 bg-bg-primary/90 backdrop-blur">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden text-slate-400 hover:text-white p-2 rounded-lg"
+              className="lg:hidden text-text-muted hover:text-text-primary p-2 rounded-lg"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <div className="text-sm text-slate-400 hidden lg:block">Platform Administration</div>
-            <Link href="/dashboard" className="text-xs text-slate-400 hover:text-white lg:hidden">
+            <div className="text-sm text-text-muted hidden lg:block">Platform Administration</div>
+            <Link href="/dashboard" className="text-xs text-text-muted hover:text-text-primary lg:hidden">
               Dashboard
             </Link>
           </header>

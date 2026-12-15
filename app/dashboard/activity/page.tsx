@@ -89,20 +89,20 @@ export default function ActivityPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/dashboard"
-            className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white transition"
+            className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-border-subtle text-slate-300 hover:text-white transition"
             title="Back to Dashboard"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div>
             <h2 className="text-lg font-bold text-white">All Activity</h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-text-muted">
               {loading ? 'Loading events...' : `${total} total events within your plan retention`}
             </p>
           </div>
         </div>
 
-        <div className="inline-flex rounded-xl bg-[#111318] border border-white/10 p-1 self-start sm:self-auto">
+        <div className="inline-flex rounded-xl bg-surface-1 border border-border-subtle p-1 self-start sm:self-auto">
           {(
             [
               { value: 'all', label: 'All' },
@@ -116,8 +116,8 @@ export default function ActivityPage() {
               onClick={() => setFilter(tab.value)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
                 filter === tab.value
-                  ? 'bg-blue-600 text-white shadow'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-brand text-white shadow'
+                  : 'text-text-muted hover:text-white'
               }`}
             >
               {tab.label}
@@ -126,7 +126,7 @@ export default function ActivityPage() {
         </div>
       </div>
 
-      <div className="bg-[#111318]/40 border border-white/5 rounded-2xl p-4 sm:p-6">
+      <div className="bg-surface-1/40 border border-border-subtle rounded-2xl p-4 sm:p-6">
         {loading ? (
           <div className="space-y-2.5">
             {[1, 2, 3, 4, 5].map((i) => (
@@ -134,7 +134,7 @@ export default function ActivityPage() {
             ))}
           </div>
         ) : items.length === 0 ? (
-          <p className="text-sm text-slate-400 py-10 text-center">
+          <p className="text-sm text-text-muted py-10 text-center">
             No activity events found for this filter.
           </p>
         ) : (
@@ -142,14 +142,14 @@ export default function ActivityPage() {
             {items.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 p-3.5 bg-[#09090B]/60 rounded-xl border border-white/5"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 p-3.5 bg-bg-primary/60 rounded-xl border border-border-subtle"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     className={`p-2 rounded-lg shrink-0 ${
                       item.type === 'click'
                         ? 'bg-purple-500/10 text-purple-400'
-                        : 'bg-blue-500/10 text-blue-400'
+                        : 'bg-blue-500/10 text-brand-accent'
                     }`}
                   >
                     {item.type === 'click' ? (
@@ -162,12 +162,12 @@ export default function ActivityPage() {
                     <p className="text-sm font-medium text-white truncate">{item.title}</p>
                     <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                       {item.countryName && (
-                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">
+                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-border-subtle">
                           {item.countryName}
                         </span>
                       )}
                       {(item.browser || item.device) && (
-                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">
+                        <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-border-subtle">
                           {[item.browser, item.os].filter(Boolean).join(' · ') || item.device}
                         </span>
                       )}
@@ -179,7 +179,7 @@ export default function ActivityPage() {
                     </div>
                   </div>
                 </div>
-                <span className="text-xs text-slate-400 shrink-0 pl-11 sm:pl-0">
+                <span className="text-xs text-text-muted shrink-0 pl-11 sm:pl-0">
                   {formatDateDDMMYYYY(item.createdAt)} ·{' '}
                   {new Date(item.createdAt).toLocaleTimeString([], {
                     hour: '2-digit',
@@ -192,15 +192,15 @@ export default function ActivityPage() {
             {/* Scroll sentinel + fallback Load More button */}
             <div ref={sentinelRef} className="pt-4 flex justify-center">
               {loadingMore ? (
-                <div className="inline-flex items-center gap-2 text-xs text-slate-400 py-2">
-                  <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
+                <div className="inline-flex items-center gap-2 text-xs text-text-muted py-2">
+                  <Loader2 className="w-4 h-4 animate-spin text-brand-accent" />
                   <span>Loading more...</span>
                 </div>
               ) : hasMore ? (
                 <button
                   type="button"
                   onClick={() => fetchPage(page + 1, filter, true)}
-                  className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 transition"
+                  className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-border-subtle text-xs font-semibold text-slate-200 transition"
                 >
                   Load More
                 </button>

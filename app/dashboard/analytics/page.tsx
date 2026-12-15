@@ -98,10 +98,10 @@ function BreakdownCard({
   const max = Math.max(1, ...rows.map((r) => r.count));
 
   return (
-    <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-6">
+    <div className="bg-surface-1/50 border border-border-subtle rounded-2xl p-6">
       <h3 className="text-base font-semibold text-white mb-4">{title}</h3>
       {rows.length === 0 ? (
-        <p className="text-sm text-slate-400">{emptyText}</p>
+        <p className="text-sm text-text-muted">{emptyText}</p>
       ) : (
         <div className="space-y-3">
           {rows.slice(0, 8).map((row) => (
@@ -200,8 +200,8 @@ export default function AnalyticsPage() {
               onClick={() => setRange(r)}
               className={`px-3.5 py-1.5 rounded-lg text-sm font-medium transition ${
                 range === r
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-[#111318]/60 text-slate-300 hover:bg-[#111318]'
+                  ? 'bg-brand text-white'
+                  : 'bg-surface-1/60 text-slate-300 hover:bg-surface-1'
               }`}
             >
               {r}
@@ -215,13 +215,13 @@ export default function AnalyticsPage() {
             onClick={() => {
               window.location.href = `/api/analytics/export?range=${range}`;
             }}
-            className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-sm font-medium inline-flex items-center justify-center gap-2 transition"
+            className="px-4 py-2 bg-white/5 hover:bg-white/10 border border-border-subtle rounded-xl text-sm font-medium inline-flex items-center justify-center gap-2 transition"
           >
             <Download className="w-4 h-4" />
             Export CSV
           </button>
         ) : (
-          <span className="text-xs text-slate-400">CSV export available on Pro &amp; Business</span>
+          <span className="text-xs text-text-muted">CSV export available on Pro &amp; Business</span>
         )}
       </div>
 
@@ -234,30 +234,30 @@ export default function AnalyticsPage() {
 
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-5">
+        <div className="bg-surface-1/50 border border-border-subtle rounded-2xl p-5">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-slate-400">Profile Views</span>
-            <Eye className="w-5 h-5 text-blue-400" />
+            <span className="text-sm text-text-muted">Profile Views</span>
+            <Eye className="w-5 h-5 text-brand-accent" />
           </div>
           <p className="text-2xl font-bold text-white">{overview?.views ?? 0}</p>
         </div>
-        <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-5">
+        <div className="bg-surface-1/50 border border-border-subtle rounded-2xl p-5">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-slate-400">Unique Visitors</span>
+            <span className="text-sm text-text-muted">Unique Visitors</span>
             <Users className="w-5 h-5 text-orange-400" />
           </div>
           <p className="text-2xl font-bold text-white">{overview?.uniqueVisitors ?? 0}</p>
         </div>
-        <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-5">
+        <div className="bg-surface-1/50 border border-border-subtle rounded-2xl p-5">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-slate-400">Link Clicks</span>
+            <span className="text-sm text-text-muted">Link Clicks</span>
             <MousePointerClick className="w-5 h-5 text-purple-400" />
           </div>
           <p className="text-2xl font-bold text-white">{overview?.clicks ?? 0}</p>
         </div>
-        <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-5">
+        <div className="bg-surface-1/50 border border-border-subtle rounded-2xl p-5">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-slate-400">Click-Through Rate</span>
+            <span className="text-sm text-text-muted">Click-Through Rate</span>
             <Percent className="w-5 h-5 text-emerald-400" />
           </div>
           <p className="text-2xl font-bold text-white">{overview?.ctr ?? 0}%</p>
@@ -266,7 +266,7 @@ export default function AnalyticsPage() {
 
       {/* Link Highlights: Most Clicked & Latest Clicked */}
       <div className="grid md:grid-cols-2 gap-4">
-        <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-5 flex items-center justify-between gap-4">
+        <div className="bg-surface-1/50 border border-border-subtle rounded-2xl p-5 flex items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 uppercase tracking-wider mb-1">
               <Trophy className="w-3.5 h-3.5" />
@@ -275,7 +275,7 @@ export default function AnalyticsPage() {
             <p className="text-base font-bold text-white truncate">
               {mostClickedLink ? mostClickedLink.title : 'No clicks yet'}
             </p>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-text-muted mt-0.5">
               {mostClickedLink
                 ? `${mostClickedLink.clicks} clicks in ${range} · ${mostClickedLink.totalClicks ?? mostClickedLink.clicks} all-time`
                 : 'Share your profile to start collecting click data'}
@@ -288,7 +288,7 @@ export default function AnalyticsPage() {
           )}
         </div>
 
-        <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-5 flex items-center justify-between gap-4">
+        <div className="bg-surface-1/50 border border-border-subtle rounded-2xl p-5 flex items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-300 uppercase tracking-wider mb-1">
               <Clock className="w-3.5 h-3.5" />
@@ -297,7 +297,7 @@ export default function AnalyticsPage() {
             <p className="text-base font-bold text-white truncate">
               {latestClickedLink ? latestClickedLink.title : 'No recent clicks'}
             </p>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-text-muted mt-0.5">
               {latestClickedLink?.lastClickedAt
                 ? `Last clicked ${formatDateTime(latestClickedLink.lastClickedAt)}`
                 : 'Waiting for your next link click'}
@@ -307,10 +307,10 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Chart */}
-      <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-6">
+      <div className="bg-surface-1/50 border border-border-subtle rounded-2xl p-6">
         <h3 className="text-lg font-semibold text-white mb-4">Views &amp; Clicks Over Time</h3>
         {loading ? (
-          <div className="h-64 flex items-center justify-center text-slate-400">Loading chart...</div>
+          <div className="h-64 flex items-center justify-center text-text-muted">Loading chart...</div>
         ) : (
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -341,21 +341,21 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Detailed Link Performance */}
-      <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-6">
+      <div className="bg-surface-1/50 border border-border-subtle rounded-2xl p-6">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-base font-semibold text-white">Link Click Performance</h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-text-muted">
               Clicks per link in the last {range}, all-time total, and latest click timestamp
             </p>
           </div>
         </div>
         {topLinks.length === 0 ? (
-          <p className="text-sm text-slate-400">No link clicks recorded in this range.</p>
+          <p className="text-sm text-text-muted">No link clicks recorded in this range.</p>
         ) : (
           <div className="space-y-3">
             {topLinks.slice(0, 10).map((l, idx) => (
-              <div key={l.linkId} className="p-3.5 rounded-xl bg-[#09090B]/60 border border-white/5 space-y-2">
+              <div key={l.linkId} className="p-3.5 rounded-xl bg-bg-primary/60 border border-border-subtle space-y-2">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="w-6 h-6 rounded-lg bg-blue-500/15 text-blue-300 text-xs font-bold flex items-center justify-center shrink-0">
@@ -371,7 +371,7 @@ export default function AnalyticsPage() {
                       {l.clicks} in {range}
                     </span>
                     {typeof l.totalClicks === 'number' && (
-                      <span className="text-slate-400">{l.totalClicks} total</span>
+                      <span className="text-text-muted">{l.totalClicks} total</span>
                     )}
                     {l.lastClickedAt && (
                       <span className="text-slate-500">Last: {formatDateTime(l.lastClickedAt)}</span>
@@ -419,7 +419,7 @@ export default function AnalyticsPage() {
           emptyText="No browser data yet."
           rows={browsers.map((b) => ({ label: b.name, count: b.views }))}
           barColor="bg-blue-500"
-          valueColor="text-blue-400"
+          valueColor="text-brand-accent"
         />
         <BreakdownCard
           title="Operating Systems"
@@ -430,13 +430,13 @@ export default function AnalyticsPage() {
         />
 
         {/* Quick Device/OS Summary Card */}
-        <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-6 flex flex-col justify-between space-y-4">
+        <div className="bg-surface-1/50 border border-border-subtle rounded-2xl p-6 flex flex-col justify-between space-y-4">
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-slate-300">
               <Globe className="w-4 h-4 text-purple-400" />
               <span className="text-sm font-semibold text-white">Audience Snapshot</span>
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs text-text-muted leading-relaxed">
               Top country: <span className="text-white font-medium">{countries[0]?.country || '—'}</span>
               <br />
               Top browser: <span className="text-white font-medium">{browsers[0]?.name || '—'}</span>
@@ -444,9 +444,9 @@ export default function AnalyticsPage() {
               Top OS: <span className="text-white font-medium">{osList[0]?.name || '—'}</span>
             </p>
           </div>
-          <div className="flex items-center gap-3 text-xs text-slate-400 pt-2 border-t border-white/5">
+          <div className="flex items-center gap-3 text-xs text-text-muted pt-2 border-t border-border-subtle">
             <Smartphone className="w-4 h-4 text-amber-400 shrink-0" />
-            <Laptop className="w-4 h-4 text-blue-400 shrink-0" />
+            <Laptop className="w-4 h-4 text-brand-accent shrink-0" />
             <span>Privacy-first, cookieless tracking</span>
           </div>
         </div>

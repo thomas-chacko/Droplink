@@ -73,36 +73,36 @@ export default function AdminThemesPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-white">Theme Templates</h1>
-        <p className="text-sm text-slate-400">Manage preset themes and Pro locks</p>
+        <p className="text-sm text-text-muted">Manage preset themes and Pro locks</p>
       </div>
 
-      <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-5 grid sm:grid-cols-5 gap-3 items-end">
+      <div className="bg-surface-1/50 border border-border-subtle rounded-xl p-5 grid sm:grid-cols-5 gap-3 items-end">
         <div>
-          <label className="block text-xs text-slate-400 mb-1">Name</label>
+          <label className="block text-xs text-text-muted mb-1">Name</label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Ocean Blue"
-            className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+            className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
           />
         </div>
         <div>
-          <label className="block text-xs text-slate-400 mb-1">Slug</label>
+          <label className="block text-xs text-text-muted mb-1">Slug</label>
           <input
             type="text"
             value={slug}
             onChange={(e) => setSlug(e.target.value)}
             placeholder="ocean-blue"
-            className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+            className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
           />
         </div>
         <div>
-          <label className="block text-xs text-slate-400 mb-1">Background</label>
+          <label className="block text-xs text-text-muted mb-1">Background</label>
           <select
             value={bgStyle}
             onChange={(e) => setBgStyle(e.target.value as 'light' | 'dark' | 'gradient')}
-            className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+            className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
           >
             <option value="light">light</option>
             <option value="dark">dark</option>
@@ -110,12 +110,12 @@ export default function AdminThemesPage() {
           </select>
         </div>
         <div>
-          <label className="block text-xs text-slate-400 mb-1">Buttons & Tier</label>
+          <label className="block text-xs text-text-muted mb-1">Buttons & Tier</label>
           <div className="flex items-center gap-2">
             <select
               value={buttonStyle}
               onChange={(e) => setButtonStyle(e.target.value as 'rounded' | 'square' | 'outline')}
-              className="w-full px-2 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+              className="w-full px-2 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
             >
               <option value="rounded">rounded</option>
               <option value="square">square</option>
@@ -135,16 +135,16 @@ export default function AdminThemesPage() {
           type="button"
           onClick={handleCreate}
           disabled={!name.trim() || !slug.trim()}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-sm font-semibold rounded-lg inline-flex items-center justify-center gap-1.5"
+          className="px-4 py-2 bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-sm font-semibold rounded-lg inline-flex items-center justify-center gap-1.5"
         >
           <Plus className="w-4 h-4" />
           Add
         </button>
       </div>
 
-      <div className="bg-[#111318]/50 border border-white/5 rounded-xl overflow-x-auto">
+      <div className="bg-surface-1/50 border border-border-subtle rounded-xl overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-white/5 text-slate-400 text-xs uppercase">
+          <thead className="border-b border-border-subtle text-text-muted text-xs uppercase">
             <tr>
               <th className="px-4 py-3">Name</th>
               <th className="px-4 py-3">Slug</th>
@@ -158,7 +158,7 @@ export default function AdminThemesPage() {
             {themes.map((t) => (
               <tr key={t._id} className="hover:bg-white/5">
                 <td className="px-4 py-3 font-medium text-white">{t.name}</td>
-                <td className="px-4 py-3 font-mono text-xs text-slate-400">{t.slug}</td>
+                <td className="px-4 py-3 font-mono text-xs text-text-muted">{t.slug}</td>
                 <td className="px-4 py-3 text-xs text-slate-300">
                   {t.config?.bgStyle} / {t.config?.buttonStyle}
                 </td>
@@ -178,7 +178,7 @@ export default function AdminThemesPage() {
                     type="button"
                     onClick={() => handleToggle(t, 'isActive')}
                     className={`text-xs px-2 py-0.5 rounded-full ${
-                      t.isActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700 text-slate-400'
+                      t.isActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700 text-text-muted'
                     }`}
                   >
                     {t.isActive ? 'Active' : 'Hidden'}
@@ -188,7 +188,7 @@ export default function AdminThemesPage() {
                   <button
                     type="button"
                     onClick={() => handleDelete(t._id)}
-                    className="p-1.5 text-slate-400 hover:text-red-400 rounded"
+                    className="p-1.5 text-text-muted hover:text-red-400 rounded"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>

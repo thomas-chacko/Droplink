@@ -73,20 +73,20 @@ export default function AdminUserDetailPage() {
     }
   };
 
-  if (loading) return <div className="text-slate-400">Loading user details...</div>;
+  if (loading) return <div className="text-text-muted">Loading user details...</div>;
   if (!detail) return <div className="text-red-400">User not found.</div>;
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/users" className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white">
+      <Link href="/admin/users" className="inline-flex items-center gap-2 text-sm text-text-muted hover:text-white">
         <ArrowLeft className="w-4 h-4" />
         Back to users
       </Link>
 
-      <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-surface-1/50 border border-border-subtle rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-white">@{detail.username}</h1>
-          <p className="text-sm text-slate-400">{detail.email}</p>
+          <p className="text-sm text-text-muted">{detail.email}</p>
           <div className="flex flex-wrap gap-2 mt-3 text-xs">
             <span className="px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-300 uppercase font-semibold">
               Plan: {detail.plan}
@@ -146,15 +146,15 @@ export default function AdminUserDetailPage() {
       </div>
 
       {/* Grant Plan */}
-      <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-6 space-y-4">
+      <div className="bg-surface-1/50 border border-border-subtle rounded-xl p-6 space-y-4">
         <h2 className="text-lg font-semibold text-white">Grant / Change Plan</h2>
         <div className="grid sm:grid-cols-3 gap-3 items-end">
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Plan Tier</label>
+            <label className="block text-xs text-text-muted mb-1">Plan Tier</label>
             <select
               value={grantPlan}
               onChange={(e) => setGrantPlan(e.target.value as PlanKey)}
-              className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+              className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
             >
               {PLAN_KEYS.map((p) => (
                 <option key={p} value={p}>{p}</option>
@@ -162,13 +162,13 @@ export default function AdminUserDetailPage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Duration in Days (optional)</label>
+            <label className="block text-xs text-text-muted mb-1">Duration in Days (optional)</label>
             <input
               type="number"
               placeholder="Leave blank for no expiry"
               value={durationDays}
               onChange={(e) => setDurationDays(e.target.value)}
-              className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+              className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
             />
           </div>
           <button
@@ -183,7 +183,7 @@ export default function AdminUserDetailPage() {
                 `Plan updated to ${grantPlan}`
               )
             }
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm font-medium"
+            className="px-4 py-2 bg-brand hover:bg-brand-hover text-white rounded-lg text-sm font-medium"
           >
             Apply Plan
           </button>
@@ -191,22 +191,22 @@ export default function AdminUserDetailPage() {
       </div>
 
       {/* Limit Overrides */}
-      <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-6 space-y-4">
+      <div className="bg-surface-1/50 border border-border-subtle rounded-xl p-6 space-y-4">
         <div>
           <h2 className="text-lg font-semibold text-white">Per-User Limit Overrides</h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-text-muted mt-0.5">
             Override the user&apos;s plan link limit (enter -1 for unlimited, or leave blank to use plan default).
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Max Links Override</label>
+            <label className="block text-xs text-text-muted mb-1">Max Links Override</label>
             <input
               type="number"
               placeholder="e.g. 10 or -1"
               value={maxLinksOverride}
               onChange={(e) => setMaxLinksOverride(e.target.value)}
-              className="px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white w-64"
+              className="px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white w-64"
             />
           </div>
           <button
@@ -231,13 +231,13 @@ export default function AdminUserDetailPage() {
 
       {/* Superadmin Controls */}
       {currentUser?.role === 'superadmin' && (
-        <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-6 space-y-4">
+        <div className="bg-surface-1/50 border border-border-subtle rounded-xl p-6 space-y-4">
           <h2 className="text-lg font-semibold text-white">Superadmin Actions</h2>
           <div className="flex flex-wrap items-center gap-3">
             <select
               value={selectedRole}
               onChange={(e) => setSelectedRole(e.target.value as UserRole)}
-              className="px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+              className="px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
             >
               {USER_ROLES.map((r) => (
                 <option key={r} value={r}>{r}</option>

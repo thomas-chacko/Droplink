@@ -218,7 +218,7 @@ export default function ProfilePage() {
   return (
     <div className="space-y-8">
       {/* Studio Hero Header */}
-      <div className="relative rounded-3xl overflow-hidden border border-white/[0.08] bg-[#111318] shadow-xl">
+      <div className="relative rounded-3xl overflow-hidden border border-border-subtle bg-surface-1 shadow-xl">
         {/* Cover Banner (Dark blurred glass when no cover image is uploaded) */}
         <div className="h-32 sm:h-48 relative bg-white/[0.03] backdrop-blur-xl overflow-hidden">
           {formData.coverImage ? (
@@ -292,7 +292,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => avatarInputRef.current?.click()}
-                className="absolute bottom-0 right-0 p-1.5 rounded-full bg-[#09090B] border border-white/15 text-zinc-200 hover:text-white shadow-lg sm:hidden"
+                className="absolute bottom-0 right-0 p-1.5 rounded-full bg-bg-primary border border-white/15 text-zinc-200 hover:text-white shadow-lg sm:hidden"
                 title="Change avatar"
               >
                 {uploadingAvatar ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
@@ -301,7 +301,7 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={() => handleRemoveImage('avatar')}
-                  className="absolute top-0 right-0 p-1.5 rounded-full bg-[#09090B] border border-white/15 text-zinc-300 hover:text-red-400 shadow-lg"
+                  className="absolute top-0 right-0 p-1.5 rounded-full bg-bg-primary border border-white/15 text-zinc-300 hover:text-red-400 shadow-lg"
                   title="Remove avatar"
                 >
                   <Trash2 className="w-3 h-3" />
@@ -322,7 +322,7 @@ export default function ProfilePage() {
               </h2>
               <div className="flex flex-wrap items-center gap-2 min-w-0">
                 {formData.displayName && (
-                  <span className="text-xs text-slate-400 shrink-0">@{username}</span>
+                  <span className="text-xs text-text-muted shrink-0">@{username}</span>
                 )}
                 <button
                   type="button"
@@ -340,7 +340,7 @@ export default function ProfilePage() {
             <Link
               href={`/${username}`}
               target="_blank"
-              className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 transition"
+              className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-border-subtle text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 transition"
             >
               <ExternalLink className="w-3.5 h-3.5" />
               Open Page
@@ -349,7 +349,7 @@ export default function ProfilePage() {
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-xs font-semibold text-white inline-flex items-center justify-center gap-2 shadow-lg shadow-blue-900/30 transition"
+              className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover disabled:opacity-50 text-xs font-semibold text-white inline-flex items-center justify-center gap-2 shadow-lg shadow-blue-900/30 transition"
             >
               {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
               {saving ? 'Saving...' : 'Save Changes'}
@@ -363,14 +363,14 @@ export default function ProfilePage() {
         {/* Left: Tabbed Editor */}
         <div className="xl:col-span-8 space-y-6">
           {/* Segmented Tabs */}
-          <div className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto p-1 rounded-2xl bg-[#111318]/60 border border-white/5">
+          <div className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto p-1 rounded-2xl bg-surface-1/60 border border-border-subtle">
             <button
               type="button"
               onClick={() => setActiveTab('identity')}
               className={`px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-2 transition ${
                 activeTab === 'identity'
-                  ? 'bg-blue-600 text-white shadow'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-brand text-white shadow'
+                  : 'text-text-muted hover:text-white'
               }`}
             >
               <User className="w-3.5 h-3.5" />
@@ -381,8 +381,8 @@ export default function ProfilePage() {
               onClick={() => setActiveTab('seo')}
               className={`px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition ${
                 activeTab === 'seo'
-                  ? 'bg-blue-600 text-white shadow'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-brand text-white shadow'
+                  : 'text-text-muted hover:text-white'
               }`}
             >
               <Search className="w-3.5 h-3.5" />
@@ -391,21 +391,21 @@ export default function ProfilePage() {
           </div>
 
           {activeTab === 'identity' ? (
-            <div className="bg-[#111318]/40 border border-white/5 rounded-2xl p-6 space-y-5">
+            <div className="bg-surface-1/40 border border-border-subtle rounded-2xl p-6 space-y-5">
               <div className="grid sm:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-xs font-medium text-slate-400 mb-1.5">Display Name</label>
+                  <label className="block text-xs font-medium text-text-muted mb-1.5">Display Name</label>
                   <input
                     type="text"
                     value={formData.displayName}
                     onChange={(e) => setFormData({ ...formData, displayName: e.target.value })}
                     placeholder="Alex Morgan"
-                    className="w-full px-4 py-2.5 bg-[#09090B]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-4 py-2.5 bg-bg-primary/70 border border-border-subtle rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-400 mb-1.5">Location</label>
+                  <label className="block text-xs font-medium text-text-muted mb-1.5">Location</label>
                   <div className="relative">
                     <MapPin className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
@@ -413,13 +413,13 @@ export default function ProfilePage() {
                       value={formData.location}
                       onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                       placeholder="San Francisco, CA"
-                      className="w-full pl-10 pr-4 py-2.5 bg-[#09090B]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full pl-10 pr-4 py-2.5 bg-bg-primary/70 border border-border-subtle rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-slate-400 mb-1.5">Website</label>
+                  <label className="block text-xs font-medium text-text-muted mb-1.5">Website</label>
                   <div className="relative">
                     <Globe className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
@@ -427,14 +427,14 @@ export default function ProfilePage() {
                       value={formData.website}
                       onChange={(e) => setFormData({ ...formData, website: e.target.value })}
                       placeholder="https://yourwebsite.com"
-                      className="w-full pl-10 pr-4 py-2.5 bg-[#09090B]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full pl-10 pr-4 py-2.5 bg-bg-primary/70 border border-border-subtle rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                 </div>
 
                 <div className="sm:col-span-2">
                   <div className="flex justify-between mb-1.5">
-                    <label className="text-xs font-medium text-slate-400">Bio</label>
+                    <label className="text-xs font-medium text-text-muted">Bio</label>
                     <span className="text-xs text-slate-500">{formData.bio.length}/300</span>
                   </div>
                   <textarea
@@ -443,16 +443,16 @@ export default function ProfilePage() {
                     value={formData.bio}
                     onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
                     placeholder="Creator, designer, and builder..."
-                    className="w-full px-4 py-3 bg-[#09090B]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                    className="w-full px-4 py-3 bg-bg-primary/70 border border-border-subtle rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                   />
                 </div>
               </div>
             </div>
           ) : (
-            <div className="bg-[#111318]/40 border border-white/5 rounded-2xl p-6 space-y-5">
+            <div className="bg-surface-1/40 border border-border-subtle rounded-2xl p-6 space-y-5">
               <div>
                 <div className="flex justify-between mb-1.5">
-                  <label className="text-xs font-medium text-slate-400">SEO Title</label>
+                  <label className="text-xs font-medium text-text-muted">SEO Title</label>
                   <span className="text-xs text-slate-500">{formData.seoTitle.length}/70</span>
                 </div>
                 <input
@@ -461,13 +461,13 @@ export default function ProfilePage() {
                   value={formData.seoTitle}
                   onChange={(e) => setFormData({ ...formData, seoTitle: e.target.value })}
                   placeholder={`${formData.displayName || `@${username}`} | Droplink`}
-                  className="w-full px-4 py-2.5 bg-[#09090B]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-2.5 bg-bg-primary/70 border border-border-subtle rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div>
                 <div className="flex justify-between mb-1.5">
-                  <label className="text-xs font-medium text-slate-400">SEO Description</label>
+                  <label className="text-xs font-medium text-text-muted">SEO Description</label>
                   <span className="text-xs text-slate-500">{formData.seoDescription.length}/160</span>
                 </div>
                 <textarea
@@ -476,20 +476,20 @@ export default function ProfilePage() {
                   value={formData.seoDescription}
                   onChange={(e) => setFormData({ ...formData, seoDescription: e.target.value })}
                   placeholder="Short summary shown when your profile is shared on Google, X, or WhatsApp."
-                  className="w-full px-4 py-3 bg-[#09090B]/70 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                  className="w-full px-4 py-3 bg-bg-primary/70 border border-border-subtle rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                 />
               </div>
 
               {/* Google Search Preview */}
-              <div className="p-4 rounded-xl bg-[#09090B]/80 border border-white/5 space-y-1">
+              <div className="p-4 rounded-xl bg-bg-primary/80 border border-border-subtle space-y-1">
                 <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold mb-2">
                   Search Preview
                 </p>
                 <p className="text-xs text-emerald-400 truncate">{publicUrl}</p>
-                <p className="text-sm font-semibold text-blue-400 truncate">
+                <p className="text-sm font-semibold text-brand-accent truncate">
                   {formData.seoTitle || `${formData.displayName || `@${username}`} | Droplink`}
                 </p>
-                <p className="text-xs text-slate-400 line-clamp-2">
+                <p className="text-xs text-text-muted line-clamp-2">
                   {formData.seoDescription || formData.bio || `Check out @${username}'s links on Droplink.`}
                 </p>
               </div>
@@ -596,7 +596,7 @@ export default function ProfilePage() {
                           : profileTheme.bgStyle === 'gradient' || profileTheme.bgStyle === 'image'
                             ? 'bg-white/20 backdrop-blur-sm text-white'
                             : profileTheme.bgStyle === 'dark'
-                              ? 'bg-slate-900 text-white border border-white/10'
+                              ? 'bg-slate-900 text-white border border-border-subtle'
                               : 'bg-white text-slate-900 shadow-sm'
                       }`}
                     >
@@ -614,7 +614,7 @@ export default function ProfilePage() {
                         : profileTheme.bgStyle === 'gradient' || profileTheme.bgStyle === 'image'
                           ? 'bg-white/15 backdrop-blur-sm text-white/85'
                           : profileTheme.bgStyle === 'dark'
-                            ? 'bg-slate-900/80 text-white/80 border border-white/10'
+                            ? 'bg-slate-900/80 text-white/80 border border-border-subtle'
                             : 'bg-white text-slate-700 shadow-sm'
                     }`}
                   >

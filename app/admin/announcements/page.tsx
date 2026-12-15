@@ -57,27 +57,27 @@ export default function AdminAnnouncementsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-white">Announcements</h1>
-        <p className="text-sm text-slate-400">Broadcast banners to creators in the dashboard</p>
+        <p className="text-sm text-text-muted">Broadcast banners to creators in the dashboard</p>
       </div>
 
-      <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-5 space-y-4">
+      <div className="bg-surface-1/50 border border-border-subtle rounded-xl p-5 space-y-4">
         <div className="grid sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Banner Title</label>
+            <label className="block text-xs text-text-muted mb-1">Banner Title</label>
             <input
               type="text"
               placeholder="e.g. New Theme Studio"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+              className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Banner Style (Type)</label>
+            <label className="block text-xs text-text-muted mb-1">Banner Style (Type)</label>
             <select
               value={type}
               onChange={(e) => setType(e.target.value)}
-              className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+              className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
             >
               {ANNOUNCEMENT_TYPES.map((t) => (
                 <option key={t} value={t}>{t}</option>
@@ -85,11 +85,11 @@ export default function AdminAnnouncementsPage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs text-slate-400 mb-1">Target Audience</label>
+            <label className="block text-xs text-text-muted mb-1">Target Audience</label>
             <select
               value={audience}
               onChange={(e) => setAudience(e.target.value)}
-              className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+              className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
             >
               {ANNOUNCEMENT_AUDIENCES.map((a) => (
                 <option key={a} value={a}>{a}</option>
@@ -98,20 +98,20 @@ export default function AdminAnnouncementsPage() {
           </div>
         </div>
         <div>
-          <label className="block text-xs text-slate-400 mb-1">Announcement Message</label>
+          <label className="block text-xs text-text-muted mb-1">Announcement Message</label>
           <textarea
             rows={2}
             placeholder="Message shown at the top of creators' dashboards..."
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+            className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
           />
         </div>
         <button
           type="button"
           onClick={handleCreate}
           disabled={!title.trim() || !body.trim()}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-sm font-semibold rounded-lg inline-flex items-center gap-1.5"
+          className="px-4 py-2 bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-sm font-semibold rounded-lg inline-flex items-center gap-1.5"
         >
           <Plus className="w-4 h-4" />
           Publish Banner
@@ -122,7 +122,7 @@ export default function AdminAnnouncementsPage() {
         {items.map((item) => (
           <div
             key={item._id}
-            className="bg-[#111318]/50 border border-white/5 rounded-xl p-4 flex items-center justify-between gap-4"
+            className="bg-surface-1/50 border border-border-subtle rounded-xl p-4 flex items-center justify-between gap-4"
           >
             <div>
               <div className="flex items-center gap-2 text-xs mb-1">
@@ -130,14 +130,14 @@ export default function AdminAnnouncementsPage() {
                 <span className="px-2 py-0.5 rounded-full bg-white/10 text-slate-300">{item.audience}</span>
                 <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300">{item.type}</span>
               </div>
-              <p className="text-xs text-slate-400">{item.body}</p>
+              <p className="text-xs text-text-muted">{item.body}</p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => handleToggle(item)}
                 className={`text-xs px-2.5 py-1 rounded-full ${
-                  item.isActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700 text-slate-400'
+                  item.isActive ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700 text-text-muted'
                 }`}
               >
                 {item.isActive ? 'Active' : 'Paused'}
@@ -145,7 +145,7 @@ export default function AdminAnnouncementsPage() {
               <button
                 type="button"
                 onClick={() => handleDelete(item._id)}
-                className="p-1.5 text-slate-400 hover:text-red-400"
+                className="p-1.5 text-text-muted hover:text-red-400"
               >
                 <Trash2 className="w-4 h-4" />
               </button>

@@ -50,12 +50,12 @@ export default function AdminReportsPage() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-white">Abuse Reports</h1>
-          <p className="text-sm text-slate-400">Review and resolve reported profiles and links</p>
+          <p className="text-sm text-text-muted">Review and resolve reported profiles and links</p>
         </div>
         <select
           value={status}
           onChange={(e) => setStatus(e.target.value)}
-          className="px-3 py-2 bg-[#111318] border border-white/10 rounded-xl text-sm text-white"
+          className="px-3 py-2 bg-surface-1 border border-border-subtle rounded-xl text-sm text-white"
         >
           <option value="">All Statuses</option>
           {REPORT_STATUSES.map((s) => (
@@ -65,28 +65,28 @@ export default function AdminReportsPage() {
       </div>
 
       {loading ? (
-        <div className="text-slate-400">Loading reports...</div>
+        <div className="text-text-muted">Loading reports...</div>
       ) : reports.length === 0 ? (
-        <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-8 text-center text-slate-400">
+        <div className="bg-surface-1/50 border border-border-subtle rounded-xl p-8 text-center text-text-muted">
           No reports in this queue.
         </div>
       ) : (
         <div className="space-y-3">
           {reports.map((report) => (
-            <div key={report._id} className="bg-[#111318]/50 border border-white/5 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div key={report._id} className="bg-surface-1/50 border border-border-subtle rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 text-xs mb-1">
                   <span className="px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 uppercase font-semibold">
                     {report.reason}
                   </span>
-                  <span className="text-slate-400">{report.targetType}</span>
+                  <span className="text-text-muted">{report.targetType}</span>
                   <span className="text-slate-500">{formatDateTimeDDMMYYYY(report.createdAt)}</span>
                 </div>
                 <p className="text-sm text-white font-medium">
                   Target: @{report.targetUserId?.username || 'unknown'}
                   {report.targetLinkId?.title ? ` — ${report.targetLinkId.title}` : ''}
                 </p>
-                {report.details && <p className="text-xs text-slate-400 mt-1">{report.details}</p>}
+                {report.details && <p className="text-xs text-text-muted mt-1">{report.details}</p>}
               </div>
 
               <div className="flex items-center gap-2 shrink-0">

@@ -100,17 +100,17 @@ export default function AdminHomePage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-bold text-white">Admin Overview</h1>
-        <p className="text-sm text-slate-400 mt-1">
+        <p className="text-sm text-text-muted mt-1">
           Platform KPIs, traffic trends, user distribution, and moderation status
         </p>
       </div>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-[#111318] border border-white/[0.08] rounded-xl p-5">
+        <div className="bg-surface-1 border border-border-subtle rounded-xl p-5">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-slate-400">Total Users</span>
-            <Users className="w-5 h-5 text-blue-400" />
+            <span className="text-sm text-text-muted">Total Users</span>
+            <Users className="w-5 h-5 text-brand-accent" />
           </div>
           <p className="text-3xl font-bold text-white">{stats?.totalUsers ?? 0}</p>
           <p className="text-xs text-slate-500 mt-1">
@@ -118,18 +118,18 @@ export default function AdminHomePage() {
           </p>
         </div>
 
-        <div className="bg-[#111318] border border-white/[0.08] rounded-xl p-5">
+        <div className="bg-surface-1 border border-border-subtle rounded-xl p-5">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-slate-400">New Users (30d)</span>
+            <span className="text-sm text-text-muted">New Users (30d)</span>
             <UserPlus className="w-5 h-5 text-emerald-400" />
           </div>
           <p className="text-3xl font-bold text-white">{stats?.newUsers30d ?? 0}</p>
           <p className="text-xs text-slate-500 mt-1">{stats?.newUsers7d ?? 0} in the last 7 days</p>
         </div>
 
-        <div className="bg-[#111318] border border-white/[0.08] rounded-xl p-5">
+        <div className="bg-surface-1 border border-border-subtle rounded-xl p-5">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-slate-400">Pro Users</span>
+            <span className="text-sm text-text-muted">Pro Users</span>
             <CreditCard className="w-5 h-5 text-purple-400" />
           </div>
           <p className="text-3xl font-bold text-white">{stats?.planBreakdown.pro ?? 0}</p>
@@ -138,9 +138,9 @@ export default function AdminHomePage() {
           </p>
         </div>
 
-        <div className="bg-[#111318] border border-white/[0.08] rounded-xl p-5">
+        <div className="bg-surface-1 border border-border-subtle rounded-xl p-5">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-slate-400">Platform Views &amp; Clicks</span>
+            <span className="text-sm text-text-muted">Platform Views &amp; Clicks</span>
             <Eye className="w-5 h-5 text-cyan-400" />
           </div>
           <p className="text-3xl font-bold text-white">{totalViews.toLocaleString()}</p>
@@ -151,10 +151,10 @@ export default function AdminHomePage() {
 
         <Link
           href="/admin/links"
-          className="bg-[#111318] hover:bg-white/[0.04] border border-white/[0.08] rounded-xl p-5 transition"
+          className="bg-surface-1 hover:bg-white/[0.04] border border-border-subtle rounded-xl p-5 transition"
         >
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-slate-400">Total Links</span>
+            <span className="text-sm text-text-muted">Total Links</span>
             <Link2 className="w-5 h-5 text-indigo-400" />
           </div>
           <p className="text-3xl font-bold text-white">{stats?.totalLinks ?? 0}</p>
@@ -164,10 +164,10 @@ export default function AdminHomePage() {
         <div className="grid grid-cols-2 gap-4">
           <Link
             href="/admin/tickets"
-            className="bg-[#111318] hover:bg-white/[0.04] border border-white/[0.08] rounded-xl p-5 transition"
+            className="bg-surface-1 hover:bg-white/[0.04] border border-border-subtle rounded-xl p-5 transition"
           >
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs text-slate-400">Tickets</span>
+              <span className="text-xs text-text-muted">Tickets</span>
               <LifeBuoy className="w-4 h-4 text-amber-400" />
             </div>
             <p className="text-2xl font-bold text-white">{stats?.openTickets ?? 0}</p>
@@ -176,10 +176,10 @@ export default function AdminHomePage() {
 
           <Link
             href="/admin/reports"
-            className="bg-[#111318] hover:bg-white/[0.04] border border-white/[0.08] rounded-xl p-5 transition"
+            className="bg-surface-1 hover:bg-white/[0.04] border border-border-subtle rounded-xl p-5 transition"
           >
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs text-slate-400">Reports</span>
+              <span className="text-xs text-text-muted">Reports</span>
               <Flag className="w-4 h-4 text-red-400" />
             </div>
             <p className="text-2xl font-bold text-white">{stats?.openReports ?? 0}</p>
@@ -190,10 +190,10 @@ export default function AdminHomePage() {
 
       {/* Primary Graphs: Signups + Platform Traffic */}
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="bg-[#111318] border border-white/[0.08] rounded-xl p-6">
+        <div className="bg-surface-1 border border-border-subtle rounded-xl p-6">
           <div className="flex items-center justify-between gap-3 mb-4">
             <h2 className="text-lg font-semibold text-white">Signups (Last 30 Days)</h2>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs text-text-muted">
               {signups.reduce((sum, p) => sum + p.count, 0)} total
             </span>
           </div>
@@ -231,10 +231,10 @@ export default function AdminHomePage() {
           </div>
         </div>
 
-        <div className="bg-[#111318] border border-white/[0.08] rounded-xl p-6">
+        <div className="bg-surface-1 border border-border-subtle rounded-xl p-6">
           <div className="flex items-center justify-between gap-3 mb-4">
             <h2 className="text-lg font-semibold text-white">Platform Traffic (Last 30 Days)</h2>
-            <span className="text-xs text-slate-400">Views &amp; Clicks</span>
+            <span className="text-xs text-text-muted">Views &amp; Clicks</span>
           </div>
           <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -281,7 +281,7 @@ export default function AdminHomePage() {
 
       {/* Secondary Row: Plan Distribution BarChart + Top Countries */}
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="bg-[#111318] border border-white/[0.08] rounded-xl p-6">
+        <div className="bg-surface-1 border border-border-subtle rounded-xl p-6">
           <h2 className="text-lg font-semibold text-white mb-4">User Plan Distribution</h2>
           <div className="h-52 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -304,13 +304,13 @@ export default function AdminHomePage() {
           </div>
         </div>
 
-        <div className="bg-[#111318] border border-white/[0.08] rounded-xl p-6">
+        <div className="bg-surface-1 border border-border-subtle rounded-xl p-6">
           <div className="flex items-center gap-2 mb-4">
-            <Globe className="w-5 h-5 text-blue-400" />
+            <Globe className="w-5 h-5 text-brand-accent" />
             <h2 className="text-lg font-semibold text-white">Top Visitor Countries (30d)</h2>
           </div>
           {!stats?.topCountries?.length ? (
-            <p className="text-sm text-slate-400 py-8 text-center">
+            <p className="text-sm text-text-muted py-8 text-center">
               No country view data recorded in the last 30 days.
             </p>
           ) : (
@@ -319,7 +319,7 @@ export default function AdminHomePage() {
                 <div key={row.country} className="space-y-1">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-slate-200 font-medium">{row.country}</span>
-                    <span className="text-blue-400 font-semibold">{row.views} views</span>
+                    <span className="text-brand-accent font-semibold">{row.views} views</span>
                   </div>
                   <div className="h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
                     <div

@@ -251,11 +251,11 @@ export default function SettingsPage() {
   return (
     <div className="space-y-8">
       {/* Account Information */}
-      <div className="bg-[#111318]/50 backdrop-blur-sm rounded-xl border border-white/5 overflow-hidden">
-        <div className="p-4 sm:p-6 border-b border-white/5">
+      <div className="bg-surface-1/50 backdrop-blur-sm rounded-xl border border-border-subtle overflow-hidden">
+        <div className="p-4 sm:p-6 border-b border-border-subtle">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-blue-500/10 rounded-lg shrink-0">
-              <User className="w-5 h-5 text-blue-400" />
+              <User className="w-5 h-5 text-brand-accent" />
             </div>
             <h3 className="text-lg font-semibold text-white">Account Information</h3>
           </div>
@@ -285,10 +285,10 @@ export default function SettingsPage() {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full px-4 py-2.5 bg-[#09090B]/50 border border-white/5 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                className="w-full px-4 py-2.5 bg-bg-primary/50 border border-border-subtle rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
               />
               {usernameStatus.checking && (
-                <p className="text-xs text-slate-400 mt-1">Checking availability...</p>
+                <p className="text-xs text-text-muted mt-1">Checking availability...</p>
               )}
               {!usernameStatus.checking && usernameStatus.available === true && (
                 <p className="text-xs text-emerald-400 mt-1">Username is available</p>
@@ -305,7 +305,7 @@ export default function SettingsPage() {
                   type="email"
                   value={user?.email || ''}
                   disabled
-                  className="min-w-0 flex-1 px-4 py-2.5 bg-[#09090B]/50 border border-white/5 rounded-lg text-slate-400 cursor-not-allowed truncate"
+                  className="min-w-0 flex-1 px-4 py-2.5 bg-bg-primary/50 border border-border-subtle rounded-lg text-text-muted cursor-not-allowed truncate"
                 />
                 {user?.emailVerified ? (
                   <span className="shrink-0 text-xs bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full">
@@ -325,7 +325,7 @@ export default function SettingsPage() {
 
           <div>
             <label className="block text-sm font-medium text-slate-300 mb-2">Public Profile</label>
-            <div className="w-full px-4 py-3 bg-[#09090B]/50 border border-white/5 rounded-lg text-white flex items-center justify-between gap-3">
+            <div className="w-full px-4 py-3 bg-bg-primary/50 border border-border-subtle rounded-lg text-white flex items-center justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium truncate">Visible at /{user?.username}</p>
                 <p className="text-xs text-slate-500">
@@ -356,7 +356,7 @@ export default function SettingsPage() {
                   }
                 }}
                 className={`relative w-12 h-6 rounded-full transition-colors disabled:opacity-40 shrink-0 ${
-                  isPublic ? 'bg-blue-600' : 'bg-slate-700'
+                  isPublic ? 'bg-brand' : 'bg-slate-700'
                 }`}
               >
                 <div
@@ -373,7 +373,7 @@ export default function SettingsPage() {
               type="button"
               onClick={handleSaveAccount}
               disabled={savingAccount || usernameStatus.available === false}
-              className="w-full sm:w-auto justify-center px-6 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-medium rounded-lg transition-all shadow-lg shadow-blue-900/20 inline-flex items-center gap-2"
+              className="w-full sm:w-auto justify-center px-6 py-2.5 bg-brand hover:bg-brand-hover disabled:opacity-50 text-white font-medium rounded-lg transition-all shadow-lg shadow-blue-900/20 inline-flex items-center gap-2"
             >
               {savingAccount && <Loader2 className="w-4 h-4 animate-spin" />}
               Save Changes
@@ -383,8 +383,8 @@ export default function SettingsPage() {
       </div>
 
       {/* Security */}
-      <div className="bg-[#111318]/50 backdrop-blur-sm rounded-xl border border-white/5 overflow-hidden">
-        <div className="p-4 sm:p-6 border-b border-white/5">
+      <div className="bg-surface-1/50 backdrop-blur-sm rounded-xl border border-border-subtle overflow-hidden">
+        <div className="p-4 sm:p-6 border-b border-border-subtle">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-purple-500/10 rounded-lg shrink-0">
               <Lock className="w-5 h-5 text-purple-400" />
@@ -418,12 +418,12 @@ export default function SettingsPage() {
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Enter current password"
-                className="w-full px-4 py-2.5 bg-[#09090B]/50 border border-white/5 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all pr-12"
+                className="w-full px-4 py-2.5 bg-bg-primary/50 border border-border-subtle rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all pr-12"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-white transition-colors"
               >
                 {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
               </button>
@@ -438,7 +438,7 @@ export default function SettingsPage() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Enter new password"
-                className="w-full px-4 py-2.5 bg-[#09090B]/50 border border-white/5 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                className="w-full px-4 py-2.5 bg-bg-primary/50 border border-border-subtle rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
               />
             </div>
 
@@ -449,7 +449,7 @@ export default function SettingsPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Confirm new password"
-                className="w-full px-4 py-2.5 bg-[#09090B]/50 border border-white/5 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                className="w-full px-4 py-2.5 bg-bg-primary/50 border border-border-subtle rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
               />
             </div>
           </div>
@@ -469,8 +469,8 @@ export default function SettingsPage() {
       </div>
 
       {/* Active Sessions */}
-      <div className="bg-[#111318]/50 backdrop-blur-sm rounded-xl border border-white/5 overflow-hidden">
-        <div className="p-4 sm:p-6 border-b border-white/5">
+      <div className="bg-surface-1/50 backdrop-blur-sm rounded-xl border border-border-subtle overflow-hidden">
+        <div className="p-4 sm:p-6 border-b border-border-subtle">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-emerald-500/10 rounded-lg shrink-0">
               <Monitor className="w-5 h-5 text-emerald-400" />
@@ -480,9 +480,9 @@ export default function SettingsPage() {
         </div>
         <div className="p-4 sm:p-6 space-y-3">
           {loadingSessions ? (
-            <p className="text-sm text-slate-400">Loading sessions...</p>
+            <p className="text-sm text-text-muted">Loading sessions...</p>
           ) : sessions.length === 0 ? (
-            <p className="text-sm text-slate-400">No active sessions found.</p>
+            <p className="text-sm text-text-muted">No active sessions found.</p>
           ) : (
             sessions.map((session) => {
               const device = formatSessionDevice(session.userAgent);
@@ -491,7 +491,7 @@ export default function SettingsPage() {
               return (
                 <div
                   key={session.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-[#09090B]/50 rounded-lg border border-white/5"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-bg-primary/50 rounded-lg border border-border-subtle"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="p-2 rounded-lg bg-white/5 text-slate-300 shrink-0">
@@ -518,7 +518,7 @@ export default function SettingsPage() {
                       type="button"
                       onClick={() => handleRevokeSession(session.id)}
                       disabled={revokingId === session.id}
-                      className="shrink-0 px-3 py-1.5 bg-white/5 hover:bg-red-500/20 text-slate-300 hover:text-red-300 text-xs font-medium rounded-lg border border-white/10 transition"
+                      className="shrink-0 px-3 py-1.5 bg-white/5 hover:bg-red-500/20 text-slate-300 hover:text-red-300 text-xs font-medium rounded-lg border border-border-subtle transition"
                     >
                       {revokingId === session.id ? 'Revoking...' : 'Revoke'}
                     </button>
@@ -531,15 +531,15 @@ export default function SettingsPage() {
       </div>
 
       {/* Plan & Subscription */}
-      <div className="bg-[#111318]/50 backdrop-blur-sm rounded-xl border border-white/5 overflow-hidden">
-        <div className="p-4 sm:p-6 border-b border-white/5">
+      <div className="bg-surface-1/50 backdrop-blur-sm rounded-xl border border-border-subtle overflow-hidden">
+        <div className="p-4 sm:p-6 border-b border-border-subtle">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-purple-500/10 rounded-lg shrink-0">
               <Crown className="w-5 h-5 text-purple-400" />
             </div>
             <div>
               <h3 className="text-lg font-semibold text-white">Plan &amp; Subscription</h3>
-              <p className="text-xs text-slate-400">Manage your active plan or trial</p>
+              <p className="text-xs text-text-muted">Manage your active plan or trial</p>
             </div>
           </div>
         </div>
@@ -556,7 +556,7 @@ export default function SettingsPage() {
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-text-muted mt-1">
                 {Boolean(user?.isPremium || (user?.plan && user.plan !== 'free'))
                   ? user?.planExpiresAt
                     ? `Active until ${formatDateDDMMYYYY(user.planExpiresAt)}. You can deactivate anytime.`
@@ -617,7 +617,7 @@ export default function SettingsPage() {
             ) : (
               <Link
                 href="/pricing"
-                className="w-full sm:w-auto px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition whitespace-nowrap text-center shrink-0"
+                className="w-full sm:w-auto px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm font-medium rounded-lg transition whitespace-nowrap text-center shrink-0"
               >
                 View Plans
               </Link>
@@ -636,15 +636,15 @@ export default function SettingsPage() {
 
       {/* Install App (PWA) - shown when not already installed */}
       {!isInstalled && (
-        <div className="bg-[#111318]/50 backdrop-blur-sm rounded-xl border border-white/5 overflow-hidden">
-          <div className="p-4 sm:p-6 border-b border-white/5">
+        <div className="bg-surface-1/50 backdrop-blur-sm rounded-xl border border-border-subtle overflow-hidden">
+          <div className="p-4 sm:p-6 border-b border-border-subtle">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-blue-500/10 rounded-lg shrink-0">
-                <Smartphone className="w-5 h-5 text-blue-400" />
+                <Smartphone className="w-5 h-5 text-brand-accent" />
               </div>
               <div>
                 <h3 className="text-lg font-semibold text-white">Install App</h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-text-muted">
                   Add Droplink to your home screen or desktop for faster access
                 </p>
               </div>
@@ -654,7 +654,7 @@ export default function SettingsPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-medium text-white">Droplink Web App</p>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-text-muted mt-1">
                   {deferredPrompt
                     ? 'Install Droplink as a standalone app on this device.'
                     : isIos
@@ -666,7 +666,7 @@ export default function SettingsPage() {
                 type="button"
                 onClick={handleInstallApp}
                 disabled={installingApp}
-                className="w-full sm:w-auto px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50"
+                className="w-full sm:w-auto px-4 py-2 bg-brand hover:bg-brand-hover text-white text-sm font-medium rounded-lg transition inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50"
               >
                 <Download className="w-4 h-4" />
                 {installingApp ? 'Installing...' : 'Install Now'}
@@ -677,11 +677,11 @@ export default function SettingsPage() {
       )}
 
       {/* Data & Privacy Export (GDPR) */}
-      <div className="bg-[#111318]/50 backdrop-blur-sm rounded-xl border border-white/5 overflow-hidden">
+      <div className="bg-surface-1/50 backdrop-blur-sm rounded-xl border border-border-subtle overflow-hidden">
         <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <p className="text-sm font-medium text-white mb-1">Export Your Data</p>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-text-muted">
               Download a JSON copy of your profile, links, active sessions, and support tickets.
             </p>
           </div>
@@ -690,7 +690,7 @@ export default function SettingsPage() {
             onClick={() => {
               window.location.href = '/api/me/export';
             }}
-            className="w-full sm:w-auto px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 text-white text-sm font-medium rounded-lg transition inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+            className="w-full sm:w-auto px-4 py-2 bg-white/5 hover:bg-white/10 border border-border-subtle text-white text-sm font-medium rounded-lg transition inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
           >
             <Download className="w-4 h-4" />
             Download JSON
@@ -699,11 +699,11 @@ export default function SettingsPage() {
       </div>
 
       {/* Sign Out / Logout */}
-      <div className="bg-[#111318]/50 backdrop-blur-sm rounded-xl border border-white/5 overflow-hidden">
+      <div className="bg-surface-1/50 backdrop-blur-sm rounded-xl border border-border-subtle overflow-hidden">
         <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <p className="text-sm font-medium text-white mb-1">Sign Out</p>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-text-muted">
               End your current session on this device.
             </p>
           </div>
@@ -735,7 +735,7 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={() => setConfirmLogout(true)}
-              className="w-full sm:w-auto px-4 py-2 bg-white/5 hover:bg-red-500/15 hover:text-red-300 border border-white/10 hover:border-red-500/30 text-white text-sm font-medium rounded-lg transition inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
+              className="w-full sm:w-auto px-4 py-2 bg-white/5 hover:bg-red-500/15 hover:text-red-300 border border-border-subtle hover:border-red-500/30 text-white text-sm font-medium rounded-lg transition inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0"
             >
               <LogOut className="w-4 h-4" />
               Logout
@@ -758,7 +758,7 @@ export default function SettingsPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <p className="text-sm font-medium text-white mb-1">Delete Account</p>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-text-muted">
                 Once you delete your account, your profile is hidden and all sessions are revoked.
               </p>
             </div>

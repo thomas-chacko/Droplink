@@ -156,7 +156,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       {/* Obsidian Creator Studio Header */}
-      <div className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111318] p-5 sm:p-6 shadow-xl">
+      <div className="relative overflow-hidden rounded-3xl border border-border-subtle bg-surface-1 p-5 sm:p-6 shadow-xl">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -169,7 +169,7 @@ export default function DashboardPage() {
           {/* Top Row: Avatar + Identity + Quick Actions */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-linear-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-lg font-bold text-white shadow-lg relative overflow-hidden shrink-0 border-2 border-white/10">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-linear-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-lg font-bold text-white shadow-lg relative overflow-hidden shrink-0 border-2 border-border-subtle">
                 {user?.avatar ? (
                   <Image src={user.avatar} alt={username} fill className="object-cover" />
                 ) : (
@@ -185,7 +185,7 @@ export default function DashboardPage() {
                     {user?.plan || 'free'}
                   </span>
                 </div>
-                <p className="text-xs text-zinc-400 mt-1 truncate">
+                <p className="text-xs text-text-muted mt-1 truncate">
                   Manage your bio links, theme, and real-time analytics
                 </p>
               </div>
@@ -194,7 +194,7 @@ export default function DashboardPage() {
             <div className="grid grid-cols-2 sm:flex items-center gap-2.5 shrink-0">
               <Link
                 href="/dashboard/profile"
-                className="px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-zinc-200 inline-flex items-center justify-center gap-1.5 transition"
+                className="px-4 py-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-border-subtle text-xs font-semibold text-zinc-200 inline-flex items-center justify-center gap-1.5 transition"
               >
                 <User className="w-3.5 h-3.5" />
                 <span>Edit Profile</span>
@@ -202,7 +202,7 @@ export default function DashboardPage() {
               <Link
                 href={`/${username}`}
                 target="_blank"
-                className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 shadow-lg shadow-blue-900/25 transition"
+                className="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5 shadow-lg shadow-blue-900/25 transition"
               >
                 <span>Open Page</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -212,7 +212,7 @@ export default function DashboardPage() {
 
           {/* Bottom Bar: Live URL Copy + Performance Pill */}
           <div className="pt-4 border-t border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2 min-w-0 bg-[#09090B] border border-white/[0.08] rounded-xl px-3 py-2 flex-1 sm:max-w-md">
+            <div className="flex items-center gap-2 min-w-0 bg-bg-primary border border-border-subtle rounded-xl px-3 py-2 flex-1 sm:max-w-md">
               <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
               <span className="text-xs text-zinc-300 font-mono truncate flex-1">{publicUrl}</span>
               <button
@@ -225,7 +225,7 @@ export default function DashboardPage() {
               </button>
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-zinc-400 shrink-0">
+            <div className="flex items-center gap-2 text-xs text-text-muted shrink-0">
               <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 font-medium">
                 {analytics.ctr}% CTR (7d)
               </span>
@@ -239,19 +239,19 @@ export default function DashboardPage() {
 
       {/* Bento KPI Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-[#111318] border border-white/[0.08] rounded-2xl p-3.5 sm:p-5 flex items-center justify-between gap-2 min-w-0">
+        <div className="bg-surface-1 border border-border-subtle rounded-2xl p-3.5 sm:p-5 flex items-center justify-between gap-2 min-w-0">
           <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs text-zinc-400 font-medium truncate">Profile Views (7d)</p>
+            <p className="text-[11px] sm:text-xs text-text-muted font-medium truncate">Profile Views (7d)</p>
             <p className="text-xl sm:text-3xl font-bold text-white mt-1 truncate">{analytics.views}</p>
           </div>
-          <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-blue-500/10 text-blue-400 shrink-0">
+          <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-blue-500/10 text-brand-accent shrink-0">
             <Eye className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
         </div>
 
-        <div className="bg-[#111318] border border-white/[0.08] rounded-2xl p-3.5 sm:p-5 flex items-center justify-between gap-2 min-w-0">
+        <div className="bg-surface-1 border border-border-subtle rounded-2xl p-3.5 sm:p-5 flex items-center justify-between gap-2 min-w-0">
           <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs text-zinc-400 font-medium truncate">Link Clicks (7d)</p>
+            <p className="text-[11px] sm:text-xs text-text-muted font-medium truncate">Link Clicks (7d)</p>
             <p className="text-xl sm:text-3xl font-bold text-white mt-1 truncate">{analytics.clicks}</p>
           </div>
           <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-purple-500/10 text-purple-400 shrink-0">
@@ -259,9 +259,9 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="bg-[#111318] border border-white/[0.08] rounded-2xl p-3.5 sm:p-5 flex items-center justify-between gap-2 min-w-0">
+        <div className="bg-surface-1 border border-border-subtle rounded-2xl p-3.5 sm:p-5 flex items-center justify-between gap-2 min-w-0">
           <div className="min-w-0">
-            <p className="text-[11px] sm:text-xs text-zinc-400 font-medium truncate">Unique Visitors (7d)</p>
+            <p className="text-[11px] sm:text-xs text-text-muted font-medium truncate">Unique Visitors (7d)</p>
             <p className="text-xl sm:text-3xl font-bold text-white mt-1 truncate">{analytics.uniqueVisitors}</p>
           </div>
           <div className="p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-orange-500/10 text-orange-400 shrink-0">
@@ -269,10 +269,10 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="bg-[#111318] border border-white/[0.08] rounded-2xl p-3.5 sm:p-5 min-w-0">
+        <div className="bg-surface-1 border border-border-subtle rounded-2xl p-3.5 sm:p-5 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs text-slate-400 font-medium truncate">Links Used</p>
+              <p className="text-[11px] sm:text-xs text-text-muted font-medium truncate">Links Used</p>
               <p className="text-xl sm:text-3xl font-bold text-white mt-1 truncate">
                 {maxLinks === -1 ? linkCount : `${linkCount} / ${maxLinks}`}
               </p>
@@ -296,15 +296,15 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-6 items-start">
         {/* Left: Mini Chart + Last 5 Days Activity */}
         <div className="min-w-0 space-y-6">
-          <div className="bg-[#111318] border border-white/[0.08] rounded-2xl p-6">
+          <div className="bg-surface-1 border border-border-subtle rounded-2xl p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="text-base font-semibold text-white">7-Day Traffic</h3>
-                <p className="text-xs text-slate-400">Views & clicks trend</p>
+                <p className="text-xs text-text-muted">Views & clicks trend</p>
               </div>
               <Link
                 href="/dashboard/analytics"
-                className="text-xs text-blue-400 hover:text-blue-300 inline-flex items-center gap-1"
+                className="text-xs text-brand-accent hover:text-blue-300 inline-flex items-center gap-1"
               >
                 Full analytics <ArrowUpRight className="w-3.5 h-3.5" />
               </Link>
@@ -329,15 +329,15 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="bg-[#111318] border border-white/[0.08] rounded-2xl p-6">
+          <div className="bg-surface-1 border border-border-subtle rounded-2xl p-6">
             <div className="flex items-center justify-between gap-3 mb-4">
               <div>
                 <h3 className="text-base font-semibold text-white">Recent Activity</h3>
-                <p className="text-xs text-slate-400">Latest 5 events</p>
+                <p className="text-xs text-text-muted">Latest 5 events</p>
               </div>
               <Link
                 href="/dashboard/activity"
-                className="text-xs font-medium text-blue-400 hover:text-blue-300 inline-flex items-center gap-1 transition"
+                className="text-xs font-medium text-brand-accent hover:text-blue-300 inline-flex items-center gap-1 transition"
               >
                 <span>View more</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -345,7 +345,7 @@ export default function DashboardPage() {
             </div>
 
             {activity.length === 0 ? (
-              <p className="text-sm text-slate-400 py-4">
+              <p className="text-sm text-text-muted py-4">
                 No activity in the last 5 days. Share your public URL to start tracking views and clicks.
               </p>
             ) : (
@@ -353,14 +353,14 @@ export default function DashboardPage() {
                 {activity.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between gap-4 p-3 bg-[#09090B] rounded-xl border border-white/[0.06]"
+                    className="flex items-center justify-between gap-4 p-3 bg-bg-primary rounded-xl border border-border-subtle"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
                         className={`p-2 rounded-lg shrink-0 ${
                           item.type === 'click'
                             ? 'bg-purple-500/10 text-purple-400'
-                            : 'bg-blue-500/10 text-blue-400'
+                            : 'bg-blue-500/10 text-brand-accent'
                         }`}
                       >
                         {item.type === 'click' ? (
@@ -373,12 +373,12 @@ export default function DashboardPage() {
                         <p className="text-sm font-medium text-white truncate">{item.title}</p>
                         <div className="flex flex-wrap items-center gap-1.5 mt-1">
                           {item.countryName && (
-                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-border-subtle">
                               {item.countryName}
                             </span>
                           )}
                           {(item.browser || item.device) && (
-                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-border-subtle">
                               {[item.browser, item.os].filter(Boolean).join(' · ') || item.device}
                             </span>
                           )}
@@ -405,60 +405,60 @@ export default function DashboardPage() {
           <div className="grid grid-cols-2 gap-3">
             <Link
               href="/dashboard/links"
-              className="p-4 rounded-2xl bg-[#111318] hover:bg-white/[0.04] border border-white/[0.08] hover:border-white/15 transition space-y-2"
+              className="p-4 rounded-2xl bg-surface-1 hover:bg-white/[0.04] border border-border-subtle hover:border-white/15 transition space-y-2"
             >
-              <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-brand-accent flex items-center justify-center">
                 <Plus className="w-4 h-4" />
               </div>
               <p className="text-sm font-semibold text-white">Add Link</p>
-              <p className="text-xs text-zinc-400">Links &amp; scheduling</p>
+              <p className="text-xs text-text-muted">Links &amp; scheduling</p>
             </Link>
 
             <Link
               href="/dashboard/profile"
-              className="p-4 rounded-2xl bg-[#111318] hover:bg-white/[0.04] border border-white/[0.08] hover:border-white/15 transition space-y-2"
+              className="p-4 rounded-2xl bg-surface-1 hover:bg-white/[0.04] border border-border-subtle hover:border-white/15 transition space-y-2"
             >
               <div className="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center">
                 <User className="w-4 h-4" />
               </div>
               <p className="text-sm font-semibold text-white">Profile Studio</p>
-              <p className="text-xs text-zinc-400">Bio, media &amp; SEO</p>
+              <p className="text-xs text-text-muted">Bio, media &amp; SEO</p>
             </Link>
 
             <Link
               href="/dashboard/theme"
-              className="p-4 rounded-2xl bg-[#111318] hover:bg-white/[0.04] border border-white/[0.08] hover:border-white/15 transition space-y-2"
+              className="p-4 rounded-2xl bg-surface-1 hover:bg-white/[0.04] border border-border-subtle hover:border-white/15 transition space-y-2"
             >
               <div className="w-9 h-9 rounded-xl bg-pink-500/10 text-pink-400 flex items-center justify-center">
                 <Palette className="w-4 h-4" />
               </div>
               <p className="text-sm font-semibold text-white">Appearance</p>
-              <p className="text-xs text-zinc-400">Themes &amp; fonts</p>
+              <p className="text-xs text-text-muted">Themes &amp; fonts</p>
             </Link>
 
             <Link
               href="/dashboard/analytics"
-              className="p-4 rounded-2xl bg-[#111318] hover:bg-white/[0.04] border border-white/[0.08] hover:border-white/15 transition space-y-2"
+              className="p-4 rounded-2xl bg-surface-1 hover:bg-white/[0.04] border border-border-subtle hover:border-white/15 transition space-y-2"
             >
               <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
                 <BarChart3 className="w-4 h-4" />
               </div>
               <p className="text-sm font-semibold text-white">Analytics</p>
-              <p className="text-xs text-zinc-400">Referrers &amp; export</p>
+              <p className="text-xs text-text-muted">Referrers &amp; export</p>
             </Link>
           </div>
 
-          <div className="bg-[#111318] border border-white/[0.08] rounded-2xl p-6 space-y-4">
+          <div className="bg-surface-1 border border-border-subtle rounded-2xl p-6 space-y-4">
             <h3 className="text-base font-semibold text-white">Top Links (7d)</h3>
             {topLinks.length === 0 ? (
-              <p className="text-xs text-slate-400">No link clicks recorded in the last 7 days.</p>
+              <p className="text-xs text-text-muted">No link clicks recorded in the last 7 days.</p>
             ) : (
               <div className="space-y-3">
                 {topLinks.slice(0, 4).map((l) => (
                   <div key={l.linkId} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-slate-200 truncate">{l.title}</span>
-                      <span className="text-blue-400 font-semibold shrink-0">{l.clicks}</span>
+                      <span className="text-brand-accent font-semibold shrink-0">{l.clicks}</span>
                     </div>
                     <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
                       <div
@@ -503,13 +503,13 @@ export default function DashboardPage() {
               )}
             </div>
           ) : (
-            <div className="bg-[#111318] border border-white/[0.08] rounded-2xl p-6 flex items-center justify-between gap-4">
+            <div className="bg-surface-1 border border-border-subtle rounded-2xl p-6 flex items-center justify-between gap-4">
               <div>
                 <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-300 uppercase">
                   <Crown className="w-3.5 h-3.5" />
                   <span>{user?.plan} Plan</span>
                 </div>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-text-muted mt-1">
                   {user?.planExpiresAt
                     ? `Active until ${formatDateDDMMYYYY(user.planExpiresAt)}`
                     : 'All premium tools unlocked'}
@@ -517,7 +517,7 @@ export default function DashboardPage() {
               </div>
               <Link
                 href="/dashboard/settings"
-                className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 hover:text-white transition inline-flex items-center gap-1.5"
+                className="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-border-subtle text-xs font-medium text-slate-200 hover:text-white transition inline-flex items-center gap-1.5"
                 title="Manage or Cancel Plan"
               >
                 <Settings className="w-3.5 h-3.5" />
@@ -535,32 +535,32 @@ export default function DashboardPage() {
           onClick={() => !startingTrial && setTrialModalOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-[#111318] border border-white/10 p-6 space-y-5 shadow-2xl"
+            className="w-full max-w-md rounded-2xl bg-surface-1 border border-border-subtle p-6 space-y-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center">
-                  <Crown className="w-5 h-5 text-blue-400" />
+                  <Crown className="w-5 h-5 text-brand-accent" />
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-white">
                     Start {proTrialDays}-Day Pro Trial?
                   </h3>
-                  <p className="text-xs text-slate-400">One-time free trial, no card required</p>
+                  <p className="text-xs text-text-muted">One-time free trial, no card required</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setTrialModalOpen(false)}
                 disabled={startingTrial}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5"
+                className="p-1.5 rounded-lg text-text-muted hover:text-white hover:bg-white/5"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <ul className="space-y-2 text-sm text-zinc-300 bg-[#09090B] border border-white/[0.06] rounded-xl p-4">
+            <ul className="space-y-2 text-sm text-zinc-300 bg-bg-primary border border-border-subtle rounded-xl p-4">
               <li className="flex items-center gap-2">
                 <Check className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>Unlimited links &amp; scheduled publishing</span>

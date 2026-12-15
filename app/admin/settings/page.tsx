@@ -102,17 +102,17 @@ export default function AdminSettingsPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-bold text-white">Platform Settings</h1>
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-text-muted">
           Global platform controls, authentication toggles, and admin management
         </p>
       </div>
 
-      <div className="bg-[#111318] border border-white/[0.08] rounded-xl p-6 space-y-6">
+      <div className="bg-surface-1 border border-border-subtle rounded-xl p-6 space-y-6">
         <div className="space-y-4">
           <label className="flex items-center justify-between gap-4 cursor-pointer">
             <div>
               <p className="text-sm font-medium text-white">Maintenance Mode</p>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-text-muted">
                 Displays a live maintenance notice banner across public pages
               </p>
             </div>
@@ -134,7 +134,7 @@ export default function AdminSettingsPage() {
                 value={maintenanceMessage}
                 onChange={(e) => setMaintenanceMessage(e.target.value)}
                 maxLength={300}
-                className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+                className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
               />
             </div>
           )}
@@ -143,7 +143,7 @@ export default function AdminSettingsPage() {
         <label className="flex items-center justify-between gap-4 cursor-pointer">
           <div>
             <p className="text-sm font-medium text-white">Signups Enabled</p>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-text-muted">
               Allow new creators to register via email or Google OAuth
             </p>
           </div>
@@ -158,7 +158,7 @@ export default function AdminSettingsPage() {
         <label className="flex items-center justify-between gap-4 cursor-pointer">
           <div>
             <p className="text-sm font-medium text-white">Google Sign-In Enabled</p>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-text-muted">
               Show and allow &ldquo;Continue with Google&rdquo; on Login &amp; Signup
             </p>
           </div>
@@ -173,7 +173,7 @@ export default function AdminSettingsPage() {
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-white mb-1">Default Trial Days</label>
-            <p className="text-xs text-slate-400 mb-2">
+            <p className="text-xs text-text-muted mb-2">
               Free trial length synced to the Pro Lifetime plan (0 = disable trial).
             </p>
             <input
@@ -182,7 +182,7 @@ export default function AdminSettingsPage() {
               max={90}
               value={defaultTrialDays}
               onChange={(e) => setDefaultTrialDays(Number(e.target.value) || 0)}
-              className="w-40 px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+              className="w-40 px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
             />
           </div>
 
@@ -190,7 +190,7 @@ export default function AdminSettingsPage() {
             <label className="block text-sm font-medium text-white mb-1">
               Public Support Email
             </label>
-            <p className="text-xs text-slate-400 mb-2">
+            <p className="text-xs text-text-muted mb-2">
               Optional email shown on the Contact page for direct inquiries.
             </p>
             <input
@@ -198,7 +198,7 @@ export default function AdminSettingsPage() {
               value={supportEmail}
               onChange={(e) => setSupportEmail(e.target.value)}
               placeholder="support@droplink.com"
-              className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+              className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
             />
           </div>
         </div>
@@ -207,7 +207,7 @@ export default function AdminSettingsPage() {
           <label className="block text-sm font-medium text-white mb-1">
             Extra Reserved Usernames
           </label>
-          <p className="text-xs text-slate-400 mb-2">
+          <p className="text-xs text-text-muted mb-2">
             Comma-separated usernames blocked from signup, profile updates, and Google auto-handles.
           </p>
           <textarea
@@ -215,7 +215,7 @@ export default function AdminSettingsPage() {
             value={reservedText}
             onChange={(e) => setReservedText(e.target.value)}
             placeholder="support, billing, official"
-            className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+            className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
           />
         </div>
 
@@ -223,38 +223,38 @@ export default function AdminSettingsPage() {
           type="button"
           onClick={handleSaveSettings}
           disabled={saving}
-          className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-lg disabled:opacity-50 transition"
+          className="px-5 py-2.5 bg-brand hover:bg-brand-hover text-white text-sm font-semibold rounded-lg disabled:opacity-50 transition"
         >
           {saving ? 'Saving...' : 'Save Settings'}
         </button>
       </div>
 
       {user?.role === 'superadmin' && (
-        <div className="bg-[#111318] border border-white/[0.08] rounded-xl p-6 space-y-4">
+        <div className="bg-surface-1 border border-border-subtle rounded-xl p-6 space-y-4">
           <div>
             <h2 className="text-lg font-semibold text-white">Admin Management (Superadmin)</h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-text-muted mt-0.5">
               Promote an existing registered user to Admin/Superadmin, or demote back to User.
             </p>
           </div>
 
           <div className="grid sm:grid-cols-3 gap-3 items-end">
             <div>
-              <label className="block text-xs text-slate-400 mb-1">User Email</label>
+              <label className="block text-xs text-text-muted mb-1">User Email</label>
               <input
                 type="email"
                 placeholder="user@example.com"
                 value={promoteEmail}
                 onChange={(e) => setPromoteEmail(e.target.value)}
-                className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+                className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Assign Role</label>
+              <label className="block text-xs text-text-muted mb-1">Assign Role</label>
               <select
                 value={promoteRole}
                 onChange={(e) => setPromoteRole(e.target.value as 'admin' | 'superadmin' | 'user')}
-                className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+                className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
               >
                 <option value="admin">admin</option>
                 <option value="superadmin">superadmin</option>
@@ -275,7 +275,7 @@ export default function AdminSettingsPage() {
               <div key={a._id} className="py-2.5 flex items-center justify-between text-sm">
                 <div>
                   <span className="text-white font-medium">@{a.username}</span>{' '}
-                  <span className="text-slate-400 text-xs">({a.email})</span>
+                  <span className="text-text-muted text-xs">({a.email})</span>
                 </div>
                 <span className="text-xs px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300">
                   {a.role}

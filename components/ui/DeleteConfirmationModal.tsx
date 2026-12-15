@@ -48,11 +48,11 @@ export default function DeleteConfirmationModal({
             />
 
             {/* Modal Content */}
-            <div className={`relative w-full max-w-md bg-[#111318] border border-white/10 rounded-2xl shadow-2xl transform transition-all duration-300 ${isOpen ? 'scale-100 translate-y-0' : 'scale-95 translate-y-4'}`}>
+            <div className={`relative w-full max-w-md bg-surface-1 border border-border-subtle rounded-2xl shadow-2xl transform transition-all duration-300 ${isOpen ? 'scale-100 translate-y-0' : 'scale-95 translate-y-4'}`}>
                 <button
                     onClick={onClose}
                     disabled={isLoading}
-                    className="absolute right-4 top-4 text-slate-400 hover:text-white transition-colors disabled:opacity-50 cursor-pointer"
+                    className="absolute right-4 top-4 text-text-muted hover:text-text-primary transition-colors disabled:opacity-50 cursor-pointer"
                 >
                     <X className="w-5 h-5" />
                 </button>
@@ -62,8 +62,8 @@ export default function DeleteConfirmationModal({
                         <AlertTriangle className="w-8 h-8 text-red-500" />
                     </div>
 
-                    <h3 className="text-xl font-bold text-white mb-2">{title}</h3>
-                    <p className="text-slate-400 mb-8">
+                    <h3 className="text-xl font-bold text-text-primary mb-2">{title}</h3>
+                    <p className="text-text-muted mb-8">
                         {message}
                     </p>
 
@@ -71,7 +71,7 @@ export default function DeleteConfirmationModal({
                         <button
                             onClick={onClose}
                             disabled={isLoading}
-                            className="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-medium transition-colors disabled:opacity-50 cursor-pointer"
+                            className="px-5 py-2.5 rounded-xl bg-surface-2 hover:bg-surface-3 border border-border-subtle text-text-primary font-medium transition-colors disabled:opacity-50 cursor-pointer"
                         >
                             Cancel
                         </button>

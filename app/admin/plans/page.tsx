@@ -115,14 +115,14 @@ export default function AdminPlansPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-white">Lifetime Plans &amp; Pricing</h1>
-        <p className="text-sm text-slate-400 mt-1">
+        <p className="text-sm text-text-muted mt-1">
           Configure India (INR ₹) and Global (USD $) one-time pricing, limits, and features. All changes reflect immediately on Pricing &amp; Dashboard.
         </p>
       </div>
 
       <div className="space-y-6">
         {plans.map((plan) => (
-          <div key={plan._id} className="bg-[#111318]/50 border border-white/5 rounded-2xl p-6 space-y-6">
+          <div key={plan._id} className="bg-surface-1/50 border border-border-subtle rounded-2xl p-6 space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2.5">
@@ -131,13 +131,13 @@ export default function AdminPlansPage() {
                     {plan.key === 'pro' ? 'ONE-TIME LIFETIME' : 'FREE TIER'}
                   </span>
                 </div>
-                <p className="text-xs text-slate-400 mt-0.5">Changes take effect immediately across the app</p>
+                <p className="text-xs text-text-muted mt-0.5">Changes take effect immediately across the app</p>
               </div>
               <button
                 type="button"
                 onClick={() => handleSave(plan)}
                 disabled={savingId === plan._id}
-                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold rounded-xl disabled:opacity-50 inline-flex items-center justify-center gap-2"
+                className="px-5 py-2.5 bg-brand hover:bg-brand-hover text-white text-sm font-semibold rounded-xl disabled:opacity-50 inline-flex items-center justify-center gap-2"
               >
                 {savingId === plan._id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                 {savingId === plan._id ? 'Saving...' : 'Save Plan'}
@@ -152,7 +152,7 @@ export default function AdminPlansPage() {
                   type="text"
                   value={plan.name}
                   onChange={(e) => updatePlanState(plan._id, (p) => ({ ...p, name: e.target.value }))}
-                  className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+                  className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
                 />
                 <p className="text-[11px] text-slate-500 mt-1">Shown on Pricing cards (e.g. Pro Lifetime)</p>
               </div>
@@ -163,14 +163,14 @@ export default function AdminPlansPage() {
                   value={plan.description || ''}
                   onChange={(e) => updatePlanState(plan._id, (p) => ({ ...p, description: e.target.value }))}
                   placeholder="Pay once, unlock all Pro features forever"
-                  className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+                  className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
                 />
                 <p className="text-[11px] text-slate-500 mt-1">Short subtitle under the plan name</p>
               </div>
             </div>
 
             {/* India & Global One-Time Pricing */}
-            <div className="rounded-xl bg-[#09090B]/60 border border-white/10 p-4 space-y-3">
+            <div className="rounded-xl bg-bg-primary/60 border border-border-subtle p-4 space-y-3">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
                 One-Time Lifetime Pricing
               </h3>
@@ -191,7 +191,7 @@ export default function AdminPlansPage() {
                         prices: upsertRegionPrice(p.prices, 'INR', Number.isFinite(val) ? val : 0),
                       }));
                     }}
-                    className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+                    className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
                   />
                   <p className="text-[11px] text-slate-500 mt-1">
                     Shown automatically to visitors in India (e.g. 49 for ₹49)
@@ -214,7 +214,7 @@ export default function AdminPlansPage() {
                         prices: upsertRegionPrice(p.prices, 'USD', Number.isFinite(val) ? val : 0),
                       }));
                     }}
-                    className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+                    className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
                   />
                   <p className="text-[11px] text-slate-500 mt-1">
                     Shown to US, UK, UAE, Canada &amp; all other countries (e.g. 1.99 for $1.99)
@@ -234,7 +234,7 @@ export default function AdminPlansPage() {
                   onChange={(e) =>
                     updatePlanState(plan._id, (p) => ({ ...p, trialDays: Number(e.target.value) || 0 }))
                   }
-                  className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+                  className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
                 />
                 <p className="text-[11px] text-slate-500 mt-1">Free trial length (0 = no trial)</p>
               </div>
@@ -250,7 +250,7 @@ export default function AdminPlansPage() {
                       limits: { ...p.limits, maxLinks: Number(e.target.value) },
                     }))
                   }
-                  className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+                  className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
                 />
                 <p className="text-[11px] text-slate-500 mt-1">Active links limit (-1 = unlimited)</p>
               </div>
@@ -266,7 +266,7 @@ export default function AdminPlansPage() {
                       limits: { ...p.limits, analyticsRetentionDays: Number(e.target.value) || 7 },
                     }))
                   }
-                  className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+                  className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
                 />
                 <p className="text-[11px] text-slate-500 mt-1">How many days of views/clicks are kept</p>
               </div>
@@ -287,7 +287,7 @@ export default function AdminPlansPage() {
                   }))
                 }
                 placeholder="Unlimited links&#10;Custom gradients & background images"
-                className="w-full px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-sm text-white"
+                className="w-full px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-sm text-white"
               />
               <p className="text-[11px] text-slate-500 mt-1">
                 Displayed directly inside the Pricing cards on the landing &amp; pricing pages

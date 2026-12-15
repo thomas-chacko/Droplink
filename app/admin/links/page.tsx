@@ -53,7 +53,7 @@ export default function AdminLinksPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-white">Links Moderation</h1>
-        <p className="text-sm text-slate-400">Review, flag, disable, or remove links</p>
+        <p className="text-sm text-text-muted">Review, flag, disable, or remove links</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-4">
@@ -64,7 +64,7 @@ export default function AdminLinksPage() {
             placeholder="Search title or URL..."
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-[#111318]/60 border border-white/10 rounded-xl text-sm text-white"
+            className="w-full pl-9 pr-3 py-2 bg-surface-1/60 border border-border-subtle rounded-xl text-sm text-white"
           />
         </div>
 
@@ -78,9 +78,9 @@ export default function AdminLinksPage() {
         </label>
       </div>
 
-      <div className="bg-[#111318]/50 border border-white/5 rounded-xl overflow-x-auto">
+      <div className="bg-surface-1/50 border border-border-subtle rounded-xl overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-white/5 text-slate-400 text-xs uppercase">
+          <thead className="border-b border-border-subtle text-text-muted text-xs uppercase">
             <tr>
               <th className="px-4 py-3">Link</th>
               <th className="px-4 py-3">Owner</th>
@@ -91,18 +91,18 @@ export default function AdminLinksPage() {
           <tbody className="divide-y divide-white/5">
             {loading ? (
               <tr>
-                <td colSpan={4} className="px-4 py-8 text-center text-slate-400">Loading links...</td>
+                <td colSpan={4} className="px-4 py-8 text-center text-text-muted">Loading links...</td>
               </tr>
             ) : links.length === 0 ? (
               <tr>
-                <td colSpan={4} className="px-4 py-8 text-center text-slate-400">No links found.</td>
+                <td colSpan={4} className="px-4 py-8 text-center text-text-muted">No links found.</td>
               </tr>
             ) : (
               links.map((link) => (
                 <tr key={link._id} className="hover:bg-white/5">
                   <td className="px-4 py-3">
                     <div className="font-medium text-white">{link.title}</div>
-                    {link.url && <div className="text-xs text-slate-400 truncate max-w-md">{link.url}</div>}
+                    {link.url && <div className="text-xs text-text-muted truncate max-w-md">{link.url}</div>}
                   </td>
                   <td className="px-4 py-3 text-xs text-slate-300">
                     @{link.userId?.username || 'unknown'}

@@ -39,20 +39,20 @@ export default function AdminAuditLogsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-white">Audit Logs</h1>
-          <p className="text-sm text-slate-400">Immutable record of all admin mutations</p>
+          <p className="text-sm text-text-muted">Immutable record of all admin mutations</p>
         </div>
         <input
           type="text"
           placeholder="Filter by action (e.g. user.suspend)"
           value={actionFilter}
           onChange={(e) => setActionFilter(e.target.value)}
-          className="px-3 py-2 bg-[#111318] border border-white/10 rounded-xl text-sm text-white w-full sm:w-64"
+          className="px-3 py-2 bg-surface-1 border border-border-subtle rounded-xl text-sm text-white w-full sm:w-64"
         />
       </div>
 
-      <div className="bg-[#111318]/50 border border-white/5 rounded-xl overflow-x-auto">
+      <div className="bg-surface-1/50 border border-border-subtle rounded-xl overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-white/5 text-slate-400 text-xs uppercase">
+          <thead className="border-b border-border-subtle text-text-muted text-xs uppercase">
             <tr>
               <th className="px-4 py-3">Time</th>
               <th className="px-4 py-3">Actor</th>
@@ -64,16 +64,16 @@ export default function AdminAuditLogsPage() {
           <tbody className="divide-y divide-white/5">
             {loading ? (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-slate-400">Loading logs...</td>
+                <td colSpan={5} className="px-4 py-8 text-center text-text-muted">Loading logs...</td>
               </tr>
             ) : logs.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-slate-400">No audit logs yet.</td>
+                <td colSpan={5} className="px-4 py-8 text-center text-text-muted">No audit logs yet.</td>
               </tr>
             ) : (
               logs.map((log) => (
                 <tr key={log._id} className="hover:bg-white/5">
-                  <td className="px-4 py-3 text-xs text-slate-400">
+                  <td className="px-4 py-3 text-xs text-text-muted">
                     {formatDateTimeDDMMYYYY(log.createdAt)}
                   </td>
                   <td className="px-4 py-3 text-xs text-white">

@@ -56,12 +56,12 @@ export default function AdminTicketsPage() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-white">Support Inbox</h1>
-          <p className="text-sm text-slate-400">Reply to user tickets and contact messages</p>
+          <p className="text-sm text-text-muted">Reply to user tickets and contact messages</p>
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 bg-[#111318] border border-white/10 rounded-xl text-sm text-white"
+          className="px-3 py-2 bg-surface-1 border border-border-subtle rounded-xl text-sm text-white"
         >
           <option value="">All Statuses</option>
           {TICKET_STATUSES.map((s) => (
@@ -71,24 +71,24 @@ export default function AdminTicketsPage() {
       </div>
 
       {tickets.length === 0 ? (
-        <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-8 text-center text-slate-400">
+        <div className="bg-surface-1/50 border border-border-subtle rounded-xl p-8 text-center text-text-muted">
           No tickets in this view.
         </div>
       ) : (
         <div className="space-y-4">
           {tickets.map((t) => (
-            <div key={t._id} className="bg-[#111318]/50 border border-white/5 rounded-xl p-5 space-y-3">
+            <div key={t._id} className="bg-surface-1/50 border border-border-subtle rounded-xl p-5 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h3 className="font-bold text-white">{t.subject}</h3>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-text-muted">
                     {t.name ? `${t.name} · ` : ''}{t.email} · Priority: {t.priority}
                   </p>
                 </div>
                 <select
                   value={t.status}
                   onChange={(e) => handleStatus(t._id, e.target.value)}
-                  className="px-2.5 py-1 bg-[#09090B] border border-white/10 rounded-lg text-xs text-white"
+                  className="px-2.5 py-1 bg-bg-primary border border-border-subtle rounded-lg text-xs text-white"
                 >
                   {TICKET_STATUSES.map((s) => (
                     <option key={s} value={s}>{s}</option>
@@ -97,7 +97,7 @@ export default function AdminTicketsPage() {
               </div>
               <p className="text-sm text-slate-200">{t.message}</p>
               {t.replies?.length > 0 && (
-                <div className="space-y-1.5 border-t border-white/5 pt-2">
+                <div className="space-y-1.5 border-t border-border-subtle pt-2">
                   {t.replies.map((r) => (
                     <div key={r._id} className="text-xs text-slate-300 bg-white/5 px-3 py-2 rounded">
                       <span className="font-semibold capitalize">{r.authorType}: </span>
@@ -112,12 +112,12 @@ export default function AdminTicketsPage() {
                   value={replyMap[t._id] || ''}
                   onChange={(e) => setReplyMap((prev) => ({ ...prev, [t._id]: e.target.value }))}
                   placeholder="Write an admin reply..."
-                  className="flex-1 px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-xs text-white"
+                  className="flex-1 px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-xs text-white"
                 />
                 <button
                   type="button"
                   onClick={() => handleReply(t._id)}
-                  className="px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs inline-flex items-center gap-1"
+                  className="px-3 py-2 bg-brand hover:bg-brand-hover text-white rounded-lg text-xs inline-flex items-center gap-1"
                 >
                   <Send className="w-3.5 h-3.5" />
                   Reply

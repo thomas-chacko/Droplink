@@ -75,10 +75,10 @@ export default function SupportPage() {
 
   return (
     <div className="space-y-8">
-      <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-6 space-y-4">
+      <div className="bg-surface-1/50 border border-border-subtle rounded-xl p-6 space-y-4">
         <div className="flex items-center gap-3">
           <div className="p-2 bg-blue-500/10 rounded-lg">
-            <Plus className="w-5 h-5 text-blue-400" />
+            <Plus className="w-5 h-5 text-brand-accent" />
           </div>
           <h2 className="text-lg font-semibold text-white">Open a Support Ticket</h2>
         </div>
@@ -89,12 +89,12 @@ export default function SupportPage() {
             placeholder="Subject"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            className="sm:col-span-2 px-4 py-2.5 bg-[#09090B]/60 border border-white/10 rounded-xl text-sm text-white"
+            className="sm:col-span-2 px-4 py-2.5 bg-bg-primary/60 border border-border-subtle rounded-xl text-sm text-white"
           />
           <select
             value={priority}
             onChange={(e) => setPriority(e.target.value)}
-            className="px-4 py-2.5 bg-[#09090B]/60 border border-white/10 rounded-xl text-sm text-white"
+            className="px-4 py-2.5 bg-bg-primary/60 border border-border-subtle rounded-xl text-sm text-white"
           >
             <option value="low">Low Priority</option>
             <option value="normal">Normal Priority</option>
@@ -108,14 +108,14 @@ export default function SupportPage() {
           placeholder="Describe your issue..."
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="w-full px-4 py-2.5 bg-[#09090B]/60 border border-white/10 rounded-xl text-sm text-white"
+          className="w-full px-4 py-2.5 bg-bg-primary/60 border border-border-subtle rounded-xl text-sm text-white"
         />
 
         <button
           type="button"
           onClick={handleCreate}
           disabled={submitting || !subject.trim() || !message.trim()}
-          className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-sm font-semibold rounded-xl"
+          className="px-5 py-2.5 bg-brand hover:bg-brand-hover disabled:opacity-50 text-white text-sm font-semibold rounded-xl"
         >
           {submitting ? 'Submitting...' : 'Submit Ticket'}
         </button>
@@ -125,7 +125,7 @@ export default function SupportPage() {
         <div className="space-y-3">
           <h3 className="text-base font-semibold text-white">Your Tickets ({tickets.length})</h3>
           {tickets.length === 0 ? (
-            <p className="text-sm text-slate-400">No support tickets yet.</p>
+            <p className="text-sm text-text-muted">No support tickets yet.</p>
           ) : (
             tickets.map((t) => (
               <button
@@ -134,8 +134,8 @@ export default function SupportPage() {
                 onClick={() => setSelectedId(t._id)}
                 className={`w-full text-left p-4 rounded-xl border transition ${
                   selectedId === t._id
-                    ? 'bg-blue-600/15 border-blue-500/40'
-                    : 'bg-[#111318]/50 border-white/5 hover:border-white/15'
+                    ? 'bg-brand/15 border-blue-500/40'
+                    : 'bg-surface-1/50 border-border-subtle hover:border-white/15'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 mb-1">
@@ -144,15 +144,15 @@ export default function SupportPage() {
                     {t.status}
                   </span>
                 </div>
-                <p className="text-xs text-slate-400 line-clamp-2">{t.message}</p>
+                <p className="text-xs text-text-muted line-clamp-2">{t.message}</p>
               </button>
             ))
           )}
         </div>
 
-        <div className="bg-[#111318]/50 border border-white/5 rounded-xl p-5 flex flex-col min-h-[300px]">
+        <div className="bg-surface-1/50 border border-border-subtle rounded-xl p-5 flex flex-col min-h-[300px]">
           {!selected ? (
-            <div className="flex-1 flex flex-col items-center justify-center text-slate-400 text-sm">
+            <div className="flex-1 flex flex-col items-center justify-center text-text-muted text-sm">
               <MessageSquare className="w-8 h-8 mb-2 opacity-50" />
               <span>Select a ticket to view the conversation</span>
             </div>
@@ -160,9 +160,9 @@ export default function SupportPage() {
             <div className="flex-1 flex flex-col space-y-4">
               <div>
                 <h4 className="font-bold text-white">{selected.subject}</h4>
-                <p className="text-xs text-slate-400 mt-1">{selected.message}</p>
+                <p className="text-xs text-text-muted mt-1">{selected.message}</p>
               </div>
-              <div className="flex-1 space-y-2.5 overflow-y-auto max-h-64 border-t border-white/5 pt-3">
+              <div className="flex-1 space-y-2.5 overflow-y-auto max-h-64 border-t border-border-subtle pt-3">
                 {selected.replies.map((r) => (
                   <div
                     key={r._id}
@@ -177,18 +177,18 @@ export default function SupportPage() {
                   </div>
                 ))}
               </div>
-              <div className="flex gap-2 pt-2 border-t border-white/5">
+              <div className="flex gap-2 pt-2 border-t border-border-subtle">
                 <input
                   type="text"
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
                   placeholder="Write a reply..."
-                  className="flex-1 px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-xs text-white"
+                  className="flex-1 px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-xs text-white"
                 />
                 <button
                   type="button"
                   onClick={() => handleReply(selected._id)}
-                  className="px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg"
+                  className="px-3 py-2 bg-brand hover:bg-brand-hover text-white rounded-lg"
                 >
                   <Send className="w-4 h-4" />
                 </button>

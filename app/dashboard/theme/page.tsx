@@ -241,12 +241,12 @@ export default function ThemePage() {
       {/* Left: Unified Studio Controls */}
       <div className="min-w-0 space-y-6">
         {/* Top Bar */}
-        <div className="bg-[#111318]/40 border border-white/5 rounded-2xl p-4 flex items-center justify-between gap-4">
+        <div className="bg-surface-1/40 border border-border-subtle rounded-2xl p-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <Palette className="w-5 h-5 text-blue-400" />
+            <Palette className="w-5 h-5 text-brand-accent" />
             <div>
               <h2 className="text-base font-bold text-white">Theme Studio</h2>
-              <p className="text-xs text-slate-400">Customize colors, gradients, buttons, and typography</p>
+              <p className="text-xs text-text-muted">Customize colors, gradients, buttons, and typography</p>
             </div>
           </div>
 
@@ -254,7 +254,7 @@ export default function ThemePage() {
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="px-4 sm:px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl transition text-xs font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50 shadow-lg shadow-blue-900/25"
+            className="px-4 sm:px-5 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-xl transition text-xs font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50 shadow-lg shadow-blue-900/25"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
             {saving ? 'Saving...' : 'Save'}
@@ -263,8 +263,8 @@ export default function ThemePage() {
 
         {/* Optional Quick Presets (only shown when themes exist in DB) */}
         {templates.length > 0 && (
-          <div className="bg-[#111318]/40 border border-white/5 rounded-2xl p-5 space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">Quick Presets</h3>
+          <div className="bg-surface-1/40 border border-border-subtle rounded-2xl p-5 space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">Quick Presets</h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {templates.map((tpl) => {
                 const tplStyle: React.CSSProperties =
@@ -279,11 +279,11 @@ export default function ThemePage() {
                     key={tpl._id}
                     type="button"
                     onClick={() => handleApplyTemplate(tpl)}
-                    className="rounded-xl p-2 bg-[#09090B]/70 border border-white/10 hover:border-blue-400 text-left transition"
+                    className="rounded-xl p-2 bg-bg-primary/70 border border-border-subtle hover:border-blue-400 text-left transition"
                   >
                     <div
                       style={tplStyle}
-                      className="h-10 rounded-lg mb-1.5 flex items-center justify-center border border-white/10"
+                      className="h-10 rounded-lg mb-1.5 flex items-center justify-center border border-border-subtle"
                     >
                       {tpl.locked && <Lock className="w-3.5 h-3.5 text-amber-400" />}
                     </div>
@@ -303,9 +303,9 @@ export default function ThemePage() {
         )}
 
         {/* Customize Appearance */}
-        <div className="bg-[#111318]/40 border border-white/5 rounded-2xl p-6 space-y-6">
+        <div className="bg-surface-1/40 border border-border-subtle rounded-2xl p-6 space-y-6">
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-2.5">Background Mode</label>
+            <label className="block text-xs font-medium text-text-muted mb-2.5">Background Mode</label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
                 { value: 'light' as const, label: 'Light', pro: false },
@@ -327,8 +327,8 @@ export default function ThemePage() {
                     }}
                     className={`py-3 px-4 rounded-xl border text-sm font-medium transition inline-flex items-center justify-center gap-1.5 ${
                       theme.bgStyle === style.value
-                        ? 'border-blue-500 bg-blue-600/20 text-white'
-                        : 'border-white/10 bg-[#09090B]/50 text-slate-300 hover:border-white/25'
+                        ? 'border-blue-500 bg-brand/20 text-white'
+                        : 'border-border-subtle bg-bg-primary/50 text-slate-300 hover:border-white/25'
                     } ${locked ? 'opacity-75' : ''}`}
                   >
                     <span>{style.label}</span>
@@ -341,7 +341,7 @@ export default function ThemePage() {
 
           {/* Background Image Controls (Pro) */}
           {theme.bgStyle === 'image' && (
-            <div className="rounded-xl bg-white/[0.02] border border-white/10 p-4 space-y-4">
+            <div className="rounded-xl bg-white/[0.02] border border-border-subtle p-4 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   {theme.backgroundImage ? (
@@ -354,7 +354,7 @@ export default function ThemePage() {
                       />
                     </div>
                   ) : (
-                    <ImageIcon className="w-4 h-4 text-blue-400" />
+                    <ImageIcon className="w-4 h-4 text-brand-accent" />
                   )}
                   <span className="text-xs font-semibold text-white">Background Image</span>
                 </div>
@@ -373,7 +373,7 @@ export default function ThemePage() {
                     type="button"
                     onClick={() => bgInputRef.current?.click()}
                     disabled={uploadingBg}
-                    className="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                    className="px-3.5 py-2 rounded-lg bg-brand hover:bg-brand-hover text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     {uploadingBg ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
                     {uploadingBg ? 'Uploading...' : theme.backgroundImage ? 'Change Image' : 'Upload Image'}
@@ -432,7 +432,7 @@ export default function ThemePage() {
           {theme.bgStyle === 'gradient' && (
             <div>
               <div className="flex items-center justify-between mb-2.5">
-                <label className="text-xs font-medium text-slate-400">Custom Gradient</label>
+                <label className="text-xs font-medium text-text-muted">Custom Gradient</label>
                 {!canUsePremiumThemes && (
                   <span className="text-[10px] bg-amber-400/15 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full font-semibold inline-flex items-center gap-1">
                     <Lock className="w-3 h-3" />
@@ -470,7 +470,7 @@ export default function ThemePage() {
                     addToast('Upgrade to Pro to unlock custom gradients', 'error');
                   }
                 }}
-                className={`grid grid-cols-2 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-white/[0.02] border border-white/10 ${
+                className={`grid grid-cols-2 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-white/[0.02] border border-border-subtle ${
                   !canUsePremiumThemes ? 'opacity-65 cursor-not-allowed' : ''
                 }`}
               >
@@ -503,7 +503,7 @@ export default function ThemePage() {
                   disabled={!canUsePremiumThemes}
                   onChange={(e) => updateCustomGradient({ angle: Number(e.target.value) })}
                   aria-label="Gradient angle"
-                  className="col-span-2 sm:col-span-1 px-3 py-2 bg-[#09090B] border border-white/10 rounded-lg text-xs text-white focus:outline-none focus:border-blue-500 disabled:cursor-not-allowed"
+                  className="col-span-2 sm:col-span-1 px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-xs text-white focus:outline-none focus:border-blue-500 disabled:cursor-not-allowed"
                 >
                   {GRADIENT_ANGLES.map((a) => (
                     <option key={a.value} value={a.value}>
@@ -516,7 +516,7 @@ export default function ThemePage() {
           )}
 
           <div>
-            <label className="block text-xs font-medium text-slate-400 mb-2.5">Accent Color</label>
+            <label className="block text-xs font-medium text-text-muted mb-2.5">Accent Color</label>
             <div className="flex flex-wrap gap-3 items-center">
               {['#2563eb', '#7c3aed', '#db2777', '#059669', '#ea580c', '#0891b2'].map((color) => (
                 <button
@@ -543,13 +543,13 @@ export default function ThemePage() {
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-slate-400 mb-2">Button Style</label>
+              <label className="block text-xs font-medium text-text-muted mb-2">Button Style</label>
               <select
                 value={theme.buttonStyle}
                 onChange={(e) =>
                   setTheme({ ...theme, buttonStyle: e.target.value as ThemeState['buttonStyle'] })
                 }
-                className="w-full px-3.5 py-2.5 bg-[#09090B]/70 border border-white/10 rounded-xl text-sm text-white"
+                className="w-full px-3.5 py-2.5 bg-bg-primary/70 border border-border-subtle rounded-xl text-sm text-white"
               >
                 <option value="rounded">Rounded Pill</option>
                 <option value="square">Sharp Square</option>
@@ -558,7 +558,7 @@ export default function ThemePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-400 mb-2">
+              <label className="block text-xs font-medium text-text-muted mb-2">
                 <span className="inline-flex items-center gap-1.5">
                   <Type className="w-3.5 h-3.5" />
                   Font Family
@@ -567,7 +567,7 @@ export default function ThemePage() {
               <select
                 value={theme.fontFamily}
                 onChange={(e) => setTheme({ ...theme, fontFamily: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-[#09090B]/70 border border-white/10 rounded-xl text-sm text-white"
+                className="w-full px-3.5 py-2.5 bg-bg-primary/70 border border-border-subtle rounded-xl text-sm text-white"
               >
                 {FONT_OPTIONS.map((f) => (
                   <option key={f.value} value={f.value}>
@@ -644,7 +644,7 @@ export default function ThemePage() {
                         : theme.bgStyle === 'gradient' || theme.bgStyle === 'image'
                           ? 'bg-white/20 backdrop-blur-sm text-white'
                           : theme.bgStyle === 'dark'
-                            ? 'bg-slate-900 text-white border border-white/10'
+                            ? 'bg-slate-900 text-white border border-border-subtle'
                             : 'bg-white text-slate-900 shadow-sm'
                     }`}
                   >

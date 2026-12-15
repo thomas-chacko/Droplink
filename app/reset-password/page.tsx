@@ -51,9 +51,9 @@ function ResetPasswordForm() {
   };
 
   return (
-    <div className="w-full max-w-md bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-8 shadow-2xl">
-      <h1 className="text-3xl font-bold text-white mb-2">Reset password</h1>
-      <p className="text-blue-200 text-sm mb-6">Choose a new password for your Droplink account.</p>
+    <div className="w-full max-w-md bg-surface-1 border border-border-subtle rounded-2xl p-8 shadow-2xl">
+      <h1 className="text-3xl font-bold text-text-primary mb-2">Reset password</h1>
+      <p className="text-text-muted text-sm mb-6">Choose a new password for your Droplink account.</p>
 
       {successMessage ? (
         <div className="space-y-6">
@@ -63,7 +63,7 @@ function ResetPasswordForm() {
           </div>
           <Link
             href="/login"
-            className="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-500 transition flex items-center justify-center"
+            className="w-full py-3 bg-brand text-text-on-brand font-bold rounded-xl hover:bg-brand-hover transition flex items-center justify-center"
           >
             Go to login
           </Link>
@@ -78,9 +78,9 @@ function ResetPasswordForm() {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-white mb-2">New password</label>
+            <label className="block text-sm font-medium text-text-primary mb-2">New password</label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-blue-300" />
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-accent" />
               <input
                 type="password"
                 value={password}
@@ -89,7 +89,7 @@ function ResetPasswordForm() {
                   setError('');
                 }}
                 placeholder="••••••••"
-                className="w-full pl-10 pr-4 py-3 bg-[#09090B]/70 border border-white/10 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-white placeholder-zinc-500"
+                className="w-full pl-10 pr-4 py-3 bg-surface-2 border border-border-subtle rounded-xl focus:ring-2 focus:ring-brand focus:border-transparent outline-none transition text-text-primary placeholder:text-text-muted/60"
                 required
                 disabled={isLoading}
               />
@@ -97,9 +97,9 @@ function ResetPasswordForm() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-white mb-2">Confirm new password</label>
+            <label className="block text-sm font-medium text-text-primary mb-2">Confirm new password</label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-blue-300" />
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-accent" />
               <input
                 type="password"
                 value={confirmPassword}
@@ -108,7 +108,7 @@ function ResetPasswordForm() {
                   setError('');
                 }}
                 placeholder="••••••••"
-                className="w-full pl-10 pr-4 py-3 bg-[#09090B]/70 border border-white/10 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-white placeholder-zinc-500"
+                className="w-full pl-10 pr-4 py-3 bg-surface-2 border border-border-subtle rounded-xl focus:ring-2 focus:ring-brand focus:border-transparent outline-none transition text-text-primary placeholder:text-text-muted/60"
                 required
                 disabled={isLoading}
               />
@@ -118,7 +118,7 @@ function ResetPasswordForm() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-500 transition shadow-lg disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full py-3 bg-brand text-text-on-brand font-bold rounded-xl hover:bg-brand-hover transition shadow-lg disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {isLoading ? (
               <>
@@ -137,8 +137,8 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="min-h-screen bg-[#09090B] flex items-center justify-center p-6">
-      <Suspense fallback={<div className="text-white">Loading...</div>}>
+    <div className="min-h-screen bg-bg-primary text-text-primary flex items-center justify-center p-6">
+      <Suspense fallback={<div className="text-text-muted">Loading...</div>}>
         <ResetPasswordForm />
       </Suspense>
     </div>

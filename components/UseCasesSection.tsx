@@ -28,13 +28,14 @@ export default function UseCasesSection() {
   return (
     <section
       data-pop-group
-      className="container mx-auto px-4 sm:px-6 lg:px-12 py-16 md:py-24 border-t border-white/[0.06]"
+      className="bg-bg-alt border-t border-border-subtle"
     >
+      <div className="container mx-auto px-4 sm:px-6 lg:px-12 py-16 md:py-24">
       <div data-pop-item className="text-center max-w-2xl mx-auto mb-12 space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-widest text-blue-400">
+        <p className="text-xs font-semibold uppercase tracking-widest text-brand-accent">
           Built For Everyone
         </p>
-        <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+        <h2 className="text-3xl sm:text-4xl font-bold text-text-primary tracking-tight">
           One platform, endless ways to share
         </h2>
       </div>
@@ -46,25 +47,26 @@ export default function UseCasesSection() {
             <div
               key={item.title}
               data-pop-item
-              className="rounded-2xl bg-[#111318] hover:bg-white/[0.04] border border-white/[0.08] p-6 sm:p-7 transition flex flex-col justify-between space-y-5"
+              className="rounded-2xl bg-surface-1 hover:bg-surface-2 border border-border-subtle p-6 sm:p-7 transition flex flex-col justify-between space-y-5"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="w-11 h-11 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+                  <div className="w-11 h-11 rounded-xl bg-brand/15 border border-brand/30 flex items-center justify-center text-brand-accent">
                     <Icon className="w-5 h-5" />
                   </div>
-                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/[0.04] text-zinc-400 border border-white/[0.08]">
+                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-surface-2 text-text-muted border border-border-subtle">
                     {item.tag}
                   </span>
                 </div>
-                <h3 className="text-xl font-bold text-white">{item.title}</h3>
-                <p className="text-sm sm:text-base text-zinc-400 leading-relaxed">
+                <h3 className="text-xl font-bold text-text-primary">{item.title}</h3>
+                <p className="text-sm sm:text-base text-text-muted leading-relaxed">
                   {item.description}
                 </p>
               </div>
             </div>
           );
         })}
+      </div>
       </div>
     </section>
   );

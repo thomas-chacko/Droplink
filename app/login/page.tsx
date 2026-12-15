@@ -53,8 +53,8 @@ function LoginForm() {
   return (
     <div className="w-full max-w-md">
       <div>
-        <h1 className="text-4xl font-bold text-white mb-2">Welcome back</h1>
-        <p className="text-blue-200 mb-8">Login to manage your links</p>
+        <h1 className="text-4xl font-bold text-text-primary mb-2">Welcome back</h1>
+        <p className="text-text-muted mb-8">Login to manage your links</p>
 
         {/* Google Sign In */}
         <button
@@ -62,7 +62,7 @@ function LoginForm() {
           onClick={() => {
             window.location.href = '/api/auth/google';
           }}
-          className="w-full py-3 bg-white text-gray-900 font-semibold rounded-xl hover:bg-gray-100 transition shadow-lg hover:shadow-xl flex items-center justify-center gap-3 mb-6"
+          className="w-full py-3 bg-text-on-brand text-bg-primary font-semibold rounded-xl hover:bg-text-primary transition shadow-lg hover:shadow-xl flex items-center justify-center gap-3 mb-6"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -76,10 +76,10 @@ function LoginForm() {
         {/* Divider */}
         <div className="relative mb-6">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-white/20"></div>
+            <div className="w-full border-t border-border-subtle"></div>
           </div>
           <div className="relative flex justify-center text-sm">
-            <span className="px-4 bg-transparent text-blue-200">Or continue with email</span>
+            <span className="px-4 bg-bg-primary text-text-muted">Or continue with email</span>
           </div>
         </div>
 
@@ -92,9 +92,9 @@ function LoginForm() {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-white mb-2">Email</label>
+            <label className="block text-sm font-medium text-text-primary mb-2">Email</label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-blue-300" />
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-accent" />
               <input
                 type="email"
                 value={email}
@@ -102,7 +102,7 @@ function LoginForm() {
                   setEmail(e.target.value);
                   setError('');
                 }}
-                className="w-full pl-10 pr-4 py-3 bg-[#09090B]/70 border border-white/10 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-white placeholder-zinc-500"
+                className="w-full pl-10 pr-4 py-3 bg-surface-1 border border-border-subtle rounded-xl focus:ring-2 focus:ring-brand focus:border-transparent outline-none transition text-text-primary placeholder:text-text-muted/60"
                 placeholder="you@example.com"
                 required
                 disabled={isLoading}
@@ -112,13 +112,13 @@ function LoginForm() {
 
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="block text-sm font-medium text-white">Password</label>
-              <Link href="/forgot-password" className="text-xs text-blue-400 hover:text-blue-300">
+              <label className="block text-sm font-medium text-text-primary">Password</label>
+              <Link href="/forgot-password" className="text-xs text-brand-accent hover:text-text-primary transition">
                 Forgot password?
               </Link>
             </div>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-blue-300" />
+              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-accent" />
               <input
                 type="password"
                 value={password}
@@ -126,7 +126,7 @@ function LoginForm() {
                   setPassword(e.target.value);
                   setError('');
                 }}
-                className="w-full pl-10 pr-4 py-3 bg-[#09090B]/70 border border-white/10 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-white placeholder-zinc-500"
+                className="w-full pl-10 pr-4 py-3 bg-surface-1 border border-border-subtle rounded-xl focus:ring-2 focus:ring-brand focus:border-transparent outline-none transition text-text-primary placeholder:text-text-muted/60"
                 placeholder="••••••••"
                 required
                 disabled={isLoading}
@@ -137,7 +137,7 @@ function LoginForm() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-500 transition shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="w-full py-3 bg-brand text-text-on-brand font-bold rounded-xl hover:bg-brand-hover transition shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {isLoading ? (
               <>
@@ -150,9 +150,9 @@ function LoginForm() {
           </button>
         </form>
 
-        <p className="text-center text-blue-200 mt-6">
+        <p className="text-center text-text-muted mt-6">
           Don&apos;t have an account?{' '}
-          <Link href="/signup" className="text-blue-400 font-semibold hover:text-blue-300">
+          <Link href="/signup" className="text-brand-accent font-semibold hover:text-text-primary transition">
             Sign up
           </Link>
         </p>
@@ -163,15 +163,15 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="h-screen overflow-hidden bg-[#09090B] flex">
+    <div className="h-screen overflow-hidden bg-bg-primary text-text-primary flex">
       <div className="flex flex-col lg:flex-row w-full h-full">
         <div className="flex-1 flex items-center justify-center p-6 lg:p-12 overflow-y-auto">
-          <Suspense fallback={<div className="text-white">Loading...</div>}>
+          <Suspense fallback={<div className="text-text-muted">Loading...</div>}>
             <LoginForm />
           </Suspense>
         </div>
 
-        <div className="hidden lg:block flex-1 relative bg-white/5">
+        <div className="hidden lg:block flex-1 relative bg-surface-1">
           <Image
             src="/images/login.png"
             alt="Login illustration"

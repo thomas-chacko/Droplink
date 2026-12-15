@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ArrowRight, Home, Link2 } from 'lucide-react';
 import PublicProfileClient, { PublicLinkData, PublicUserData } from '@/components/PublicProfileClient';
 import { isBlocked } from '@/lib/auth/guards';
 import connectDB from '@/server/db/connection';
@@ -108,20 +109,56 @@ export default async function PublicProfilePage({ params }: PageProps) {
   const profile = await getPublicProfile(username);
 
   if (!profile) {
+    const cleanHandle = username.toLowerCase().replace(/[^a-z0-9_]/g, '');
+    const canClaim = cleanHandle.length >= 3 && cleanHandle.length <= 30;
+
     return (
-      <div className="min-h-screen bg-linear-to-br from-purple-900 via-blue-900 to-indigo-900 flex items-center justify-center p-6">
-        <div className="text-center">
-          <div className="w-20 h-20 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-            <span className="text-4xl">❌</span>
+      <div className="min-h-screen bg-bg-primary text-text-primary relative overflow-hidden flex items-center justify-center p-6">
+        <div
+          className="pointer-events-none fixed inset-0 z-0"
+          aria-hidden="true"
+          style={{
+            background:
+              'radial-gradient(ellipse 65% 45% at 50% 0%, rgba(20, 99, 255, 0.14), transparent 70%)',
+          }}
+        />
+
+        <div className="relative z-10 w-full max-w-lg rounded-3xl bg-surface-1 border border-border-subtle p-8 sm:p-10 text-center shadow-2xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/15 border border-brand/30 text-brand-accent text-xs font-semibold uppercase tracking-wider mb-6">
+            <span>404 · Not Found</span>
           </div>
-          <h1 className="text-3xl font-bold text-white mb-2">Profile Not Found</h1>
-          <p className="text-blue-200 mb-6">The user you are looking for does not exist or is private.</p>
-          <Link
-            href="/"
-            className="inline-block px-6 py-3 bg-white text-blue-900 rounded-xl font-semibold hover:bg-blue-50 transition"
-          >
-            Go to Homepage
-          </Link>
+
+          <div className="w-16 h-16 rounded-2xl bg-surface-2 border border-border-subtle flex items-center justify-center mx-auto mb-5">
+            <Link2 className="w-8 h-8 text-brand-accent" />
+          </div>
+
+          <h1 className="text-2xl sm:text-3xl font-bold text-text-primary tracking-tight mb-3">
+            Profile or Page Not Found
+          </h1>
+          <p className="text-sm sm:text-base text-text-muted leading-relaxed mb-8">
+            We couldn&apos;t find{' '}
+            <span className="font-mono text-text-primary">droplink/{username}</span>. This handle
+            may be available to claim, or the profile is set to private.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            {canClaim && (
+              <Link
+                href={`/signup?username=${encodeURIComponent(cleanHandle)}`}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-brand hover:bg-brand-hover text-text-on-brand text-sm font-semibold transition"
+              >
+                <span>Claim @{cleanHandle}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            )}
+            <Link
+              href="/"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-surface-2 hover:bg-surface-3 border border-border-subtle text-text-primary text-sm font-medium transition"
+            >
+              <Home className="w-4 h-4" />
+              <span>Go to Homepage</span>
+            </Link>
+          </div>
         </div>
       </div>
     );

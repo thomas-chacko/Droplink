@@ -31,10 +31,10 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090B] flex items-center justify-center p-6">
-      <div className="w-full max-w-md bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-8 shadow-2xl">
-        <h1 className="text-3xl font-bold text-white mb-2">Forgot password</h1>
-        <p className="text-blue-200 text-sm mb-6">
+    <div className="min-h-screen bg-bg-primary text-text-primary flex items-center justify-center p-6">
+      <div className="w-full max-w-md bg-surface-1 border border-border-subtle rounded-2xl p-8 shadow-2xl">
+        <h1 className="text-3xl font-bold text-text-primary mb-2">Forgot password</h1>
+        <p className="text-text-muted text-sm mb-6">
           Enter your account email and we&apos;ll send you a link to reset your password.
         </p>
 
@@ -46,7 +46,7 @@ export default function ForgotPasswordPage() {
             </div>
             <Link
               href="/login"
-              className="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-500 transition flex items-center justify-center gap-2"
+              className="w-full py-3 bg-brand text-text-on-brand font-bold rounded-xl hover:bg-brand-hover transition flex items-center justify-center gap-2"
             >
               <ArrowLeft className="w-4 h-4" />
               Back to login
@@ -62,9 +62,9 @@ export default function ForgotPasswordPage() {
             )}
 
             <div>
-              <label className="block text-sm font-medium text-white mb-2">Email</label>
+              <label className="block text-sm font-medium text-text-primary mb-2">Email</label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-blue-300" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-accent" />
                 <input
                   type="email"
                   value={email}
@@ -73,7 +73,7 @@ export default function ForgotPasswordPage() {
                     setError('');
                   }}
                   placeholder="you@example.com"
-                  className="w-full pl-10 pr-4 py-3 bg-[#09090B]/70 border border-white/10 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-white placeholder-zinc-500"
+                  className="w-full pl-10 pr-4 py-3 bg-surface-2 border border-border-subtle rounded-xl focus:ring-2 focus:ring-brand focus:border-transparent outline-none transition text-text-primary placeholder:text-text-muted/60"
                   required
                   disabled={isLoading}
                 />
@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-500 transition shadow-lg disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full py-3 bg-brand text-text-on-brand font-bold rounded-xl hover:bg-brand-hover transition shadow-lg disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {isLoading ? (
                 <>
@@ -96,7 +96,7 @@ export default function ForgotPasswordPage() {
             </button>
 
             <div className="text-center pt-2">
-              <Link href="/login" className="text-sm text-blue-200 hover:text-white inline-flex items-center gap-1.5">
+              <Link href="/login" className="text-sm text-text-muted hover:text-text-primary inline-flex items-center gap-1.5 transition">
                 <ArrowLeft className="w-4 h-4" />
                 Back to login
               </Link>

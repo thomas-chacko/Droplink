@@ -38,10 +38,10 @@ export default function RequireAuth({
 
     if (!allowed) {
         return (
-            <div className="min-h-screen bg-[#09090B] flex items-center justify-center">
+            <div className="min-h-screen bg-bg-primary flex items-center justify-center">
                 <div className="text-center">
-                    <div className="inline-block animate-spin rounded-full h-10 w-10 border-2 border-white/15 border-t-blue-500"></div>
-                    <p className="mt-4 text-zinc-400 text-sm font-medium">Verifying access...</p>
+                    <div className="inline-block animate-spin rounded-full h-10 w-10 border-2 border-border-subtle border-t-brand"></div>
+                    <p className="mt-4 text-text-muted text-sm font-medium">Verifying access...</p>
                 </div>
             </div>
         );

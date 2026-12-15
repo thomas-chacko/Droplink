@@ -3,7 +3,7 @@ import React from 'react';
 export function Skeleton({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`animate-pulse rounded-xl bg-slate-800/70 border border-white/5 ${className}`}
+      className={`animate-pulse rounded-xl bg-surface-3/80 border border-border-subtle ${className}`}
       aria-hidden="true"
     />
   );
@@ -12,7 +12,7 @@ export function Skeleton({ className = '' }: { className?: string }) {
 export function DashboardSkeleton() {
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl border border-white/10 bg-[#111318]/80 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div className="rounded-3xl border border-border-subtle bg-surface-1 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="flex items-center gap-4">
           <Skeleton className="w-12 h-12 rounded-2xl shrink-0" />
           <div className="space-y-2">
@@ -28,7 +28,7 @@ export function DashboardSkeleton() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="bg-[#111318]/40 border border-white/5 rounded-2xl p-5 space-y-3">
+          <div key={i} className="bg-surface-1 border border-border-subtle rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between">
               <Skeleton className="h-4 w-28" />
               <Skeleton className="w-9 h-9 rounded-xl" />
@@ -40,11 +40,11 @@ export function DashboardSkeleton() {
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-2 space-y-6">
-          <div className="bg-[#111318]/40 border border-white/5 rounded-2xl p-6 space-y-4">
+          <div className="bg-surface-1 border border-border-subtle rounded-2xl p-6 space-y-4">
             <Skeleton className="h-5 w-40" />
             <Skeleton className="h-44 w-full" />
           </div>
-          <div className="bg-[#111318]/40 border border-white/5 rounded-2xl p-6 space-y-3">
+          <div className="bg-surface-1 border border-border-subtle rounded-2xl p-6 space-y-3">
             <Skeleton className="h-5 w-36" />
             {[1, 2, 3, 4].map((i) => (
               <Skeleton key={i} className="h-14 w-full" />
@@ -78,7 +78,7 @@ export function AnalyticsSkeleton() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="bg-[#111318]/50 border border-white/5 rounded-2xl p-5 space-y-3">
+          <div key={i} className="bg-surface-1 border border-border-subtle rounded-2xl p-5 space-y-3">
             <Skeleton className="h-4 w-28" />
             <Skeleton className="h-8 w-20" />
           </div>
@@ -90,7 +90,7 @@ export function AnalyticsSkeleton() {
         <Skeleton className="h-24 w-full rounded-2xl" />
       </div>
 
-      <div className="bg-[#111318]/50 border border-white/5 rounded-2xl p-6 space-y-4">
+      <div className="bg-surface-1 border border-border-subtle rounded-2xl p-6 space-y-4">
         <Skeleton className="h-5 w-48" />
         <Skeleton className="h-72 w-full" />
       </div>
@@ -128,7 +128,7 @@ export function AdminOverviewSkeleton() {
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {[1, 2, 3, 4, 5, 6].map((i) => (
-          <div key={i} className="bg-[#111318]/50 border border-white/5 rounded-xl p-5 space-y-3">
+          <div key={i} className="bg-surface-1 border border-border-subtle rounded-xl p-5 space-y-3">
             <Skeleton className="h-4 w-28" />
             <Skeleton className="h-9 w-24" />
             <Skeleton className="h-3 w-36" />

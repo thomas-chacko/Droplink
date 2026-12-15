@@ -88,7 +88,7 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="h-screen overflow-hidden bg-[#09090B] flex">
+    <div className="h-screen overflow-hidden bg-bg-primary text-text-primary flex">
       <div className="flex flex-col lg:flex-row w-full h-full">
         {/* Left Side - Form */}
         <div className="flex-1 flex items-center justify-center p-6 lg:p-12 overflow-y-auto">
@@ -103,8 +103,8 @@ export default function SignupPage() {
 
             {/* Signup Form */}
             <div>
-              <h1 className="text-4xl font-bold text-white mb-2">Create account</h1>
-              <p className="text-blue-200 mb-8">Start sharing your links today</p>
+              <h1 className="text-4xl font-bold text-text-primary mb-2">Create account</h1>
+              <p className="text-text-muted mb-8">Start sharing your links today</p>
 
               {/* Google Sign In */}
               <button
@@ -112,7 +112,7 @@ export default function SignupPage() {
                 onClick={() => {
                   window.location.href = '/api/auth/google';
                 }}
-                className="w-full py-3 bg-white text-gray-900 font-semibold rounded-xl hover:bg-gray-100 transition shadow-lg hover:shadow-xl flex items-center justify-center gap-3 mb-6"
+                className="w-full py-3 bg-text-on-brand text-bg-primary font-semibold rounded-xl hover:bg-text-primary transition shadow-lg hover:shadow-xl flex items-center justify-center gap-3 mb-6"
               >
                 <svg className="w-5 h-5" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -126,10 +126,10 @@ export default function SignupPage() {
               {/* Divider */}
               <div className="relative mb-6">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-white/20"></div>
+                  <div className="w-full border-t border-border-subtle"></div>
                 </div>
                 <div className="relative flex justify-center text-sm">
-                  <span className="px-4 bg-transparent text-blue-200">Or continue with email</span>
+                  <span className="px-4 bg-bg-primary text-text-muted">Or continue with email</span>
                 </div>
               </div>
 
@@ -143,11 +143,11 @@ export default function SignupPage() {
                 )}
 
                 <div>
-                  <label className="block text-sm font-medium text-white mb-2">
+                  <label className="block text-sm font-medium text-text-primary mb-2">
                     Username
                   </label>
                   <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-blue-300" />
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-accent" />
                     <input
                       type="text"
                       value={username}
@@ -156,8 +156,8 @@ export default function SignupPage() {
                         setError('');
                         setValidationErrors({ ...validationErrors, username: '' });
                       }}
-                      className={`w-full pl-10 pr-4 py-3 bg-white/10 border ${validationErrors.username ? 'border-red-500' : 'border-white/20'
-                        } rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-white placeholder-zinc-500`}
+                      className={`w-full pl-10 pr-4 py-3 bg-surface-1 border ${validationErrors.username ? 'border-red-500' : 'border-border-subtle'
+                        } rounded-xl focus:ring-2 focus:ring-brand focus:border-transparent outline-none transition text-text-primary placeholder:text-text-muted/60`}
                       placeholder="johndoe"
                       required
                       disabled={isLoading}
@@ -172,11 +172,11 @@ export default function SignupPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-white mb-2">
+                  <label className="block text-sm font-medium text-text-primary mb-2">
                     Email
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-blue-300" />
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-accent" />
                     <input
                       type="email"
                       value={email}
@@ -185,8 +185,8 @@ export default function SignupPage() {
                         setError('');
                         setValidationErrors({ ...validationErrors, email: '' });
                       }}
-                      className={`w-full pl-10 pr-4 py-3 bg-white/10 border ${validationErrors.email ? 'border-red-500' : 'border-white/20'
-                        } rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-white placeholder-zinc-500`}
+                      className={`w-full pl-10 pr-4 py-3 bg-surface-1 border ${validationErrors.email ? 'border-red-500' : 'border-border-subtle'
+                        } rounded-xl focus:ring-2 focus:ring-brand focus:border-transparent outline-none transition text-text-primary placeholder:text-text-muted/60`}
                       placeholder="you@example.com"
                       required
                       disabled={isLoading}
@@ -201,11 +201,11 @@ export default function SignupPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-white mb-2">
+                  <label className="block text-sm font-medium text-text-primary mb-2">
                     Password
                   </label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-blue-300" />
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-brand-accent" />
                     <input
                       type="password"
                       value={password}
@@ -214,8 +214,8 @@ export default function SignupPage() {
                         setError('');
                         setValidationErrors({ ...validationErrors, password: '' });
                       }}
-                      className={`w-full pl-10 pr-4 py-3 bg-white/10 border ${validationErrors.password ? 'border-red-500' : 'border-white/20'
-                        } rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition text-white placeholder-zinc-500`}
+                      className={`w-full pl-10 pr-4 py-3 bg-surface-1 border ${validationErrors.password ? 'border-red-500' : 'border-border-subtle'
+                        } rounded-xl focus:ring-2 focus:ring-brand focus:border-transparent outline-none transition text-text-primary placeholder:text-text-muted/60`}
                       placeholder="••••••••"
                       required
                       disabled={isLoading}
@@ -238,7 +238,7 @@ export default function SignupPage() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-500 transition shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-brand text-text-on-brand font-bold rounded-xl hover:bg-brand-hover transition shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   {isLoading ? (
                     <>
@@ -251,9 +251,9 @@ export default function SignupPage() {
                 </button>
               </form>
 
-              <p className="text-center text-blue-200 mt-6">
+              <p className="text-center text-text-muted mt-6">
                 Already have an account?{' '}
-                <Link href="/login" className="text-blue-400 font-semibold hover:text-blue-300">
+                <Link href="/login" className="text-brand-accent font-semibold hover:text-text-primary transition">
                   Login
                 </Link>
               </p>
@@ -262,7 +262,7 @@ export default function SignupPage() {
         </div>
 
         {/* Right Side - Image */}
-        <div className="hidden lg:block flex-1 relative bg-white/5">
+        <div className="hidden lg:block flex-1 relative bg-surface-1">
           <Image
             src="/images/signup.png"
             alt="Signup illustration"

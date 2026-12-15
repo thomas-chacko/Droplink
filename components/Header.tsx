@@ -36,7 +36,7 @@ export default function Header() {
     <header
       className={`sticky top-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'bg-[#09090B]/85 backdrop-blur-xl border-b border-white/[0.08] shadow-[0_8px_30px_rgba(0,0,0,0.45)]'
+          ? 'bg-bg-primary/90 backdrop-blur-xl border-b border-border-subtle shadow-[0_8px_30px_rgba(0,0,0,0.45)]'
           : 'bg-transparent border-b border-transparent'
       }`}
     >
@@ -62,14 +62,14 @@ export default function Header() {
           {isAuthenticated ? (
             <Link
               href="/dashboard"
-              className="px-4 sm:px-5 py-2 text-xs sm:text-sm bg-white text-slate-950 rounded-full hover:bg-slate-200 transition font-semibold whitespace-nowrap shadow-sm"
+              className="px-4 sm:px-5 py-2 text-xs sm:text-sm bg-brand text-text-on-brand rounded-full hover:bg-brand-hover transition font-semibold whitespace-nowrap shadow-sm"
             >
               Go to Dashboard
             </Link>
           ) : (
             <Link
               href="/login"
-              className="px-4 sm:px-5 py-2 text-xs sm:text-sm bg-white text-slate-950 rounded-full hover:bg-slate-200 transition font-semibold whitespace-nowrap shadow-sm"
+              className="px-4 sm:px-5 py-2 text-xs sm:text-sm bg-brand text-text-on-brand rounded-full hover:bg-brand-hover transition font-semibold whitespace-nowrap shadow-sm"
             >
               Join Now
             </Link>

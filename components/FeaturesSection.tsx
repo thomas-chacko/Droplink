@@ -26,7 +26,8 @@ const FEATURE_PILLS = [
 
 export default function FeaturesSection() {
   return (
-    <section id="features" className="container mx-auto px-4 sm:px-6 lg:px-12 py-16 md:py-24 border-t border-white/[0.06]">
+    <section id="features" className="bg-bg-alt border-t border-border-subtle">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-12 py-16 md:py-24">
       <div className="flex flex-col-reverse lg:flex-row gap-12 lg:gap-16 items-center">
         {/* Left Side - Linear Parallax Phone Mockup (True 9:18.5 Smartphone Aspect Ratio) */}
         <div
@@ -37,12 +38,12 @@ export default function FeaturesSection() {
             <div
               className="absolute -inset-8 rounded-full pointer-events-none"
               style={{
-                background: 'radial-gradient(circle, rgba(37, 99, 235, 0.14) 0%, transparent 70%)',
+                background: 'radial-gradient(circle, rgba(20, 99, 255, 0.16) 0%, transparent 70%)',
               }}
             />
-            <div className="relative w-full aspect-[9/18.5] md:aspect-auto md:h-[620px] bg-[#111318] rounded-[2.75rem] p-3 shadow-[0_30px_90px_rgba(0,0,0,0.75)] border border-white/15 overflow-hidden">
-              <div className="relative w-full h-full rounded-[2.2rem] overflow-hidden bg-black">
-                <div className="absolute top-2.5 left-1/2 -translate-x-1/2 z-10 w-20 h-4 bg-black/85 rounded-full border border-white/10 pointer-events-none" />
+            <div className="relative w-full aspect-[9/18.5] md:aspect-auto md:h-[620px] bg-surface-1 rounded-[2.75rem] p-3 shadow-[0_30px_90px_rgba(0,0,0,0.75)] border border-border-subtle overflow-hidden">
+              <div className="relative w-full h-full rounded-[2.2rem] overflow-hidden bg-bg-primary">
+                <div className="absolute top-2.5 left-1/2 -translate-x-1/2 z-10 w-20 h-4 bg-bg-primary/90 rounded-full border border-border-subtle pointer-events-none" />
                 <video
                   autoPlay
                   loop
@@ -62,9 +63,9 @@ export default function FeaturesSection() {
         {/* Right Side - Feature Text */}
         <div
           data-slide-right
-          className="text-white space-y-6 text-center lg:text-left min-w-0"
+          className="text-text-primary space-y-6 text-center lg:text-left min-w-0"
         >
-          <p className="text-xs font-semibold uppercase tracking-widest text-blue-400">
+          <p className="text-xs font-semibold uppercase tracking-widest text-brand-accent">
             Built for Conversion
           </p>
 
@@ -72,7 +73,7 @@ export default function FeaturesSection() {
             Create and customize your Droplink in minutes
           </h2>
 
-          <p className="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+          <p className="text-base sm:text-lg text-text-muted leading-relaxed max-w-2xl mx-auto lg:mx-0">
             Connect all your content across social media, portfolios, stores, and booking links in
             one fast bio page. Customize every detail with gradients, background images, and
             privacy-first analytics.
@@ -85,15 +86,15 @@ export default function FeaturesSection() {
                 <div
                   key={item.label}
                   data-pop-item
-                  className="p-4 rounded-2xl bg-[#111318] hover:bg-white/[0.04] border border-white/[0.08] transition space-y-1.5 min-w-0"
+                  className="p-4 rounded-2xl bg-surface-1 hover:bg-surface-2 border border-border-subtle transition space-y-1.5 min-w-0"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0">
-                      <Icon className="w-4 h-4 text-blue-400" />
+                    <div className="w-8 h-8 rounded-lg bg-brand/15 border border-brand/30 flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4 text-brand-accent" />
                     </div>
-                    <span className="text-sm font-semibold text-white truncate">{item.label}</span>
+                    <span className="text-sm font-semibold text-text-primary truncate">{item.label}</span>
                   </div>
-                  <p className="text-xs text-zinc-400 leading-relaxed">{item.detail}</p>
+                  <p className="text-xs text-text-muted leading-relaxed">{item.detail}</p>
                 </div>
               );
             })}
@@ -102,13 +103,14 @@ export default function FeaturesSection() {
           <div className="flex justify-center lg:justify-start pt-2">
             <Link
               href="/signup"
-              className="inline-flex justify-center items-center gap-2 px-7 py-3.5 bg-white text-zinc-950 text-sm sm:text-base font-semibold rounded-full hover:bg-zinc-200 transition"
+              className="inline-flex justify-center items-center gap-2 px-7 py-3.5 bg-brand text-text-on-brand text-sm sm:text-base font-semibold rounded-full hover:bg-brand-hover transition"
             >
               Get started for free
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

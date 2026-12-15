@@ -70,16 +70,16 @@ export default function VerifyEmailPage() {
 
   return (
     <RequireAuth>
-      <div className="min-h-screen bg-[#09090B] flex items-center justify-center p-6">
-        <div className="w-full max-w-md bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-8 shadow-2xl">
-          <div className="w-14 h-14 bg-blue-500/15 border border-blue-500/30 rounded-2xl flex items-center justify-center mb-6">
-            <MailCheck className="w-7 h-7 text-blue-400" />
+      <div className="min-h-screen bg-bg-primary text-text-primary flex items-center justify-center p-6">
+        <div className="w-full max-w-md bg-surface-1 border border-border-subtle rounded-2xl p-8 shadow-2xl">
+          <div className="w-14 h-14 bg-brand/15 border border-brand/30 rounded-2xl flex items-center justify-center mb-6">
+            <MailCheck className="w-7 h-7 text-brand-accent" />
           </div>
 
-          <h1 className="text-3xl font-bold text-white mb-2">Verify your email</h1>
-          <p className="text-blue-200 text-sm mb-6">
+          <h1 className="text-3xl font-bold text-text-primary mb-2">Verify your email</h1>
+          <p className="text-text-muted text-sm mb-6">
             We sent a 6-digit code to{' '}
-            <span className="font-semibold text-white">{user?.email || 'your email'}</span>. Enter it
+            <span className="font-semibold text-text-primary">{user?.email || 'your email'}</span>. Enter it
             below to publish your public Droplink page.
           </p>
 
@@ -99,7 +99,7 @@ export default function VerifyEmailPage() {
             )}
 
             <div>
-              <label className="block text-sm font-medium text-white mb-2">
+              <label className="block text-sm font-medium text-text-primary mb-2">
                 6-digit verification code
               </label>
               <input
@@ -112,7 +112,7 @@ export default function VerifyEmailPage() {
                   setError('');
                 }}
                 placeholder="123456"
-                className="w-full px-4 py-3.5 bg-[#09090B]/70 border border-white/10 rounded-xl text-center text-2xl font-mono tracking-[0.5em] text-white placeholder-zinc-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+                className="w-full px-4 py-3.5 bg-surface-2 border border-border-subtle rounded-xl text-center text-2xl font-mono tracking-[0.5em] text-text-primary placeholder:text-text-muted/60 focus:ring-2 focus:ring-brand focus:border-transparent outline-none transition"
                 required
                 disabled={isLoading}
               />
@@ -121,7 +121,7 @@ export default function VerifyEmailPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-500 transition shadow-lg disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full py-3 bg-brand text-text-on-brand font-bold rounded-xl hover:bg-brand-hover transition shadow-lg disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {isLoading ? (
                 <>
@@ -139,13 +139,13 @@ export default function VerifyEmailPage() {
               type="button"
               onClick={handleResend}
               disabled={isResending}
-              className="text-blue-400 hover:text-blue-300 font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+              className="text-brand-accent hover:text-text-primary font-medium inline-flex items-center gap-1.5 disabled:opacity-50 transition"
             >
               <RefreshCw className={`w-4 h-4 ${isResending ? 'animate-spin' : ''}`} />
               {isResending ? 'Sending...' : 'Resend code'}
             </button>
 
-            <Link href="/dashboard" className="text-blue-200 hover:text-white transition">
+            <Link href="/dashboard" className="text-text-muted hover:text-text-primary transition">
               Skip for now
             </Link>
           </div>

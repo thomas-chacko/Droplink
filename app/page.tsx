@@ -58,14 +58,14 @@ export default function LandingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="relative min-h-screen bg-[#09090B] text-zinc-100 overflow-x-clip selection:bg-blue-500/30 selection:text-white">
+      <div className="relative min-h-screen bg-bg-primary text-text-primary overflow-x-clip selection:bg-brand/30 selection:text-text-on-brand">
         {/* Lightweight Radial Ambient Glow (zero GPU blur filter cost on scroll) */}
         <div
           className="pointer-events-none fixed inset-0 z-0"
           aria-hidden="true"
           style={{
             background:
-              'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(37, 99, 235, 0.12), transparent 70%), radial-gradient(ellipse 50% 40% at 90% 95%, rgba(79, 70, 229, 0.08), transparent 70%)',
+              'radial-gradient(ellipse 70% 45% at 50% 0%, rgba(20, 99, 255, 0.14), transparent 70%), radial-gradient(ellipse 50% 40% at 90% 95%, rgba(20, 99, 255, 0.08), transparent 70%)',
           }}
         />
 

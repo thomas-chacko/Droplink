@@ -1,5 +1,39 @@
 @import "tailwindcss";
 
+:root {
+  --dl-bg-primary: #090B10;
+  --dl-bg-alt: #0F121A;
+  --dl-surface-1: #121620;
+  --dl-surface-2: #161A24;
+  --dl-surface-3: #1E2432;
+  --dl-border-subtle: #232938;
+
+  --dl-brand: #1463FF;
+  --dl-brand-hover: #0B52E5;
+  --dl-brand-accent: #60A5FA;
+
+  --dl-text-on-brand: #FFFFFF;
+  --dl-text-primary: #F1F5F9;
+  --dl-text-muted: #94A3B8;
+}
+
+@theme inline {
+  --color-bg-primary: var(--dl-bg-primary);
+  --color-bg-alt: var(--dl-bg-alt);
+  --color-surface-1: var(--dl-surface-1);
+  --color-surface-2: var(--dl-surface-2);
+  --color-surface-3: var(--dl-surface-3);
+  --color-border-subtle: var(--dl-border-subtle);
+
+  --color-brand: var(--dl-brand);
+  --color-brand-hover: var(--dl-brand-hover);
+  --color-brand-accent: var(--dl-brand-accent);
+
+  --color-text-on-brand: var(--dl-text-on-brand);
+  --color-text-primary: var(--dl-text-primary);
+  --color-text-muted: var(--dl-text-muted);
+}
+
 @layer base {
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),

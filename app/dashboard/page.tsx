@@ -155,15 +155,8 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Obsidian Creator Studio Header */}
+      {/* Creator Studio Header */}
       <div className="relative overflow-hidden rounded-3xl border border-border-subtle bg-surface-1 p-5 sm:p-6 shadow-xl">
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse 60% 80% at 95% 0%, rgba(37, 99, 235, 0.12), transparent 70%)',
-          }}
-        />
 
         <div className="relative space-y-4">
           {/* Top Row: Avatar + Identity + Quick Actions */}
@@ -473,18 +466,18 @@ export default function DashboardPage() {
           </div>
 
           {!isPremium ? (
-            <div className="bg-linear-to-br from-blue-600/20 to-purple-600/20 border border-blue-500/20 rounded-2xl p-6 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-500/20 rounded-full">
-                <Sparkles className="w-3.5 h-3.5 text-yellow-400" />
-                <span className="text-xs font-semibold text-blue-200">PRO TRIAL</span>
+            <div className="bg-surface-1 border border-brand/30 rounded-2xl p-6 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-brand/15 rounded-full">
+                <Sparkles className="w-3.5 h-3.5 text-brand-accent" />
+                <span className="text-xs font-semibold text-brand-accent">PRO TRIAL</span>
               </div>
-              <h3 className="text-lg font-bold text-white">Unlock Unlimited Links &amp; Pro Themes</h3>
+              <h3 className="text-lg font-bold text-text-primary">Unlock Unlimited Links &amp; Pro Themes</h3>
               {!user?.trialEndsAt ? (
                 <button
                   type="button"
                   onClick={() => setTrialModalOpen(true)}
                   disabled={startingTrial || proTrialDays <= 0}
-                  className="w-full py-2.5 bg-linear-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white text-sm font-semibold rounded-xl transition disabled:opacity-50"
+                  className="w-full py-2.5 bg-brand hover:bg-brand-hover text-text-on-brand text-sm font-semibold rounded-xl transition disabled:opacity-50"
                 >
                   {proTrialDays > 0 ? `Start ${proTrialDays}-Day Free Trial` : 'Trial Unavailable'}
                 </button>
@@ -593,7 +586,7 @@ export default function DashboardPage() {
                 type="button"
                 onClick={handleStartTrial}
                 disabled={startingTrial}
-                className="px-5 py-2 rounded-xl bg-linear-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-sm font-semibold text-white transition disabled:opacity-50"
+                className="px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-sm font-semibold text-text-on-brand transition disabled:opacity-50"
               >
                 {startingTrial ? 'Activating...' : 'Confirm & Activate'}
               </button>

@@ -8,8 +8,25 @@ import { ok } from "@/lib/response";
 
 const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const CATEGORY_FOLDER_MAP: Record<string, string> = {
+    profile: "profiles",
+    profiles: "profiles",
+    avatar: "profiles",
+    cover: "covers",
+    covers: "covers",
+    theme: "themes",
+    themes: "themes",
+    link: "links",
+    links: "links",
+};
 
-function extractOwnedPublicId(rawUrl: string, userFolder: string): string | null {
+function resolveTargetFolder(category: FormDataEntryValue | null, userId: string): string {
+    const key = typeof category === "string" ? category.trim().toLowerCase() : "";
+    const subfolder = CATEGORY_FOLDER_MAP[key] ?? "general";
+    return `droplink/${subfolder}/${userId}`;
+}
+
+function extractOwnedPublicId(rawUrl: string, userId: string): string | null {
     try {
         const parsed = new URL(rawUrl);
         if (!parsed.hostname.endsWith("cloudinary.com")) return null;
@@ -20,7 +37,16 @@ function extractOwnedPublicId(rawUrl: string, userFolder: string): string | null
         rest = rest.replace(/^v\d+\//, "");
         const dotIdx = rest.lastIndexOf(".");
         const publicId = dotIdx !== -1 ? rest.slice(0, dotIdx) : rest;
-        return publicId.startsWith(`${userFolder}/`) ? publicId : null;
+
+        const allowedPrefixes = [
+            `droplink/profiles/${userId}/`,
+            `droplink/covers/${userId}/`,
+            `droplink/themes/${userId}/`,
+            `droplink/links/${userId}/`,
+            `droplink/general/${userId}/`,
+            `drop-link/${userId}/`,
+        ];
+        return allowedPrefixes.some((prefix) => publicId.startsWith(prefix)) ? publicId : null;
     } catch {
         return null;
     }
@@ -37,6 +63,7 @@ export async function POST(request: NextRequest) {
         const formData = await request.formData();
         const file = formData.get("file");
         const oldUrl = formData.get("oldUrl");
+        const category = formData.get("category");
 
         if (!(file instanceof File)) {
             throw badRequest("File is required", "FILE_REQUIRED");
@@ -48,12 +75,16 @@ export async function POST(request: NextRequest) {
             throw badRequest("Image must be 5 MB or smaller", "FILE_TOO_LARGE");
         }
 
-        const userFolder = `drop-link/${auth.userId}`;
+        const targetFolder = resolveTargetFolder(category, auth.userId);
         const buffer = Buffer.from(await file.arrayBuffer());
 
         const result = await new Promise<UploadApiResponse>((resolve, reject) => {
             cloudinary.uploader.upload_stream(
-                { folder: userFolder, resource_type: "image" },
+                {
+                    folder: targetFolder,
+                    asset_folder: targetFolder,
+                    resource_type: "image",
+                },
                 (error, uploaded) => {
                     if (error || !uploaded) reject(error ?? new Error("Upload failed"));
                     else resolve(uploaded);
@@ -62,7 +93,7 @@ export async function POST(request: NextRequest) {
         });
 
         if (typeof oldUrl === "string" && oldUrl) {
-            const oldPublicId = extractOwnedPublicId(oldUrl, userFolder);
+            const oldPublicId = extractOwnedPublicId(oldUrl, auth.userId);
             if (oldPublicId && oldPublicId !== result.public_id) {
                 cloudinary.uploader
                     .destroy(oldPublicId, { resource_type: "image" })

@@ -137,6 +137,7 @@ export default function ProfilePage() {
 
       const uploadPayload = new FormData();
       uploadPayload.append('file', file);
+      uploadPayload.append('category', type === 'avatar' ? 'profiles' : 'covers');
       const previousUrl = type === 'avatar' ? formData.avatar : formData.coverImage;
       if (previousUrl) uploadPayload.append('oldUrl', previousUrl);
 
@@ -219,20 +220,16 @@ export default function ProfilePage() {
     <div className="space-y-8">
       {/* Studio Hero Header */}
       <div className="relative rounded-3xl overflow-hidden border border-border-subtle bg-surface-1 shadow-xl">
-        {/* Cover Banner (Dark blurred glass when no cover image is uploaded) */}
-        <div className="h-32 sm:h-48 relative bg-white/[0.03] backdrop-blur-xl overflow-hidden">
+        {/* Cover Banner */}
+        <div className="h-32 sm:h-48 relative bg-surface-2 border-b border-border-subtle overflow-hidden">
           {formData.coverImage ? (
-            <Image src={formData.coverImage} alt="Cover" fill className="object-cover" />
+            <>
+              <Image src={formData.coverImage} alt="Cover" fill className="object-cover" />
+              <div className="absolute inset-0 bg-linear-to-t from-surface-1 via-transparent to-black/20" />
+            </>
           ) : (
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background:
-                  'radial-gradient(ellipse 70% 100% at 50% 0%, rgba(255, 255, 255, 0.06), rgba(17, 19, 24, 0.9) 85%)',
-              }}
-            />
+            <div className="absolute inset-0 bg-surface-2" />
           )}
-          <div className="absolute inset-0 bg-linear-to-t from-[#111318] via-transparent to-black/20" />
 
           {/* Cover Actions */}
           <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center gap-2">
@@ -272,7 +269,7 @@ export default function ProfilePage() {
             <div className="relative group shrink-0 w-fit">
               <div
                 onClick={() => avatarInputRef.current?.click()}
-                className="w-20 h-20 sm:w-28 sm:h-28 rounded-full border-4 border-[#111318] bg-linear-to-br from-blue-500 to-purple-600 overflow-hidden relative cursor-pointer shadow-xl flex items-center justify-center"
+                className="w-20 h-20 sm:w-28 sm:h-28 rounded-full border-4 border-surface-1 bg-brand overflow-hidden relative cursor-pointer shadow-xl flex items-center justify-center"
               >
                 {formData.avatar ? (
                   <Image src={formData.avatar} alt="Avatar" fill className="object-cover" />

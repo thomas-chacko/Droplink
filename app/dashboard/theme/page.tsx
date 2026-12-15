@@ -138,6 +138,7 @@ export default function ThemePage() {
     try {
       const formData = new FormData();
       formData.append('file', file);
+      formData.append('category', 'themes');
       if (theme.backgroundImage) {
         formData.append('oldUrl', theme.backgroundImage);
       }

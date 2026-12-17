@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth/guards";
 import { clearAuthCookies, SESSION_COOKIE } from "@/lib/auth/session";
-import { getEffectivePlanKey, getLimits } from "@/lib/entitlements";
+import { downgradeIfExpired, getEffectivePlanKey, getLimits } from "@/lib/entitlements";
 import { handleError, unauthorized } from "@/lib/errors";
 import { toAuthUser } from "@/lib/users/serialize";
 import LinkModel from "@/server/models/Link";
@@ -14,6 +14,8 @@ export async function GET(request: NextRequest) {
         if (!user) {
             throw unauthorized("Unauthorized", "UNAUTHORIZED");
         }
+
+        await downgradeIfExpired(user);
 
         const [limits, linkCount] = await Promise.all([
             getLimits(user),

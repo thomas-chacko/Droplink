@@ -16,6 +16,7 @@ export interface Theme {
 export interface Settings {
     isPublic: boolean
     hideBranding: boolean
+    weeklyDigest?: boolean
     seoTitle?: string
     seoDescription?: string
     ogImage?: string

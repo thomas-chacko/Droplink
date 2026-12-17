@@ -46,6 +46,24 @@ export function parseUserAgent(ua: string): { device: string; browser: string; o
     return { device, browser, os };
 }
 
+export function normalizeReferrerSource(rawHost?: string | null): string {
+    const raw = (rawHost || "").trim().toLowerCase().replace(/^www\./, "");
+    if (!raw || raw === "direct") return "Direct";
+
+    if (raw === "instagram.com" || raw.endsWith(".instagram.com") || raw === "instagr.am") return "Instagram";
+    if (raw === "wa.me" || raw.includes("whatsapp.com")) return "WhatsApp";
+    if (raw === "t.co" || raw === "x.com" || raw.endsWith(".x.com") || raw.includes("twitter.com")) return "X / Twitter";
+    if (raw === "facebook.com" || raw.endsWith(".facebook.com") || raw === "fb.com" || raw === "fb.me") return "Facebook";
+    if (raw === "youtube.com" || raw.endsWith(".youtube.com") || raw === "youtu.be") return "YouTube";
+    if (raw === "t.me" || raw.includes("telegram.me") || raw.includes("telegram.org")) return "Telegram";
+    if (raw === "linkedin.com" || raw.endsWith(".linkedin.com") || raw === "lnkd.in") return "LinkedIn";
+    if (raw === "discord.com" || raw === "discord.gg") return "Discord";
+    if (raw === "tiktok.com" || raw.endsWith(".tiktok.com")) return "TikTok";
+    if (raw.startsWith("google.") || raw.includes(".google.")) return "Google";
+
+    return raw;
+}
+
 export function extractReferrerHost(rawReferrer?: string | null): string {
     if (!rawReferrer) return "Direct";
     try {

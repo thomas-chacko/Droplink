@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { ArrowRight, Home, Link2 } from 'lucide-react';
 import PublicProfileClient, { PublicLinkData, PublicUserData } from '@/components/PublicProfileClient';
 import { isBlocked } from '@/lib/auth/guards';
+import { downgradeIfExpired, getEffectivePlanKey, getLimits } from '@/lib/entitlements';
+import { isFreeGradientPreset } from '@/lib/theme-presets';
 import connectDB from '@/server/db/connection';
 import LinkModel from '@/server/models/Link';
 import UserModel from '@/server/models/User';
@@ -17,11 +19,41 @@ type PageProps = {
 const getPublicProfile = cache(async (username: string) => {
   await connectDB();
   const user = await UserModel.findOne({ username: username.toLowerCase() })
-    .select('username name bio avatar coverImage plan location theme socialLinks settings status emailVerified deletedAt')
+    .select('username name bio avatar coverImage plan planExpiresAt trialEndsAt limitOverrides location theme socialLinks settings status emailVerified deletedAt')
     .lean();
 
   if (!user || !user.emailVerified || !user.settings?.isPublic || isBlocked(user.status) || user.deletedAt) {
     return null;
+  }
+
+  await downgradeIfExpired(user);
+  const [limits, effectivePlan] = await Promise.all([
+    getLimits(user),
+    Promise.resolve(getEffectivePlanKey(user)),
+  ]);
+
+  const rawTheme = user.theme;
+  let publicTheme = rawTheme;
+  if (!limits.premiumThemes && rawTheme) {
+    if (rawTheme.bgStyle === 'image') {
+      publicTheme = {
+        ...rawTheme,
+        bgStyle: 'gradient',
+        gradient: '',
+        backgroundImage: undefined,
+        backgroundOverlay: undefined,
+        backgroundBlur: undefined,
+      };
+    } else if (
+      rawTheme.bgStyle === 'gradient' &&
+      rawTheme.gradient &&
+      !isFreeGradientPreset(rawTheme.gradient)
+    ) {
+      publicTheme = {
+        ...rawTheme,
+        gradient: '',
+      };
+    }
   }
 
   const now = new Date();
@@ -45,12 +77,12 @@ const getPublicProfile = cache(async (username: string) => {
     bio: user.bio,
     avatar: user.avatar,
     coverImage: user.coverImage,
-    isPremium: user.plan !== 'free',
+    isPremium: effectivePlan !== 'free',
     location: user.location,
-    theme: user.theme,
+    theme: publicTheme,
     socialLinks: user.socialLinks ? Object.fromEntries(Object.entries(user.socialLinks)) : undefined,
     settings: {
-      hideBranding: user.settings?.hideBranding ?? false,
+      hideBranding: limits.canRemoveBranding ? (user.settings?.hideBranding ?? false) : false,
     },
   };
 

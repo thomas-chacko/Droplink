@@ -19,6 +19,7 @@ export const themeSchema = z.object({
 export const settingsSchema = z.object({
     isPublic: z.boolean(),
     hideBranding: z.boolean(),
+    weeklyDigest: z.boolean(),
     seoTitle: z.string().trim().max(70),
     seoDescription: z.string().trim().max(160),
     ogImage: optionalUrl,

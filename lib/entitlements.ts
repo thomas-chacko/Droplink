@@ -124,6 +124,7 @@ export async function canUseFeature(
 /**
  * When a user is downgraded (or their trial/plan expires), keep the oldest-ordered links active
  * up to `maxLinks` and deactivate extras without deleting anything.
+ * Saved Pro preferences (theme, hideBranding) are preserved in MongoDB and gated at render time.
  */
 export async function enforceDowngradeLimits(userId: string) {
     await connectDB();
@@ -147,8 +148,28 @@ export async function enforceDowngradeLimits(userId: string) {
             await LinkModel.updateMany({ _id: { $in: extraIds } }, { $set: { isActive: false } });
         }
     }
+}
 
-    if (!limits.canRemoveBranding) {
-        await UserModel.updateOne({ _id: user._id }, { $set: { "settings.hideBranding": false } });
+/**
+ * Lazily moves an expired paid/trial user back to `free` if the scheduled cron hasn't run yet.
+ */
+export async function downgradeIfExpired(user: UserEntitlementLike): Promise<boolean> {
+    if (user.plan === "free" || getEffectivePlanKey(user) !== "free") {
+        return false;
     }
+
+    await connectDB();
+    const res = await UserModel.updateOne(
+        { _id: user._id, plan: { $ne: "free" } },
+        { $set: { plan: "free" }, $unset: { planExpiresAt: 1 } }
+    );
+
+    user.plan = "free";
+    user.planExpiresAt = null;
+
+    if (res.modifiedCount > 0) {
+        await enforceDowngradeLimits(String(user._id));
+    }
+
+    return true;
 }

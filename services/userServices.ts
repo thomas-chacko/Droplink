@@ -12,6 +12,8 @@ export interface UpdateUserData {
     socialLinks?: { [key: string]: string };
     settings?: {
         isPublic?: boolean;
+        hideBranding?: boolean;
+        weeklyDigest?: boolean;
         seoTitle?: string;
         seoDescription?: string;
     };

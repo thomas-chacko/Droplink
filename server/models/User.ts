@@ -65,6 +65,10 @@ const SettingsSchema = new Schema<Settings>({
         type: Boolean,
         default: false,
     },
+    weeklyDigest: {
+        type: Boolean,
+        default: true,
+    },
     seoTitle: {
         type: String,
         trim: true,

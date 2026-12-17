@@ -35,6 +35,7 @@ import {
   X,
 } from 'lucide-react';
 import DeleteConfirmationModal from '@/components/ui/DeleteConfirmationModal';
+import BrandIcon from '@/components/BrandIcon';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { LINK_TYPES, type LinkType } from '@/constants/enums';
 import type { LinkItem } from '@/services/linkServices';
@@ -94,6 +95,10 @@ function SortableLinkRow({
         >
           <GripVertical className="w-5 h-5" />
         </button>
+
+        <div className="w-9 h-9 rounded-xl bg-surface-2 border border-border-subtle flex items-center justify-center text-brand-accent shrink-0">
+          <BrandIcon url={link.url} type={link.type} iconKey={link.icon} title={link.title} className="w-4 h-4" />
+        </div>
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap min-w-0">

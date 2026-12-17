@@ -2,16 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import {
-  Instagram,
-  Facebook,
-  Twitter,
-  Youtube,
-  Github,
-  Linkedin,
-  Globe,
   ExternalLink,
-  Mail,
-  Phone,
   Share2,
   QrCode,
   Check,
@@ -19,10 +10,10 @@ import {
   Download,
   MapPin,
   Flag,
-  type LucideIcon,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import BrandIcon from '@/components/BrandIcon';
 import { resolveGradientCss } from '@/lib/theme-presets';
 import QRCode from 'qrcode';
 import { LIVE_URL } from '@/constants/constant';
@@ -62,19 +53,6 @@ export interface PublicLinkData {
   type: LinkType;
   thumbnail?: string;
 }
-
-const iconMap: Record<string, LucideIcon> = {
-  globe: Globe,
-  instagram: Instagram,
-  facebook: Facebook,
-  twitter: Twitter,
-  youtube: Youtube,
-  github: Github,
-  linkedin: Linkedin,
-  email: Mail,
-  phone: Phone,
-  external: ExternalLink,
-};
 
 export default function PublicProfileClient({
   userData,
@@ -284,9 +262,6 @@ export default function PublicProfileClient({
                 );
               }
 
-              const fallbackIcon = link.type === 'email' ? 'email' : link.type === 'phone' ? 'phone' : 'external';
-              const IconComponent = iconMap[link.icon || fallbackIcon] || ExternalLink;
-
               return (
                 <a
                   key={link._id}
@@ -306,7 +281,13 @@ export default function PublicProfileClient({
                           className="w-9 h-9 rounded-lg object-cover shrink-0"
                         />
                       ) : (
-                        <IconComponent className="w-5 h-5 shrink-0 opacity-80" />
+                        <BrandIcon
+                          url={link.url}
+                          type={link.type}
+                          iconKey={link.icon}
+                          title={link.title}
+                          className="w-5 h-5 shrink-0 opacity-90"
+                        />
                       )}
                       <div className="min-w-0 text-left">
                         <p className="truncate font-semibold">{link.title}</p>

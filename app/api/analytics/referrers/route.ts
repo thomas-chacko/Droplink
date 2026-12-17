@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { Types } from "mongoose";
-import { resolveAnalyticsRange } from "@/lib/analytics";
+import { normalizeReferrerSource, resolveAnalyticsRange } from "@/lib/analytics";
 import { requireAuth } from "@/lib/auth/guards";
 import { handleError, unauthorized } from "@/lib/errors";
 import { ok } from "@/lib/response";
@@ -22,14 +22,20 @@ export async function GET(request: NextRequest) {
         const referrers = await ViewEventModel.aggregate<{ _id: string | null; views: number }>([
             { $match: { userId: userObjectId, createdAt: { $gte: range.since } } },
             { $group: { _id: "$referrer", views: { $sum: 1 } } },
-            { $sort: { views: -1 } },
-            { $limit: 20 },
         ]);
 
-        return ok(
-            referrers.map((r) => ({ source: r._id || "Direct", views: r.views })),
-            "Referrers fetched"
-        );
+        const merged = new Map<string, number>();
+        for (const r of referrers) {
+            const source = normalizeReferrerSource(r._id);
+            merged.set(source, (merged.get(source) ?? 0) + r.views);
+        }
+
+        const sorted = Array.from(merged.entries())
+            .map(([source, views]) => ({ source, views }))
+            .sort((a, b) => b.views - a.views)
+            .slice(0, 20);
+
+        return ok(sorted, "Referrers fetched");
     } catch (error) {
         return handleError(error);
     }

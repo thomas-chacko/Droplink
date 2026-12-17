@@ -7,7 +7,7 @@ import { ok } from "@/lib/response";
 import { objectIdSchema, parseBody } from "@/lib/validators/common";
 import connectDB from "@/server/db/connection";
 import ThemeModel from "@/server/models/Theme";
-import { adminThemeSchema } from "../route";
+import { adminThemeSchema } from "@/lib/validators/admin";
 
 type Params = Promise<{ id: string }>;
 

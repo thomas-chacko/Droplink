@@ -1,42 +1,13 @@
 import { NextRequest } from "next/server";
-import { z } from "zod";
-import { ADMIN_ROLES, PLAN_KEYS } from "@/constants/enums";
+import { ADMIN_ROLES } from "@/constants/enums";
 import { writeAuditLog } from "@/lib/audit";
 import { requireAuth, requireRole } from "@/lib/auth/guards";
 import { handleError } from "@/lib/errors";
 import { ok } from "@/lib/response";
+import { planInputSchema } from "@/lib/validators/admin";
 import { parseBody } from "@/lib/validators/common";
 import connectDB from "@/server/db/connection";
 import PlanModel from "@/server/models/Plan";
-
-const priceSchema = z.object({
-    currency: z.string().trim().toUpperCase().length(3),
-    monthly: z.number().int().min(0),
-    yearly: z.number().int().min(0),
-    regions: z.array(z.string().trim().min(1)).default([]),
-});
-
-const limitsSchema = z.object({
-    maxLinks: z.number().int().min(-1),
-    maxTeamSeats: z.number().int().min(1),
-    analyticsRetentionDays: z.number().int().min(1),
-    canSchedule: z.boolean(),
-    canRemoveBranding: z.boolean(),
-    premiumThemes: z.boolean(),
-    apiAccess: z.boolean(),
-});
-
-export const planInputSchema = z.object({
-    key: z.enum(PLAN_KEYS),
-    name: z.string().trim().min(1).max(60),
-    description: z.string().trim().max(300).optional(),
-    features: z.array(z.string().trim().min(1)).default([]),
-    limits: limitsSchema,
-    prices: z.array(priceSchema).default([]),
-    trialDays: z.number().int().min(0).max(365).default(0),
-    isActive: z.boolean().default(true),
-    sortOrder: z.number().int().min(0).default(0),
-});
 
 export async function GET(request: NextRequest) {
     try {

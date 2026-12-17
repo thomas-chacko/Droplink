@@ -1,28 +1,13 @@
 import { NextRequest } from "next/server";
-import { z } from "zod";
 import { ADMIN_ROLES } from "@/constants/enums";
 import { writeAuditLog } from "@/lib/audit";
 import { requireAuth, requireRole } from "@/lib/auth/guards";
 import { handleError } from "@/lib/errors";
 import { ok } from "@/lib/response";
+import { adminThemeSchema } from "@/lib/validators/admin";
 import { parseBody } from "@/lib/validators/common";
-import { themeSchema } from "@/lib/validators/user";
 import connectDB from "@/server/db/connection";
 import ThemeModel from "@/server/models/Theme";
-
-export const adminThemeSchema = z.object({
-    name: z.string().trim().min(1).max(60),
-    slug: z
-        .string()
-        .trim()
-        .toLowerCase()
-        .regex(/^[a-z0-9-]+$/, "Slug must contain lowercase letters, numbers, and hyphens"),
-    previewImage: z.string().trim().max(2048).optional(),
-    config: themeSchema.default({}),
-    isPremium: z.boolean().default(false),
-    isActive: z.boolean().default(true),
-    sortOrder: z.number().int().min(0).default(0),
-});
 
 export async function GET(request: NextRequest) {
     try {

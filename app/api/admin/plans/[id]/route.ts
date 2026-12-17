@@ -7,7 +7,7 @@ import { ok } from "@/lib/response";
 import { objectIdSchema, parseBody } from "@/lib/validators/common";
 import connectDB from "@/server/db/connection";
 import PlanModel from "@/server/models/Plan";
-import { planInputSchema } from "../route";
+import { planInputSchema } from "@/lib/validators/admin";
 
 type Params = Promise<{ id: string }>;
 

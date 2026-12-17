@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
         const { currentPassword, newPassword } = await parseBody(request, changePasswordSchema);
         await connectDB();
 
-        const user = await UserModel.findById(auth.userId).select("password deletedAt");
+        const user = await UserModel.findById(auth.userId).select("password emailVerified deletedAt");
         if (!user || user.deletedAt) {
             throw notFound("User not found", "NOT_FOUND");
         }
@@ -35,14 +35,14 @@ export async function POST(request: NextRequest) {
         const passwordHash = await hashPassword(newPassword);
         await UserModel.updateOne({ _id: user._id }, { $set: { password: passwordHash } });
 
-        // Revoke all other sessions; keep the current session active if present.
+        // Revoke all sessions on unverified accounts; otherwise revoke all other sessions.
         const currentRefresh = request.cookies.get(REFRESH_COOKIE)?.value;
         const currentHash = currentRefresh ? hashRefreshToken(currentRefresh) : null;
         await RefreshTokenModel.updateMany(
             {
                 userId: user._id,
                 revokedAt: { $exists: false },
-                ...(currentHash ? { tokenHash: { $ne: currentHash } } : {}),
+                ...(user.emailVerified && currentHash ? { tokenHash: { $ne: currentHash } } : {}),
             },
             { $set: { revokedAt: new Date() } }
         );

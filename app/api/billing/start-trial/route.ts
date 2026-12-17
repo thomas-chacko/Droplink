@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { requireAuth } from "@/lib/auth/guards";
 import { getLimits } from "@/lib/entitlements";
-import { conflict, handleError, notFound } from "@/lib/errors";
+import { conflict, forbidden, handleError, notFound } from "@/lib/errors";
 import { ok } from "@/lib/response";
 import { toAuthUser } from "@/lib/users/serialize";
 import connectDB from "@/server/db/connection";
@@ -20,6 +20,10 @@ export async function POST(request: NextRequest) {
         const user = await UserModel.findById(auth.userId);
         if (!user || user.deletedAt) {
             throw notFound("User not found", "NOT_FOUND");
+        }
+
+        if (!user.emailVerified) {
+            throw forbidden("Please verify your email before starting a free trial", "EMAIL_NOT_VERIFIED");
         }
 
         if (user.trialEndsAt) {

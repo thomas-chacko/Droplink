@@ -7,6 +7,7 @@ import { issueSessionTokens } from "@/lib/auth/tokens";
 import { env } from "@/lib/env";
 import { getPlatformSettings, isExtraReservedUsername } from "@/lib/platform-settings";
 import connectDB from "@/server/db/connection";
+import RefreshTokenModel from "@/server/models/RefreshToken";
 import UserModel from "@/server/models/User";
 
 const OAUTH_STATE_COOKIE = "droplink_oauth_state";
@@ -115,7 +116,12 @@ export async function GET(request: NextRequest) {
 
         const email = profile.email.toLowerCase();
 
-        let user = await UserModel.findOne({ $or: [{ googleId: profile.id }, { email }] });
+        let user = await UserModel.findOne({ googleId: profile.id });
+        let matchedByEmail = false;
+        if (!user) {
+            user = await UserModel.findOne({ email });
+            matchedByEmail = Boolean(user);
+        }
 
         if (user) {
             if (user.deletedAt || isBlocked(user.status)) {
@@ -123,14 +129,29 @@ export async function GET(request: NextRequest) {
             }
 
             const now = new Date();
+            const isUnverifiedEmailMatch = matchedByEmail && !user.emailVerified;
+
+            if (isUnverifiedEmailMatch) {
+                // Revoke any pre-existing sessions created before the real owner verified via Google.
+                await RefreshTokenModel.updateMany(
+                    { userId: user._id, revokedAt: { $exists: false } },
+                    { $set: { revokedAt: now } }
+                );
+            }
+
             await UserModel.updateOne(
                 { _id: user._id },
                 {
                     $set: {
                         ...(user.googleId ? {} : { googleId: profile.id }),
-                        ...(!user.emailVerified ? { emailVerified: true, emailVerifiedAt: now } : {}),
+                        ...(isUnverifiedEmailMatch
+                            ? { emailVerified: true, emailVerifiedAt: now, "settings.isPublic": true }
+                            : !user.emailVerified
+                              ? { emailVerified: true, emailVerifiedAt: now }
+                              : {}),
                         lastLoginAt: now,
                     },
+                    ...(isUnverifiedEmailMatch && user.password ? { $unset: { password: 1 } } : {}),
                     $inc: { loginCount: 1 },
                 }
             );

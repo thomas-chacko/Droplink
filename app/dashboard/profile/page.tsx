@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { GRADIENT_PRESETS, resolveGradientCss } from '@/lib/theme-presets';
+import { GRADIENT_PRESETS, getButtonClasses, resolveGradientCss, type ButtonStyleKey } from '@/lib/theme-presets';
 import { StudioWithPreviewSkeleton } from '@/components/ui/Skeleton';
 import {
   Camera,
@@ -44,7 +44,7 @@ export default function ProfilePage() {
 
   const [profileTheme, setProfileTheme] = useState<{
     bgStyle: 'light' | 'dark' | 'gradient' | 'image';
-    buttonStyle: 'rounded' | 'square' | 'outline';
+    buttonStyle: ButtonStyleKey;
     fontFamily: string;
     gradient: string;
     backgroundImage: string;
@@ -583,37 +583,13 @@ export default function ProfilePage() {
                 <div className="pt-3 space-y-2.5">
                   {formData.website && (
                     <div
-                      className={`py-2.5 px-4 ${
-                        profileTheme.buttonStyle === 'square' ? 'rounded-md' : 'rounded-xl'
-                      } text-xs font-semibold truncate ${
-                        profileTheme.buttonStyle === 'outline'
-                          ? profileTheme.bgStyle === 'light'
-                            ? 'border-2 border-slate-900 text-slate-900'
-                            : 'border-2 border-white text-white'
-                          : profileTheme.bgStyle === 'gradient' || profileTheme.bgStyle === 'image'
-                            ? 'bg-white/20 backdrop-blur-sm text-white'
-                            : profileTheme.bgStyle === 'dark'
-                              ? 'bg-slate-900 text-white border border-border-subtle'
-                              : 'bg-white text-slate-900 shadow-sm'
-                      }`}
+                      className={`py-2.5 px-4 ${getButtonClasses(profileTheme.buttonStyle, profileTheme.bgStyle)} text-xs font-semibold truncate transition-all duration-200`}
                     >
                       Website
                     </div>
                   )}
                   <div
-                    className={`py-2.5 px-4 ${
-                      profileTheme.buttonStyle === 'square' ? 'rounded-md' : 'rounded-xl'
-                    } text-xs font-medium ${
-                      profileTheme.buttonStyle === 'outline'
-                        ? profileTheme.bgStyle === 'light'
-                          ? 'border-2 border-slate-900/60 text-slate-700'
-                          : 'border-2 border-white/60 text-white/80'
-                        : profileTheme.bgStyle === 'gradient' || profileTheme.bgStyle === 'image'
-                          ? 'bg-white/15 backdrop-blur-sm text-white/85'
-                          : profileTheme.bgStyle === 'dark'
-                            ? 'bg-slate-900/80 text-white/80 border border-border-subtle'
-                            : 'bg-white text-slate-700 shadow-sm'
-                    }`}
+                    className={`py-2.5 px-4 ${getButtonClasses(profileTheme.buttonStyle, profileTheme.bgStyle)} text-xs font-medium opacity-85 transition-all duration-200`}
                   >
                     Your Links Appear Here
                   </div>

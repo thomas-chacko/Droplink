@@ -1,6 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 import { Settings, Theme, User } from "@/types/user";
 import { PLAN_KEYS, USER_ROLES, USER_STATUSES } from "@/constants/enums";
+import { BACKGROUND_EFFECT_KEYS, BUTTON_STYLE_KEYS } from "@/lib/theme-presets";
 import { planLimitFields } from "@/server/models/helpers";
 
 const ThemeSchema = new Schema<Theme>({
@@ -22,7 +23,13 @@ const ThemeSchema = new Schema<Theme>({
         type: String,
         required: false,
         default: "rounded",
-        enum: ["rounded", "square", "outline"]
+        enum: BUTTON_STYLE_KEYS
+    },
+    backgroundEffect: {
+        type: String,
+        required: false,
+        default: "none",
+        enum: BACKGROUND_EFFECT_KEYS
     },
     fontFamily: {
         type: String,

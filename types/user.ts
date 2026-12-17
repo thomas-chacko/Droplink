@@ -1,11 +1,14 @@
 import { PlanKey, UserRole, UserStatus } from "@/constants/enums"
 import { PlanLimits } from "@/types/plan"
 
+import type { BackgroundEffectKey, ButtonStyleKey } from "@/lib/theme-presets"
+
 export interface Theme {
     bgColor: string
     textColor: string
     bgStyle: "light" | "dark" | "gradient" | "image"
-    buttonStyle: "rounded" | "square" | "outline"
+    buttonStyle: ButtonStyleKey
+    backgroundEffect?: BackgroundEffectKey
     fontFamily?: string
     backgroundImage?: string
     backgroundOverlay?: number

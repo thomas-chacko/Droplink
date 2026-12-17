@@ -2,10 +2,23 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { Check, ImageIcon, Loader2, Lock, Palette, Sparkles, Trash2, Type, Upload } from 'lucide-react';
+import Link from 'next/link';
+import { Check, Crown, ImageIcon, Loader2, Lock, Palette, RotateCcw, Sparkles, Trash2, Type, Upload } from 'lucide-react';
 import axiosInstance from '@/axios/config';
 import { StudioWithPreviewSkeleton } from '@/components/ui/Skeleton';
-import { GRADIENT_PRESETS, isFreeGradientPreset, resolveGradientCss } from '@/lib/theme-presets';
+import {
+  BACKGROUND_EFFECT_OPTIONS,
+  BUTTON_STYLE_OPTIONS,
+  FONT_OPTIONS,
+  GRADIENT_PRESETS,
+  getButtonClasses,
+  getGoogleFontHref,
+  isFreeGradientPreset,
+  resolveGradientCss,
+  type BackgroundEffectKey,
+  type ButtonStyleKey,
+} from '@/lib/theme-presets';
+import ProfileEffectOverlay from '@/components/ProfileEffectOverlay';
 import { userServices } from '@/services/userServices';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
@@ -15,7 +28,8 @@ type ThemeState = {
   bgColor: string;
   textColor: string;
   bgStyle: 'light' | 'dark' | 'gradient' | 'image';
-  buttonStyle: 'rounded' | 'square' | 'outline';
+  buttonStyle: ButtonStyleKey;
+  backgroundEffect: BackgroundEffectKey;
   fontFamily: string;
   gradient: string;
   backgroundImage: string;
@@ -50,15 +64,6 @@ function parseGradientStops(gradient: string): { angle: number; from: string; to
   };
 }
 
-const FONT_OPTIONS = [
-  { label: 'Inter (Modern Sans)', value: 'Inter, system-ui, sans-serif' },
-  { label: 'Poppins (Geometric)', value: 'Poppins, system-ui, sans-serif' },
-  { label: 'Space Grotesk (Tech)', value: '"Space Grotesk", system-ui, sans-serif' },
-  { label: 'Playfair Display (Serif)', value: '"Playfair Display", Georgia, serif' },
-  { label: 'Georgia (Classic Serif)', value: 'Georgia, serif' },
-  { label: 'JetBrains Mono (Mono)', value: '"JetBrains Mono", monospace' },
-];
-
 export default function ThemePage() {
   const { user } = useAuthStore();
   const { addToast } = useToastStore();
@@ -68,6 +73,7 @@ export default function ThemePage() {
     textColor: '#ffffff',
     bgStyle: 'gradient',
     buttonStyle: 'rounded',
+    backgroundEffect: 'none',
     fontFamily: 'Inter, system-ui, sans-serif',
     gradient: '',
     backgroundImage: '',
@@ -77,11 +83,18 @@ export default function ThemePage() {
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
   const [uploadingBg, setUploadingBg] = useState(false);
+  const [savedTheme, setSavedTheme] = useState<ThemeState | null>(null);
   const bgInputRef = useRef<HTMLInputElement>(null);
 
   const username = user?.username || 'user';
   const canUsePremiumThemes = Boolean(user?.limits?.premiumThemes || user?.isPremium);
   const customStops = parseGradientStops(theme.gradient);
+
+  const isProPreviewActive =
+    !canUsePremiumThemes &&
+    (theme.backgroundEffect !== 'none' ||
+      theme.bgStyle === 'image' ||
+      (theme.bgStyle === 'gradient' && Boolean(theme.gradient) && !isFreeGradientPreset(theme.gradient)));
 
   const updateCustomGradient = (next: Partial<{ angle: number; from: string; to: string }>) => {
     if (!canUsePremiumThemes) {
@@ -104,17 +117,20 @@ export default function ThemePage() {
       .then(([meRes, themesRes]) => {
         if (meRes?.success && meRes.data?.theme) {
           const t = meRes.data.theme;
-          setTheme({
+          const loadedTheme: ThemeState = {
             bgColor: t.bgColor || '#2563eb',
             textColor: t.textColor || '#ffffff',
             bgStyle: t.bgStyle || 'gradient',
             buttonStyle: t.buttonStyle || 'rounded',
+            backgroundEffect: t.backgroundEffect || 'none',
             fontFamily: t.fontFamily || 'Inter, system-ui, sans-serif',
             gradient: t.gradient || '',
             backgroundImage: t.backgroundImage || '',
             backgroundOverlay: typeof t.backgroundOverlay === 'number' ? t.backgroundOverlay : 45,
             backgroundBlur: typeof t.backgroundBlur === 'number' ? t.backgroundBlur : 0,
-          });
+          };
+          setTheme(loadedTheme);
+          setSavedTheme(loadedTheme);
         }
         if (themesRes?.data?.success) setTemplates(themesRes.data.data || []);
       })
@@ -185,6 +201,7 @@ export default function ThemePage() {
           : {}),
         ...(canUsePremiumThemes
           ? {
+              backgroundEffect: theme.backgroundEffect,
               backgroundImage: theme.backgroundImage,
               backgroundOverlay: theme.backgroundOverlay,
               backgroundBlur: theme.backgroundBlur,
@@ -193,6 +210,7 @@ export default function ThemePage() {
       };
       const res = await userServices.updateTheme(payload);
       if (res.success) {
+        setSavedTheme(theme);
         addToast('Theme saved successfully', 'success');
       }
     } catch (err) {
@@ -221,8 +239,22 @@ export default function ThemePage() {
     }));
   };
 
+  const googleFontHref = getGoogleFontHref(theme.fontFamily);
+
+  useEffect(() => {
+    if (!googleFontHref) return;
+    let linkEl = document.querySelector('link[data-droplink-font="studio"]') as HTMLLinkElement | null;
+    if (!linkEl) {
+      linkEl = document.createElement('link');
+      linkEl.rel = 'stylesheet';
+      linkEl.setAttribute('data-droplink-font', 'studio');
+      document.head.appendChild(linkEl);
+    }
+    linkEl.href = googleFontHref;
+  }, [googleFontHref]);
+
   const sampleLinks = ['Portfolio', 'Instagram', 'YouTube'];
-  const buttonRadius = theme.buttonStyle === 'square' ? 'rounded-md' : 'rounded-xl';
+  const previewButtonClasses = getButtonClasses(theme.buttonStyle, theme.bgStyle);
 
   const previewBgStyle: React.CSSProperties = {
     fontFamily: theme.fontFamily,
@@ -242,24 +274,48 @@ export default function ThemePage() {
       {/* Left: Unified Studio Controls */}
       <div className="min-w-0 space-y-6">
         {/* Top Bar */}
-        <div className="bg-surface-1/40 border border-border-subtle rounded-2xl p-4 flex items-center justify-between gap-4">
+        <div className="bg-surface-1/40 border border-border-subtle rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <Palette className="w-5 h-5 text-brand-accent" />
             <div>
               <h2 className="text-base font-bold text-white">Theme Studio</h2>
-              <p className="text-xs text-text-muted">Customize colors, gradients, buttons, and typography</p>
+              <p className="text-xs text-text-muted">
+                {isProPreviewActive
+                  ? 'Pro preview active — test any effect live, upgrade to publish'
+                  : 'Customize colors, gradients, buttons, and typography'}
+              </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saving}
-            className="px-4 sm:px-5 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-xl transition text-xs font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50 shadow-lg shadow-blue-900/25"
-          >
-            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-            {saving ? 'Saving...' : 'Save'}
-          </button>
+          {isProPreviewActive ? (
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => savedTheme && setTheme(savedTheme)}
+                className="px-3.5 py-2.5 bg-surface-2 hover:bg-surface-3 border border-border-subtle text-text-primary rounded-xl transition text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset</span>
+              </button>
+              <Link
+                href="/pricing"
+                className="px-4 sm:px-5 py-2.5 bg-brand hover:bg-brand-hover text-text-on-brand rounded-xl transition text-xs font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shadow-lg shadow-blue-900/25"
+              >
+                <Crown className="w-4 h-4" />
+                <span>Upgrade to Save Pro</span>
+              </Link>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              className="px-4 sm:px-5 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-xl transition text-xs font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50 shadow-lg shadow-blue-900/25"
+            >
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+              {saving ? 'Saving...' : 'Save'}
+            </button>
+          )}
         </div>
 
         {/* Optional Quick Presets (only shown when themes exist in DB) */}
@@ -548,13 +604,15 @@ export default function ThemePage() {
               <select
                 value={theme.buttonStyle}
                 onChange={(e) =>
-                  setTheme({ ...theme, buttonStyle: e.target.value as ThemeState['buttonStyle'] })
+                  setTheme({ ...theme, buttonStyle: e.target.value as ButtonStyleKey })
                 }
                 className="w-full px-3.5 py-2.5 bg-bg-primary/70 border border-border-subtle rounded-xl text-sm text-white"
               >
-                <option value="rounded">Rounded Pill</option>
-                <option value="square">Sharp Square</option>
-                <option value="outline">Outline</option>
+                {BUTTON_STYLE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label} — {opt.hint}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -578,11 +636,59 @@ export default function ThemePage() {
               </select>
             </div>
           </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-2.5">
+              <label className="text-xs font-medium text-text-muted">Background Effect</label>
+              {!canUsePremiumThemes && (
+                <span className="text-[10px] bg-amber-400/15 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full font-semibold inline-flex items-center gap-1">
+                  <Lock className="w-3 h-3" />
+                  TRY PRO
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {BACKGROUND_EFFECT_OPTIONS.map((fx) => {
+                const isSelected = theme.backgroundEffect === fx.value;
+                return (
+                  <button
+                    key={fx.value}
+                    type="button"
+                    onClick={() => setTheme({ ...theme, backgroundEffect: fx.value })}
+                    className={`p-3 rounded-xl border text-left transition ${
+                      isSelected
+                        ? 'border-brand-accent bg-brand/20 text-white'
+                        : 'border-border-subtle bg-bg-primary/50 text-slate-300 hover:border-white/25'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="text-xs font-semibold truncate">{fx.label}</span>
+                      {fx.value !== 'none' && !canUsePremiumThemes && (
+                        <Lock className="w-3 h-3 text-amber-400 shrink-0" />
+                      )}
+                    </div>
+                    <p className="text-[10px] text-text-muted mt-0.5 truncate">{fx.hint}</p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
 
       {/* Right: Sticky Mobile Live Preview */}
-      <div className="flex justify-center lg:sticky lg:top-6">
+      <div className="flex flex-col items-center gap-3 lg:sticky lg:top-6">
+        {isProPreviewActive && (
+          <div className="w-[300px] px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs font-medium flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5">
+              <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              Pro Preview Mode
+            </span>
+            <Link href="/pricing" className="text-amber-300 hover:text-white underline underline-offset-2 shrink-0">
+              Unlock
+            </Link>
+          </div>
+        )}
         <div
           style={
             theme.bgStyle === 'image'
@@ -608,6 +714,10 @@ export default function ThemePage() {
               />
             </div>
           )}
+          <ProfileEffectOverlay
+            effect={theme.backgroundEffect}
+            isLightBg={theme.bgStyle === 'light'}
+          />
           <div className="relative z-10">
           <div className="pt-3 pb-2 flex justify-center">
             <div className="w-20 h-5 bg-black rounded-full" />
@@ -637,17 +747,7 @@ export default function ThemePage() {
                 {sampleLinks.map((title) => (
                   <div
                     key={title}
-                    className={`p-3.5 ${buttonRadius} text-xs font-semibold transition ${
-                      theme.buttonStyle === 'outline'
-                        ? theme.bgStyle === 'light'
-                          ? 'border-2 border-slate-900 text-slate-900'
-                          : 'border-2 border-white text-white'
-                        : theme.bgStyle === 'gradient' || theme.bgStyle === 'image'
-                          ? 'bg-white/20 backdrop-blur-sm text-white'
-                          : theme.bgStyle === 'dark'
-                            ? 'bg-slate-900 text-white border border-border-subtle'
-                            : 'bg-white text-slate-900 shadow-sm'
-                    }`}
+                    className={`p-3.5 ${previewButtonClasses} text-xs font-semibold transition-all duration-200 cursor-pointer`}
                   >
                     {title}
                   </div>

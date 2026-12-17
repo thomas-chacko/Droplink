@@ -112,3 +112,75 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.2);
 }
+
+@keyframes dl-fall-sway {
+  0% {
+    top: -8%;
+    opacity: 0;
+    transform: translateX(0) rotate(0deg);
+  }
+  10% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translateX(var(--dl-sway, 22px)) rotate(180deg);
+  }
+  90% {
+    opacity: 0.85;
+  }
+  100% {
+    top: 108%;
+    opacity: 0;
+    transform: translateX(calc(var(--dl-sway, 22px) * -0.5)) rotate(360deg);
+  }
+}
+
+@keyframes dl-float-up {
+  0% {
+    top: 108%;
+    opacity: 0;
+    transform: translateX(0) scale(0.85);
+  }
+  15% {
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateX(var(--dl-sway, 16px)) scale(1.05);
+  }
+  85% {
+    opacity: 0.35;
+  }
+  100% {
+    top: -14%;
+    opacity: 0;
+    transform: translateX(0) scale(0.9);
+  }
+}
+
+@keyframes dl-firefly {
+  0%, 100% {
+    opacity: 0.15;
+    transform: translate3d(0, 0, 0) scale(0.8);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate3d(var(--dl-sway, 18px), -22px, 0) scale(1.25);
+  }
+}
+
+@keyframes dl-twinkle {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-effect-particle {
+    animation: none !important;
+  }
+}

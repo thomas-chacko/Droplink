@@ -43,6 +43,7 @@ const getPublicProfile = cache(async (username: string) => {
         backgroundImage: undefined,
         backgroundOverlay: undefined,
         backgroundBlur: undefined,
+        backgroundEffect: 'none',
       };
     } else if (
       rawTheme.bgStyle === 'gradient' &&
@@ -52,6 +53,12 @@ const getPublicProfile = cache(async (username: string) => {
       publicTheme = {
         ...rawTheme,
         gradient: '',
+        backgroundEffect: 'none',
+      };
+    } else if (rawTheme.backgroundEffect && rawTheme.backgroundEffect !== 'none') {
+      publicTheme = {
+        ...rawTheme,
+        backgroundEffect: 'none',
       };
     }
   }

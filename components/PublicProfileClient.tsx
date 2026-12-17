@@ -14,7 +14,14 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 import BrandIcon from '@/components/BrandIcon';
-import { resolveGradientCss } from '@/lib/theme-presets';
+import ProfileEffectOverlay from '@/components/ProfileEffectOverlay';
+import {
+  getButtonClasses,
+  getGoogleFontHref,
+  resolveGradientCss,
+  type BackgroundEffectKey,
+  type ButtonStyleKey,
+} from '@/lib/theme-presets';
 import QRCode from 'qrcode';
 import { LIVE_URL } from '@/constants/constant';
 import type { LinkType } from '@/constants/enums';
@@ -31,7 +38,8 @@ export interface PublicUserData {
     bgColor?: string;
     textColor?: string;
     bgStyle?: 'light' | 'dark' | 'gradient' | 'image';
-    buttonStyle?: 'rounded' | 'square' | 'outline';
+    buttonStyle?: ButtonStyleKey;
+    backgroundEffect?: BackgroundEffectKey;
     fontFamily?: string;
     backgroundImage?: string;
     backgroundOverlay?: number;
@@ -82,6 +90,7 @@ export default function PublicProfileClient({
 
   const bgStyle = userData.theme?.bgStyle ?? 'gradient';
   const buttonStyle = userData.theme?.buttonStyle ?? 'rounded';
+  const backgroundEffect = userData.theme?.backgroundEffect ?? 'none';
   const customGradient = userData.theme?.gradient;
   const fontFamily = userData.theme?.fontFamily;
   const backgroundImage = userData.theme?.backgroundImage;
@@ -101,17 +110,20 @@ export default function PublicProfileClient({
 
   const subtextClass = bgStyle === 'light' ? 'text-slate-600' : 'text-blue-200';
 
-  const buttonRadiusClass = buttonStyle === 'square' ? 'rounded-md' : 'rounded-2xl';
-  const buttonSurfaceClass =
-    buttonStyle === 'outline'
-      ? bgStyle === 'light'
-        ? 'border-2 border-slate-900 bg-transparent text-slate-900 hover:bg-slate-900/5'
-        : 'border-2 border-white/60 bg-transparent text-white hover:bg-white/10'
-      : bgStyle === 'light'
-        ? 'bg-white text-slate-900 hover:bg-slate-50 border border-slate-200 shadow-sm'
-        : bgStyle === 'dark'
-          ? 'bg-slate-900 text-white hover:bg-slate-800 border border-white/10 shadow-lg'
-          : 'bg-white/10 backdrop-blur-md text-white hover:bg-white/20 border border-white/20 shadow-lg';
+  const buttonClasses = getButtonClasses(buttonStyle, bgStyle);
+  const googleFontHref = getGoogleFontHref(fontFamily);
+
+  useEffect(() => {
+    if (!googleFontHref) return;
+    let linkEl = document.querySelector('link[data-droplink-font="profile"]') as HTMLLinkElement | null;
+    if (!linkEl) {
+      linkEl = document.createElement('link');
+      linkEl.rel = 'stylesheet';
+      linkEl.setAttribute('data-droplink-font', 'profile');
+      document.head.appendChild(linkEl);
+    }
+    linkEl.href = googleFontHref;
+  }, [googleFontHref]);
 
   const getProfileUrl = () =>
     typeof window !== 'undefined' ? window.location.href : `${LIVE_URL}/${userData.username}`;
@@ -180,6 +192,7 @@ export default function PublicProfileClient({
           />
         </div>
       )}
+      <ProfileEffectOverlay effect={backgroundEffect} isLightBg={bgStyle === 'light'} />
       <div className="relative z-10 w-full max-w-2xl">
         {/* Top Share & QR Actions */}
         <div className="flex justify-end gap-2 mb-6">
@@ -268,7 +281,7 @@ export default function PublicProfileClient({
                   href={`/r/${link._id}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`block p-4 ${buttonRadiusClass} ${buttonSurfaceClass} font-medium transition transform hover:scale-[1.02]`}
+                  className={`block p-4 ${buttonClasses} font-medium transition-all duration-200`}
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">

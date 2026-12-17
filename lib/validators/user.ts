@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BACKGROUND_EFFECT_KEYS, BUTTON_STYLE_KEYS } from "@/lib/theme-presets";
 import { usernameSchema } from "@/lib/validators/auth";
 
 const optionalUrl = z.union([z.url().max(2048), z.literal("")]).optional();
@@ -7,8 +8,9 @@ export const themeSchema = z.object({
     bgColor: z.string().max(30).optional(),
     textColor: z.string().max(30).optional(),
     bgStyle: z.enum(["light", "dark", "gradient", "image"]).optional(),
-    buttonStyle: z.enum(["rounded", "square", "outline"]).optional(),
-    fontFamily: z.string().max(60).optional(),
+    buttonStyle: z.enum(BUTTON_STYLE_KEYS).optional(),
+    backgroundEffect: z.enum(BACKGROUND_EFFECT_KEYS).optional(),
+    fontFamily: z.string().max(80).optional(),
     backgroundImage: optionalUrl,
     backgroundOverlay: z.number().min(0).max(90).optional(),
     backgroundBlur: z.number().min(0).max(20).optional(),

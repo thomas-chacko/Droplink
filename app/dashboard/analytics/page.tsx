@@ -137,7 +137,19 @@ export default function AnalyticsPage() {
   const [devices, setDevices] = useState<BreakdownRow[]>([]);
   const [browsers, setBrowsers] = useState<BreakdownRow[]>([]);
   const [osList, setOsList] = useState<BreakdownRow[]>([]);
+  const [csvExportFree, setCsvExportFree] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/public/features', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((json) => {
+        if (json?.success && json.data?.featureGates?.features?.csvExport === 'free') {
+          setCsvExportFree(true);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -172,7 +184,7 @@ export default function AnalyticsPage() {
     };
   }, [range]);
 
-  const canExport = user?.plan === 'pro' || user?.plan === 'business';
+  const canExport = csvExportFree || user?.plan === 'pro' || user?.plan === 'business';
   const mostClickedLink = topLinks[0] ?? null;
   const latestClickedLink =
     [...topLinks]

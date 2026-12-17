@@ -96,6 +96,7 @@ export default function SettingsPage() {
   const [username, setUsername] = useState(user?.username || '');
   const [isPublic, setIsPublic] = useState(true);
   const [weeklyDigest, setWeeklyDigest] = useState(true);
+  const [weeklyDigestIsPro, setWeeklyDigestIsPro] = useState(true);
   const [usernameStatus, setUsernameStatus] = useState<{
     checking: boolean;
     available?: boolean;
@@ -132,6 +133,14 @@ export default function SettingsPage() {
         if (res.success && res.data?.settings) {
           setIsPublic(res.data.settings.isPublic !== false);
           setWeeklyDigest(res.data.settings.weeklyDigest !== false);
+        }
+      })
+      .catch(() => {});
+    fetch('/api/public/features', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((json) => {
+        if (json?.success && json.data?.featureGates?.features?.weeklyDigest) {
+          setWeeklyDigestIsPro(json.data.featureGates.features.weeklyDigest === 'pro');
         }
       })
       .catch(() => {});
@@ -374,21 +383,21 @@ export default function SettingsPage() {
             <div className="flex items-center justify-between mb-2">
               <label className="block text-sm font-medium text-slate-300">Weekly Analytics Digest</label>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand/15 text-brand-accent border border-brand/30 font-semibold">
-                PRO
+                {weeklyDigestIsPro ? 'PRO' : 'FREE'}
               </span>
             </div>
             <div className="w-full px-4 py-3 bg-bg-primary/50 border border-border-subtle rounded-lg text-white flex items-center justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium truncate">Email summary every Monday</p>
                 <p className="text-xs text-slate-500">
-                  {user?.isPremium || (user?.plan && user.plan !== 'free')
+                  {!weeklyDigestIsPro || user?.isPremium || (user?.plan && user.plan !== 'free')
                     ? 'Receive views, clicks, top link & top referrers in your inbox'
                     : 'Available on Pro — upgrade to receive weekly email reports'}
                 </p>
               </div>
               <button
                 type="button"
-                disabled={!(user?.isPremium || (user?.plan && user.plan !== 'free'))}
+                disabled={weeklyDigestIsPro && !(user?.isPremium || (user?.plan && user.plan !== 'free'))}
                 onClick={async () => {
                   const next = !weeklyDigest;
                   setWeeklyDigest(next);

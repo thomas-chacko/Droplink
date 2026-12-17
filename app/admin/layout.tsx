@@ -18,6 +18,7 @@ import {
   Palette,
   MessageSquare,
   Megaphone,
+  Sliders,
 } from 'lucide-react';
 import RequireAuth from '@/components/RequireAuth';
 import { ADMIN_ROLES } from '@/constants/enums';
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { href: '/admin', icon: LayoutDashboard, label: 'Overview' },
   { href: '/admin/users', icon: Users, label: 'Users' },
   { href: '/admin/plans', icon: CreditCard, label: 'Plans & Prices' },
+  { href: '/admin/features', icon: Sliders, label: 'Feature Controls' },
   { href: '/admin/themes', icon: Palette, label: 'Themes' },
   { href: '/admin/links', icon: Link2, label: 'Links Moderation' },
   { href: '/admin/reports', icon: Flag, label: 'Reports' },

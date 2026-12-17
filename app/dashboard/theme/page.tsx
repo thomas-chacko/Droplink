@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Check, Crown, ImageIcon, Loader2, Lock, Palette, RotateCcw, Sparkles, Trash2, Type, Upload } from 'lucide-react';
+import { BookmarkPlus, Check, Crown, ImageIcon, Loader2, Lock, Palette, RotateCcw, Sparkles, Trash2, Type, Upload, X } from 'lucide-react';
 import axiosInstance from '@/axios/config';
 import { StudioWithPreviewSkeleton } from '@/components/ui/Skeleton';
 import {
@@ -18,6 +18,12 @@ import {
   type BackgroundEffectKey,
   type ButtonStyleKey,
 } from '@/lib/theme-presets';
+import {
+  DEFAULT_FEATURE_GATES,
+  isBackgroundEffectPro,
+  isButtonStylePro,
+  type FeatureGatesConfig,
+} from '@/lib/feature-gates-shared';
 import ProfileEffectOverlay from '@/components/ProfileEffectOverlay';
 import { userServices } from '@/services/userServices';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -44,6 +50,13 @@ interface ThemeTemplate {
   isPremium: boolean;
   locked: boolean;
   config: Partial<ThemeState>;
+}
+
+interface SavedUserTemplate {
+  _id: string;
+  name: string;
+  config: Partial<ThemeState>;
+  createdAt?: string;
 }
 
 const GRADIENT_ANGLES = [
@@ -84,24 +97,48 @@ export default function ThemePage() {
   const [loading, setLoading] = useState(true);
   const [uploadingBg, setUploadingBg] = useState(false);
   const [savedTheme, setSavedTheme] = useState<ThemeState | null>(null);
+  const [savedTemplates, setSavedTemplates] = useState<SavedUserTemplate[]>([]);
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
+  const [previewingLockedTemplate, setPreviewingLockedTemplate] = useState(false);
+  const [activeTab, setActiveTab] = useState<'customize' | 'saved'>('customize');
+  const [showSaveTemplateForm, setShowSaveTemplateForm] = useState(false);
+  const [templateName, setTemplateName] = useState('');
+  const [savingTemplate, setSavingTemplate] = useState(false);
+  const [deletingTemplateId, setDeletingTemplateId] = useState<string | null>(null);
+  const [featureGates, setFeatureGates] = useState<FeatureGatesConfig>(DEFAULT_FEATURE_GATES);
   const bgInputRef = useRef<HTMLInputElement>(null);
+  const localBlobUrlRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (localBlobUrlRef.current) {
+        URL.revokeObjectURL(localBlobUrlRef.current);
+      }
+    };
+  }, []);
 
   const username = user?.username || 'user';
-  const canUsePremiumThemes = Boolean(user?.limits?.premiumThemes || user?.isPremium);
+  const isProUser = Boolean(user?.limits?.premiumThemes || user?.isPremium);
   const customStops = parseGradientStops(theme.gradient);
 
+  const canSaveCustomImage = isProUser || featureGates.features.customBackgroundImage === 'free';
+  const canSaveCustomGradient = isProUser || featureGates.features.customGradients === 'free';
+
   const isProPreviewActive =
-    !canUsePremiumThemes &&
-    (theme.backgroundEffect !== 'none' ||
-      theme.bgStyle === 'image' ||
-      (theme.bgStyle === 'gradient' && Boolean(theme.gradient) && !isFreeGradientPreset(theme.gradient)));
+    !isProUser &&
+    (previewingLockedTemplate ||
+      isBackgroundEffectPro(featureGates, theme.backgroundEffect) ||
+      isButtonStylePro(featureGates, theme.buttonStyle) ||
+      (theme.bgStyle === 'image' && featureGates.features.customBackgroundImage === 'pro') ||
+      (theme.bgStyle === 'gradient' &&
+        Boolean(theme.gradient) &&
+        !isFreeGradientPreset(theme.gradient) &&
+        featureGates.features.customGradients === 'pro'));
 
   const updateCustomGradient = (next: Partial<{ angle: number; from: string; to: string }>) => {
-    if (!canUsePremiumThemes) {
-      addToast('Upgrade to Pro to unlock custom gradients', 'error');
-      return;
-    }
     const merged = { ...customStops, ...next };
+    setSelectedTemplateId(null);
+    setPreviewingLockedTemplate(false);
     setTheme({
       ...theme,
       bgStyle: 'gradient',
@@ -113,8 +150,18 @@ export default function ThemePage() {
     Promise.all([
       userServices.getMe().catch(() => null),
       axiosInstance.get('/api/themes').catch(() => null),
+      fetch('/api/public/features', { cache: 'no-store' })
+        .then((r) => r.json())
+        .catch(() => null),
+      axiosInstance.get('/api/me/templates').catch(() => null),
     ])
-      .then(([meRes, themesRes]) => {
+      .then(([meRes, themesRes, featuresRes, savedRes]) => {
+        if (featuresRes?.success && featuresRes.data?.featureGates) {
+          setFeatureGates(featuresRes.data.featureGates);
+        }
+        if (savedRes?.data?.success && Array.isArray(savedRes.data.data)) {
+          setSavedTemplates(savedRes.data.data);
+        }
         if (meRes?.success && meRes.data?.theme) {
           const t = meRes.data.theme;
           const loadedTheme: ThemeState = {
@@ -138,16 +185,25 @@ export default function ThemePage() {
   }, []);
 
   const handleBgImageUpload = async (file: File) => {
-    if (!canUsePremiumThemes) {
-      addToast('Upgrade to Pro to upload custom background images', 'error');
-      return;
-    }
     if (!file.type.startsWith('image/')) {
       addToast('Please upload an image file (JPG, PNG, WEBP, or GIF)', 'error');
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
       addToast('Image size must be 5 MB or smaller', 'error');
+      return;
+    }
+    if (!canSaveCustomImage) {
+      if (localBlobUrlRef.current) {
+        URL.revokeObjectURL(localBlobUrlRef.current);
+      }
+      const previewUrl = URL.createObjectURL(file);
+      localBlobUrlRef.current = previewUrl;
+      setSelectedTemplateId(null);
+      setPreviewingLockedTemplate(false);
+      setTheme((prev) => ({ ...prev, bgStyle: 'image', backgroundImage: previewUrl }));
+      addToast('Previewing background image locally. Upgrade to Pro to publish.', 'success');
+      if (bgInputRef.current) bgInputRef.current.value = '';
       return;
     }
     setUploadingBg(true);
@@ -196,12 +252,14 @@ export default function ThemePage() {
         bgStyle: theme.bgStyle,
         buttonStyle: theme.buttonStyle,
         fontFamily: theme.fontFamily,
-        ...(theme.gradient && (canUsePremiumThemes || isFreeGradientPreset(theme.gradient))
+        ...(theme.gradient && (canSaveCustomGradient || isFreeGradientPreset(theme.gradient))
           ? { gradient: theme.gradient }
           : {}),
-        ...(canUsePremiumThemes
+        ...(isProUser || !isBackgroundEffectPro(featureGates, theme.backgroundEffect)
+          ? { backgroundEffect: theme.backgroundEffect }
+          : {}),
+        ...(canSaveCustomImage
           ? {
-              backgroundEffect: theme.backgroundEffect,
               backgroundImage: theme.backgroundImage,
               backgroundOverlay: theme.backgroundOverlay,
               backgroundBlur: theme.backgroundBlur,
@@ -222,10 +280,8 @@ export default function ThemePage() {
   };
 
   const handleApplyTemplate = (template: ThemeTemplate) => {
-    if (template.locked) {
-      addToast('Upgrade to Pro to unlock premium themes', 'error');
-      return;
-    }
+    setSelectedTemplateId(template._id);
+    setPreviewingLockedTemplate(Boolean(template.locked));
     setTheme((prev) => ({
       ...prev,
       ...template.config,
@@ -237,6 +293,122 @@ export default function ThemePage() {
           : '',
       fontFamily: template.config.fontFamily || prev.fontFamily,
     }));
+    if (template.locked) {
+      addToast(`Previewing "${template.name}" (Pro). Upgrade to save!`, 'success');
+    }
+  };
+
+  const handleResetPreview = () => {
+    setSelectedTemplateId(null);
+    setPreviewingLockedTemplate(false);
+    if (savedTheme) {
+      setTheme(savedTheme);
+    } else {
+      setTheme({
+        bgColor: '#2563eb',
+        textColor: '#ffffff',
+        bgStyle: 'gradient',
+        buttonStyle: 'rounded',
+        backgroundEffect: 'none',
+        fontFamily: 'Inter, system-ui, sans-serif',
+        gradient: '',
+        backgroundImage: '',
+        backgroundOverlay: 45,
+        backgroundBlur: 0,
+      });
+    }
+  };
+
+  const handleApplySavedTemplate = async (tpl: SavedUserTemplate) => {
+    const nextTheme: ThemeState = {
+      bgColor: tpl.config.bgColor || '#2563eb',
+      textColor: tpl.config.textColor || '#ffffff',
+      bgStyle: tpl.config.bgStyle || 'gradient',
+      buttonStyle: tpl.config.buttonStyle || 'rounded',
+      backgroundEffect: tpl.config.backgroundEffect || 'none',
+      fontFamily: tpl.config.fontFamily || 'Inter, system-ui, sans-serif',
+      gradient: tpl.config.gradient || '',
+      backgroundImage: tpl.config.backgroundImage || '',
+      backgroundOverlay:
+        typeof tpl.config.backgroundOverlay === 'number' ? tpl.config.backgroundOverlay : 45,
+      backgroundBlur:
+        typeof tpl.config.backgroundBlur === 'number' ? tpl.config.backgroundBlur : 0,
+    };
+
+    setSelectedTemplateId(null);
+    setPreviewingLockedTemplate(false);
+    setTheme(nextTheme);
+
+    const needsPro =
+      !isProUser &&
+      (isBackgroundEffectPro(featureGates, nextTheme.backgroundEffect) ||
+        isButtonStylePro(featureGates, nextTheme.buttonStyle) ||
+        (nextTheme.bgStyle === 'image' && featureGates.features.customBackgroundImage === 'pro') ||
+        (nextTheme.bgStyle === 'gradient' &&
+          Boolean(nextTheme.gradient) &&
+          !isFreeGradientPreset(nextTheme.gradient) &&
+          featureGates.features.customGradients === 'pro'));
+
+    if (needsPro) {
+      addToast(`Previewing "${tpl.name}" (Pro). Upgrade to publish!`, 'success');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = await userServices.updateTheme(nextTheme);
+      if (res.success) {
+        setSavedTheme(nextTheme);
+        addToast(`Applied & saved "${tpl.name}"`, 'success');
+      }
+    } catch (err) {
+      const apiErr = err as ApiErrorLike;
+      addToast(apiErr.response?.data?.message || 'Failed to apply template', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveAsTemplate = async () => {
+    const trimmed = templateName.trim();
+    if (!trimmed) {
+      addToast('Please enter a template name', 'error');
+      return;
+    }
+    setSavingTemplate(true);
+    try {
+      const res = await axiosInstance.post('/api/me/templates', {
+        name: trimmed,
+        config: theme,
+      });
+      if (res.data?.success && res.data.data) {
+        setSavedTemplates((prev) => [res.data.data as SavedUserTemplate, ...prev]);
+        setTemplateName('');
+        setShowSaveTemplateForm(false);
+        addToast(`Saved template "${trimmed}"`, 'success');
+      }
+    } catch (err) {
+      const apiErr = err as ApiErrorLike;
+      addToast(apiErr.response?.data?.message || 'Failed to save template', 'error');
+    } finally {
+      setSavingTemplate(false);
+    }
+  };
+
+  const handleDeleteSavedTemplate = async (id: string) => {
+    setDeletingTemplateId(id);
+    try {
+      const res = await axiosInstance.delete(`/api/me/templates/${id}`);
+      if (res.data?.success) {
+        setSavedTemplates((prev) => prev.filter((t) => t._id !== id));
+        addToast('Template deleted', 'success');
+      }
+    } catch (err) {
+      const apiErr = err as ApiErrorLike;
+      addToast(apiErr.response?.data?.message || 'Failed to delete template', 'error');
+    } finally {
+      setDeletingTemplateId(null);
+    }
   };
 
   const googleFontHref = getGoogleFontHref(theme.fontFamily);
@@ -274,49 +446,242 @@ export default function ThemePage() {
       {/* Left: Unified Studio Controls */}
       <div className="min-w-0 space-y-6">
         {/* Top Bar */}
-        <div className="bg-surface-1/40 border border-border-subtle rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <Palette className="w-5 h-5 text-brand-accent" />
-            <div>
-              <h2 className="text-base font-bold text-white">Theme Studio</h2>
-              <p className="text-xs text-text-muted">
-                {isProPreviewActive
-                  ? 'Pro preview active — test any effect live, upgrade to publish'
-                  : 'Customize colors, gradients, buttons, and typography'}
-              </p>
+        <div className="bg-surface-1/40 border border-border-subtle rounded-2xl p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-2.5">
+              <Palette className="w-5 h-5 text-brand-accent" />
+              <div>
+                <h2 className="text-base font-bold text-white">Theme Studio</h2>
+                <p className="text-xs text-text-muted">
+                  {isProPreviewActive
+                    ? 'Pro preview active — test any effect live, upgrade to publish'
+                    : 'Customize colors, gradients, buttons, and typography'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowSaveTemplateForm((v) => !v)}
+                className="px-3.5 py-2.5 bg-surface-2 hover:bg-surface-3 border border-border-subtle text-text-primary rounded-xl transition text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <BookmarkPlus className="w-3.5 h-3.5 text-brand-accent" />
+                <span>Save Template</span>
+              </button>
+
+              {isProPreviewActive ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleResetPreview}
+                    className="px-3.5 py-2.5 bg-surface-2 hover:bg-surface-3 border border-border-subtle text-text-primary rounded-xl transition text-xs font-semibold inline-flex items-center gap-1.5"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Reset</span>
+                  </button>
+                  <Link
+                    href="/pricing"
+                    className="px-4 sm:px-5 py-2.5 bg-brand hover:bg-brand-hover text-text-on-brand rounded-xl transition text-xs font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shadow-lg shadow-blue-900/25"
+                  >
+                    <Crown className="w-4 h-4" />
+                    <span>Upgrade to Save Pro</span>
+                  </Link>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="px-4 sm:px-5 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-xl transition text-xs font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50 shadow-lg shadow-blue-900/25"
+                >
+                  {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
+                  {saving ? 'Saving...' : 'Save'}
+                </button>
+              )}
             </div>
           </div>
 
-          {isProPreviewActive ? (
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => savedTheme && setTheme(savedTheme)}
-                className="px-3.5 py-2.5 bg-surface-2 hover:bg-surface-3 border border-border-subtle text-text-primary rounded-xl transition text-xs font-semibold inline-flex items-center gap-1.5"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset</span>
-              </button>
-              <Link
-                href="/pricing"
-                className="px-4 sm:px-5 py-2.5 bg-brand hover:bg-brand-hover text-text-on-brand rounded-xl transition text-xs font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shadow-lg shadow-blue-900/25"
-              >
-                <Crown className="w-4 h-4" />
-                <span>Upgrade to Save Pro</span>
-              </Link>
+          {showSaveTemplateForm && (
+            <div className="pt-3 border-t border-border-subtle flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={templateName}
+                maxLength={40}
+                onChange={(e) => setTemplateName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    void handleSaveAsTemplate();
+                  }
+                }}
+                placeholder="Template name (e.g. Dark Sakura, Minimal White)"
+                className="flex-1 px-3.5 py-2 bg-bg-primary border border-border-subtle rounded-xl text-xs text-white placeholder:text-text-muted/60 focus:outline-none focus:border-brand-accent"
+              />
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleSaveAsTemplate}
+                  disabled={savingTemplate}
+                  className="px-4 py-2 bg-brand hover:bg-brand-hover text-white rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  {savingTemplate && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>{savingTemplate ? 'Saving...' : 'Confirm'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowSaveTemplateForm(false)}
+                  className="p-2 rounded-xl bg-surface-2 hover:bg-surface-3 border border-border-subtle text-text-muted hover:text-white"
+                  aria-label="Cancel save template"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
-          ) : (
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={saving}
-              className="px-4 sm:px-5 py-2.5 bg-brand hover:bg-brand-hover text-white rounded-xl transition text-xs font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 disabled:opacity-50 shadow-lg shadow-blue-900/25"
-            >
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-              {saving ? 'Saving...' : 'Save'}
-            </button>
           )}
         </div>
+
+        {/* Studio Mode Tabs */}
+        <div className="inline-flex rounded-xl bg-surface-1 border border-border-subtle p-1">
+          <button
+            type="button"
+            onClick={() => setActiveTab('customize')}
+            className={`px-4 py-2 rounded-lg text-xs font-semibold transition ${
+              activeTab === 'customize'
+                ? 'bg-brand text-text-on-brand shadow-sm'
+                : 'text-text-muted hover:text-text-primary'
+            }`}
+          >
+            Customize
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('saved')}
+            className={`px-4 py-2 rounded-lg text-xs font-semibold transition inline-flex items-center gap-1.5 ${
+              activeTab === 'saved'
+                ? 'bg-brand text-text-on-brand shadow-sm'
+                : 'text-text-muted hover:text-text-primary'
+            }`}
+          >
+            <span>Saved Templates</span>
+            <span className="px-1.5 py-0.5 rounded-md bg-white/15 text-[10px]">
+              {savedTemplates.length}
+            </span>
+          </button>
+        </div>
+
+        {activeTab === 'saved' ? (
+          <div className="bg-surface-1/40 border border-border-subtle rounded-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-bold text-white">Your Saved Templates</h3>
+                <p className="text-xs text-text-muted">
+                  Click any saved template to load it into the Live Preview, then click Save to publish.
+                </p>
+              </div>
+            </div>
+
+            {savedTemplates.length === 0 ? (
+              <div className="py-10 text-center space-y-3 border border-dashed border-border-subtle rounded-xl">
+                <p className="text-sm text-text-muted">You haven&apos;t saved any templates yet.</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('customize');
+                    setShowSaveTemplateForm(true);
+                  }}
+                  className="px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                >
+                  <BookmarkPlus className="w-3.5 h-3.5" />
+                  <span>Save Current Design as Template</span>
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {savedTemplates.map((tpl) => {
+                  const cfg = tpl.config || {};
+                  const cardBg: React.CSSProperties =
+                    cfg.bgStyle === 'gradient'
+                      ? { background: resolveGradientCss(cfg.gradient, GRADIENT_PRESETS[0].value) }
+                      : cfg.bgStyle === 'dark'
+                        ? { backgroundColor: '#020617' }
+                        : cfg.bgStyle === 'image' && cfg.backgroundImage
+                          ? {
+                              backgroundImage: `url(${cfg.backgroundImage})`,
+                              backgroundSize: 'cover',
+                              backgroundPosition: 'center',
+                            }
+                          : { backgroundColor: '#f1f5f9' };
+
+                  return (
+                    <div
+                      key={tpl._id}
+                      className="rounded-xl border border-border-subtle bg-bg-primary/70 p-3 flex flex-col gap-3 hover:border-brand-accent/60 transition"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => handleApplySavedTemplate(tpl)}
+                        className="text-left space-y-2.5 w-full"
+                      >
+                        <div
+                          style={cardBg}
+                          className="h-20 rounded-lg border border-border-subtle relative overflow-hidden flex items-center justify-center p-3"
+                        >
+                          <div
+                            className={`px-3 py-1.5 text-[11px] font-semibold ${getButtonClasses(
+                              cfg.buttonStyle,
+                              cfg.bgStyle
+                            )}`}
+                          >
+                            {tpl.name}
+                          </div>
+                          {cfg.backgroundEffect && cfg.backgroundEffect !== 'none' && (
+                            <span className="absolute top-1.5 right-1.5 text-[9px] uppercase px-1.5 py-0.5 rounded bg-black/60 text-white font-semibold">
+                              {cfg.backgroundEffect}
+                            </span>
+                          )}
+                        </div>
+                      </button>
+
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-white truncate">{tpl.name}</p>
+                          <p className="text-[10px] text-text-muted capitalize truncate">
+                            {cfg.bgStyle || 'gradient'} · {cfg.buttonStyle || 'rounded'}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleApplySavedTemplate(tpl)}
+                            className="px-2.5 py-1.5 rounded-lg bg-surface-2 hover:bg-brand text-xs font-semibold text-white transition"
+                          >
+                            Apply
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteSavedTemplate(tpl._id)}
+                            disabled={deletingTemplateId === tpl._id}
+                            className="p-1.5 rounded-lg bg-surface-2 hover:bg-red-500/20 text-text-muted hover:text-red-400 transition disabled:opacity-40"
+                            title="Delete template"
+                          >
+                            {deletingTemplateId === tpl._id ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Trash2 className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ) : (
+          <>
 
         {/* Optional Quick Presets (only shown when themes exist in DB) */}
         {templates.length > 0 && (
@@ -336,7 +701,11 @@ export default function ThemePage() {
                     key={tpl._id}
                     type="button"
                     onClick={() => handleApplyTemplate(tpl)}
-                    className="rounded-xl p-2 bg-bg-primary/70 border border-border-subtle hover:border-blue-400 text-left transition"
+                    className={`rounded-xl p-2 bg-bg-primary/70 border text-left transition ${
+                      selectedTemplateId === tpl._id
+                        ? 'border-brand-accent ring-1 ring-brand-accent/50'
+                        : 'border-border-subtle hover:border-brand-accent/70'
+                    }`}
                   >
                     <div
                       style={tplStyle}
@@ -370,23 +739,21 @@ export default function ThemePage() {
                 { value: 'gradient' as const, label: 'Gradient', pro: false },
                 { value: 'image' as const, label: 'Image', pro: true },
               ].map((style) => {
-                const locked = style.pro && !canUsePremiumThemes;
+                const locked = style.pro && !canSaveCustomImage;
                 return (
                   <button
                     key={style.value}
                     type="button"
                     onClick={() => {
-                      if (locked) {
-                        addToast('Upgrade to Pro to unlock custom background images', 'error');
-                        return;
-                      }
+                      setSelectedTemplateId(null);
+                      setPreviewingLockedTemplate(false);
                       setTheme({ ...theme, bgStyle: style.value });
                     }}
                     className={`py-3 px-4 rounded-xl border text-sm font-medium transition inline-flex items-center justify-center gap-1.5 ${
                       theme.bgStyle === style.value
                         ? 'border-blue-500 bg-brand/20 text-white'
                         : 'border-border-subtle bg-bg-primary/50 text-slate-300 hover:border-white/25'
-                    } ${locked ? 'opacity-75' : ''}`}
+                    }`}
                   >
                     <span>{style.label}</span>
                     {locked && <Lock className="w-3.5 h-3.5 text-amber-400" />}
@@ -403,11 +770,11 @@ export default function ThemePage() {
                 <div className="flex items-center gap-2.5">
                   {theme.backgroundImage ? (
                     <div className="relative w-9 h-9 rounded-lg overflow-hidden border border-white/15 shrink-0">
-                      <Image
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
                         src={theme.backgroundImage}
                         alt="Background preview"
-                        fill
-                        className="object-cover"
+                        className="w-full h-full object-cover"
                       />
                     </div>
                   ) : (
@@ -490,7 +857,7 @@ export default function ThemePage() {
             <div>
               <div className="flex items-center justify-between mb-2.5">
                 <label className="text-xs font-medium text-text-muted">Custom Gradient</label>
-                {!canUsePremiumThemes && (
+                {!canSaveCustomGradient && (
                   <span className="text-[10px] bg-amber-400/15 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full font-semibold inline-flex items-center gap-1">
                     <Lock className="w-3 h-3" />
                     PRO
@@ -521,24 +888,14 @@ export default function ThemePage() {
                 </div>
               )}
 
-              <div
-                onClick={() => {
-                  if (!canUsePremiumThemes) {
-                    addToast('Upgrade to Pro to unlock custom gradients', 'error');
-                  }
-                }}
-                className={`grid grid-cols-2 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-white/[0.02] border border-border-subtle ${
-                  !canUsePremiumThemes ? 'opacity-65 cursor-not-allowed' : ''
-                }`}
-              >
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-white/[0.02] border border-border-subtle">
                 <label className="flex items-center gap-2.5 text-xs text-slate-300">
                   <input
                     type="color"
                     value={customStops.from}
-                    disabled={!canUsePremiumThemes}
                     onChange={(e) => updateCustomGradient({ from: e.target.value })}
                     aria-label="Gradient start color"
-                    className="w-9 h-9 rounded-lg bg-transparent cursor-pointer disabled:cursor-not-allowed"
+                    className="w-9 h-9 rounded-lg bg-transparent cursor-pointer"
                   />
                   <span>Start Color</span>
                 </label>
@@ -547,20 +904,18 @@ export default function ThemePage() {
                   <input
                     type="color"
                     value={customStops.to}
-                    disabled={!canUsePremiumThemes}
                     onChange={(e) => updateCustomGradient({ to: e.target.value })}
                     aria-label="Gradient end color"
-                    className="w-9 h-9 rounded-lg bg-transparent cursor-pointer disabled:cursor-not-allowed"
+                    className="w-9 h-9 rounded-lg bg-transparent cursor-pointer"
                   />
                   <span>End Color</span>
                 </label>
 
                 <select
                   value={GRADIENT_ANGLES.some((a) => a.value === customStops.angle) ? customStops.angle : 135}
-                  disabled={!canUsePremiumThemes}
                   onChange={(e) => updateCustomGradient({ angle: Number(e.target.value) })}
                   aria-label="Gradient angle"
-                  className="col-span-2 sm:col-span-1 px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-xs text-white focus:outline-none focus:border-blue-500 disabled:cursor-not-allowed"
+                  className="col-span-2 sm:col-span-1 px-3 py-2 bg-bg-primary border border-border-subtle rounded-lg text-xs text-white focus:outline-none focus:border-blue-500"
                 >
                   {GRADIENT_ANGLES.map((a) => (
                     <option key={a.value} value={a.value}>
@@ -608,11 +963,14 @@ export default function ThemePage() {
                 }
                 className="w-full px-3.5 py-2.5 bg-bg-primary/70 border border-border-subtle rounded-xl text-sm text-white"
               >
-                {BUTTON_STYLE_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label} — {opt.hint}
-                  </option>
-                ))}
+                {BUTTON_STYLE_OPTIONS.map((opt) => {
+                  const locked = !isProUser && isButtonStylePro(featureGates, opt.value);
+                  return (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label} {locked ? '(Pro)' : ''} — {opt.hint}
+                    </option>
+                  );
+                })}
               </select>
             </div>
 
@@ -640,7 +998,10 @@ export default function ThemePage() {
           <div>
             <div className="flex items-center justify-between mb-2.5">
               <label className="text-xs font-medium text-text-muted">Background Effect</label>
-              {!canUsePremiumThemes && (
+              {!isProUser &&
+                BACKGROUND_EFFECT_OPTIONS.some(
+                  (fx) => fx.value !== 'none' && isBackgroundEffectPro(featureGates, fx.value)
+                ) && (
                 <span className="text-[10px] bg-amber-400/15 text-amber-300 border border-amber-400/30 px-2 py-0.5 rounded-full font-semibold inline-flex items-center gap-1">
                   <Lock className="w-3 h-3" />
                   TRY PRO
@@ -650,6 +1011,7 @@ export default function ThemePage() {
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               {BACKGROUND_EFFECT_OPTIONS.map((fx) => {
                 const isSelected = theme.backgroundEffect === fx.value;
+                const fxLocked = !isProUser && isBackgroundEffectPro(featureGates, fx.value);
                 return (
                   <button
                     key={fx.value}
@@ -663,7 +1025,7 @@ export default function ThemePage() {
                   >
                     <div className="flex items-center justify-between gap-1.5">
                       <span className="text-xs font-semibold truncate">{fx.label}</span>
-                      {fx.value !== 'none' && !canUsePremiumThemes && (
+                      {fxLocked && (
                         <Lock className="w-3 h-3 text-amber-400 shrink-0" />
                       )}
                     </div>
@@ -674,6 +1036,8 @@ export default function ThemePage() {
             </div>
           </div>
         </div>
+          </>
+        )}
       </div>
 
       {/* Right: Sticky Mobile Live Preview */}

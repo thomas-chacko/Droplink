@@ -223,10 +223,22 @@ UsersSchema.virtual("isPremium").get(function () {
 UsersSchema.index({ createdAt: -1 });
 
 if (process.env.NODE_ENV !== 'production' && mongoose.models.User) {
+    const existingSchema = mongoose.models.User.schema;
     const bgStyleEnum = (
-        mongoose.models.User.schema.path('theme.bgStyle') as { options?: { enum?: string[] } } | undefined
+        existingSchema.path('theme.bgStyle') as { options?: { enum?: string[] } } | undefined
     )?.options?.enum;
-    if (!bgStyleEnum?.includes('image')) {
+    const buttonStyleEnum = (
+        existingSchema.path('theme.buttonStyle') as { options?: { enum?: string[] } } | undefined
+    )?.options?.enum;
+    const bgEffectEnum = (
+        existingSchema.path('theme.backgroundEffect') as { options?: { enum?: string[] } } | undefined
+    )?.options?.enum;
+
+    const missingBgStyle = !bgStyleEnum?.includes('image');
+    const missingButtonStyle = BUTTON_STYLE_KEYS.some((k) => !buttonStyleEnum?.includes(k));
+    const missingBgEffect = BACKGROUND_EFFECT_KEYS.some((k) => !bgEffectEnum?.includes(k));
+
+    if (missingBgStyle || missingButtonStyle || missingBgEffect) {
         mongoose.deleteModel('User');
     }
 }

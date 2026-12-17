@@ -23,7 +23,7 @@ export const GRADIENT_PRESETS: GradientPreset[] = [
     {
         name: "Emerald Forest",
         value: "linear-gradient(135deg, #065f46 0%, #0f766e 50%, #0e7490 100%)",
-        isPremium: true,
+        isPremium: false,
     },
     {
         name: "Rose Velvet",

@@ -5,6 +5,7 @@ import { ArrowRight, Home, Link2 } from 'lucide-react';
 import PublicProfileClient, { PublicLinkData, PublicUserData } from '@/components/PublicProfileClient';
 import { isBlocked } from '@/lib/auth/guards';
 import { downgradeIfExpired, getEffectivePlanKey, getLimits } from '@/lib/entitlements';
+import { getFeatureGates, isBackgroundEffectPro, isButtonStylePro } from '@/lib/feature-gates';
 import { isFreeGradientPreset } from '@/lib/theme-presets';
 import connectDB from '@/server/db/connection';
 import LinkModel from '@/server/models/Link';
@@ -27,40 +28,41 @@ const getPublicProfile = cache(async (username: string) => {
   }
 
   await downgradeIfExpired(user);
-  const [limits, effectivePlan] = await Promise.all([
+  const [limits, effectivePlan, featureGates] = await Promise.all([
     getLimits(user),
     Promise.resolve(getEffectivePlanKey(user)),
+    getFeatureGates(),
   ]);
 
+  const isProUser = effectivePlan !== 'free';
   const rawTheme = user.theme;
   let publicTheme = rawTheme;
-  if (!limits.premiumThemes && rawTheme) {
-    if (rawTheme.bgStyle === 'image') {
-      publicTheme = {
-        ...rawTheme,
-        bgStyle: 'gradient',
-        gradient: '',
-        backgroundImage: undefined,
-        backgroundOverlay: undefined,
-        backgroundBlur: undefined,
-        backgroundEffect: 'none',
-      };
-    } else if (
-      rawTheme.bgStyle === 'gradient' &&
-      rawTheme.gradient &&
-      !isFreeGradientPreset(rawTheme.gradient)
+  if (!isProUser && rawTheme) {
+    const nextTheme = { ...rawTheme };
+    if (
+      nextTheme.bgStyle === 'image' &&
+      featureGates.features.customBackgroundImage === 'pro'
     ) {
-      publicTheme = {
-        ...rawTheme,
-        gradient: '',
-        backgroundEffect: 'none',
-      };
-    } else if (rawTheme.backgroundEffect && rawTheme.backgroundEffect !== 'none') {
-      publicTheme = {
-        ...rawTheme,
-        backgroundEffect: 'none',
-      };
+      nextTheme.bgStyle = 'gradient';
+      nextTheme.gradient = '';
+      nextTheme.backgroundImage = undefined;
+      nextTheme.backgroundOverlay = undefined;
+      nextTheme.backgroundBlur = undefined;
+    } else if (
+      nextTheme.bgStyle === 'gradient' &&
+      nextTheme.gradient &&
+      !isFreeGradientPreset(nextTheme.gradient) &&
+      featureGates.features.customGradients === 'pro'
+    ) {
+      nextTheme.gradient = '';
     }
+    if (isBackgroundEffectPro(featureGates, nextTheme.backgroundEffect)) {
+      nextTheme.backgroundEffect = 'none';
+    }
+    if (isButtonStylePro(featureGates, nextTheme.buttonStyle)) {
+      nextTheme.buttonStyle = 'rounded';
+    }
+    publicTheme = nextTheme;
   }
 
   const now = new Date();

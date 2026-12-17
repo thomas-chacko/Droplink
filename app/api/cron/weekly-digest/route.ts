@@ -5,6 +5,7 @@ import { sendEmail } from "@/lib/email";
 import { downgradeIfExpired, getEffectivePlanKey } from "@/lib/entitlements";
 import { env } from "@/lib/env";
 import { handleError, unauthorized } from "@/lib/errors";
+import { getFeatureGates } from "@/lib/feature-gates";
 import { ok } from "@/lib/response";
 import connectDB from "@/server/db/connection";
 import ClickEventModel from "@/server/models/ClickEvent";
@@ -52,8 +53,11 @@ export async function GET(request: NextRequest) {
         const sevenDaysAgo = new Date(now.getTime() - 7 * 86400_000);
         const fourteenDaysAgo = new Date(now.getTime() - 14 * 86400_000);
 
+        const featureGates = await getFeatureGates();
+        const digestIsFree = featureGates.features.weeklyDigest === "free";
+
         const candidates = await UserModel.find({
-            plan: { $ne: "free" },
+            ...(digestIsFree ? {} : { plan: { $ne: "free" } }),
             emailVerified: true,
             status: "active",
             deletedAt: { $exists: false },
@@ -65,7 +69,7 @@ export async function GET(request: NextRequest) {
 
         for (const user of candidates) {
             await downgradeIfExpired(user);
-            if (getEffectivePlanKey(user) === "free") {
+            if (!digestIsFree && getEffectivePlanKey(user) === "free") {
                 skippedCount++;
                 continue;
             }

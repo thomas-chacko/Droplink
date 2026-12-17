@@ -3,6 +3,7 @@ import { Types } from "mongoose";
 import { resolveAnalyticsRange } from "@/lib/analytics";
 import { requireAuth, requirePlan } from "@/lib/auth/guards";
 import { handleError, unauthorized } from "@/lib/errors";
+import { getFeatureGates } from "@/lib/feature-gates";
 import connectDB from "@/server/db/connection";
 import ClickEventModel from "@/server/models/ClickEvent";
 import UserModel from "@/server/models/User";
@@ -11,7 +12,10 @@ import ViewEventModel from "@/server/models/ViewEvent";
 export async function GET(request: NextRequest) {
     try {
         const auth = await requireAuth(request);
-        await requirePlan(auth, "pro");
+        const featureGates = await getFeatureGates();
+        if (featureGates.features.csvExport === "pro") {
+            await requirePlan(auth, "pro");
+        }
         await connectDB();
 
         const user = await UserModel.findById(auth.userId).select("plan planExpiresAt trialEndsAt limitOverrides");

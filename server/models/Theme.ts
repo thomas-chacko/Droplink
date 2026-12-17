@@ -1,12 +1,13 @@
 import { Schema } from "mongoose";
+import { BUTTON_STYLE_KEYS } from "@/lib/theme-presets";
 import { defineModel } from "@/server/models/helpers";
 
 // Admin-managed template library (not the per-user `User.theme`).
 const ThemeConfigSchema = new Schema({
     bgColor: { type: String },
     textColor: { type: String },
-    bgStyle: { type: String, enum: ["light", "dark", "gradient"], default: "light" },
-    buttonStyle: { type: String, enum: ["rounded", "square", "outline"], default: "rounded" },
+    bgStyle: { type: String, enum: ["light", "dark", "gradient", "image"], default: "light" },
+    buttonStyle: { type: String, enum: [...BUTTON_STYLE_KEYS], default: "rounded" },
     fontFamily: { type: String },
     backgroundImage: { type: String },
     gradient: { type: String },

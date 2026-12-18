@@ -85,6 +85,16 @@ LinksSchema.index({ userId: 1, isActive: 1 });
 
 LinksSchema.index({ isFlagged: 1, createdAt: -1 });
 
+if (process.env.NODE_ENV !== "production" && mongoose.models.Link) {
+    const typeEnum = (
+        mongoose.models.Link.schema.path("type") as { options?: { enum?: readonly string[] } } | undefined
+    )?.options?.enum;
+    const missingType = LINK_TYPES.some((t) => !typeEnum?.includes(t));
+    if (missingType) {
+        mongoose.deleteModel("Link");
+    }
+}
+
 const LinkModel =
     mongoose.models.Link ||
     mongoose.model<Link>("Link", LinksSchema);

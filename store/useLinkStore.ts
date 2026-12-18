@@ -1,6 +1,6 @@
 import { create } from "zustand";
+import { extractApiErrorMessage } from "@/lib/api-error";
 import { CreateLinkInput, LinkItem, linkServices } from "@/services/linkServices";
-import type { ApiErrorLike } from "@/types/api-error";
 import { useToastStore } from "./useToastStore";
 
 interface LinkState {
@@ -17,8 +17,7 @@ interface LinkState {
 }
 
 function getErrorMessage(err: unknown, fallback: string): string {
-    const apiErr = err as ApiErrorLike;
-    return apiErr.response?.data?.message || fallback;
+    return extractApiErrorMessage(err, fallback);
 }
 
 export const useLinkStore = create<LinkState>((set, get) => ({

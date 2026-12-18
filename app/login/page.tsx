@@ -6,7 +6,7 @@ import { Mail, Lock, AlertCircle, Loader2 } from 'lucide-react';
 import { FormEvent, Suspense, useState } from 'react';
 import Image from 'next/image';
 import { authServices } from '@/services/authServices';
-import type { ApiErrorLike } from '@/types/api-error';
+import { extractApiErrorMessage } from '@/lib/api-error';
 
 const OAUTH_ERRORS: Record<string, string> = {
   google_not_configured: 'Google sign-in is not configured on this server.',
@@ -43,9 +43,7 @@ function LoginForm() {
         setIsLoading(false);
       }
     } catch (err) {
-      const apiError = err as ApiErrorLike;
-      const errorMessage = apiError.response?.data?.message || apiError.message || 'An unexpected error occurred. Please try again.';
-      setError(errorMessage);
+      setError(extractApiErrorMessage(err, 'An unexpected error occurred. Please try again.'));
       setIsLoading(false);
     }
   };

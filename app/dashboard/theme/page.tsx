@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { BookmarkPlus, Check, Crown, ImageIcon, Loader2, Lock, Palette, RotateCcw, Sparkles, Trash2, Type, Upload, X } from 'lucide-react';
 import axiosInstance from '@/axios/config';
 import { StudioWithPreviewSkeleton } from '@/components/ui/Skeleton';
+import { extractApiErrorMessage, extractErrorFromPayload } from '@/lib/api-error';
 import {
   BACKGROUND_EFFECT_OPTIONS,
   BUTTON_STYLE_OPTIONS,
@@ -28,7 +29,6 @@ import ProfileEffectOverlay from '@/components/ProfileEffectOverlay';
 import { userServices } from '@/services/userServices';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
-import type { ApiErrorLike } from '@/types/api-error';
 
 type ThemeState = {
   bgColor: string;
@@ -221,7 +221,7 @@ export default function ThemePage() {
       });
       const data = await response.json();
       if (!response.ok || !data?.success) {
-        throw new Error(data?.message || 'Upload failed');
+        throw new Error(extractErrorFromPayload(data, 'Upload failed'));
       }
       const url = data?.data?.secure_url || data?.data?.url;
       if (url) {
@@ -231,8 +231,7 @@ export default function ThemePage() {
         addToast('Upload succeeded but no image URL was returned', 'error');
       }
     } catch (err) {
-      const apiErr = err as ApiErrorLike & Error;
-      addToast(apiErr.response?.data?.message || apiErr.message || 'Failed to upload image', 'error');
+      addToast(extractApiErrorMessage(err, 'Failed to upload image'), 'error');
     } finally {
       setUploadingBg(false);
       if (bgInputRef.current) bgInputRef.current.value = '';
@@ -272,8 +271,7 @@ export default function ThemePage() {
         addToast('Theme saved successfully', 'success');
       }
     } catch (err) {
-      const apiErr = err as ApiErrorLike;
-      addToast(apiErr.response?.data?.message || 'Failed to save theme', 'error');
+      addToast(extractApiErrorMessage(err, 'Failed to save theme'), 'error');
     } finally {
       setSaving(false);
     }
@@ -362,8 +360,7 @@ export default function ThemePage() {
         addToast(`Applied & saved "${tpl.name}"`, 'success');
       }
     } catch (err) {
-      const apiErr = err as ApiErrorLike;
-      addToast(apiErr.response?.data?.message || 'Failed to apply template', 'error');
+      addToast(extractApiErrorMessage(err, 'Failed to apply template'), 'error');
     } finally {
       setSaving(false);
     }
@@ -388,8 +385,7 @@ export default function ThemePage() {
         addToast(`Saved template "${trimmed}"`, 'success');
       }
     } catch (err) {
-      const apiErr = err as ApiErrorLike;
-      addToast(apiErr.response?.data?.message || 'Failed to save template', 'error');
+      addToast(extractApiErrorMessage(err, 'Failed to save template'), 'error');
     } finally {
       setSavingTemplate(false);
     }
@@ -404,8 +400,7 @@ export default function ThemePage() {
         addToast('Template deleted', 'success');
       }
     } catch (err) {
-      const apiErr = err as ApiErrorLike;
-      addToast(apiErr.response?.data?.message || 'Failed to delete template', 'error');
+      addToast(extractApiErrorMessage(err, 'Failed to delete template'), 'error');
     } finally {
       setDeletingTemplateId(null);
     }

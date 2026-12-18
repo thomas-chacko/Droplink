@@ -6,7 +6,7 @@ import { Mail, Lock, User, AlertCircle, Loader2, CheckCircle } from 'lucide-reac
 import { FormEvent, useState } from 'react';
 import Image from 'next/image';
 import { authServices } from '@/services/authServices';
-import type { ApiErrorLike } from '@/types/api-error';
+import { extractApiErrorMessage } from '@/lib/api-error';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -79,10 +79,7 @@ export default function SignupPage() {
         setIsLoading(false);
       }
     } catch (err) {
-      // Handle axios error response
-      const apiError = err as ApiErrorLike;
-      const errorMessage = apiError.response?.data?.message || apiError.message || 'An unexpected error occurred. Please try again.';
-      setError(errorMessage);
+      setError(extractApiErrorMessage(err, 'An unexpected error occurred. Please try again.'));
       setIsLoading(false);
     }
   };

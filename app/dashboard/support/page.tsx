@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import { MessageSquare, Plus, Send } from 'lucide-react';
 import axiosInstance from '@/axios/config';
+import { extractApiErrorMessage } from '@/lib/api-error';
 import { useToastStore } from '@/store/useToastStore';
-import type { ApiErrorLike } from '@/types/api-error';
 
 interface TicketReply {
   _id: string;
@@ -55,8 +55,7 @@ export default function SupportPage() {
         loadTickets();
       }
     } catch (err) {
-      const apiErr = err as ApiErrorLike;
-      addToast(apiErr.response?.data?.message || 'Failed to create ticket', 'error');
+      addToast(extractApiErrorMessage(err, 'Failed to create ticket'), 'error');
     } finally {
       setSubmitting(false);
     }

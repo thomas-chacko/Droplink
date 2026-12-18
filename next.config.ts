@@ -60,6 +60,7 @@ const nextConfig: NextConfig = {
               "img-src 'self' https://res.cloudinary.com https://lh3.googleusercontent.com https://api.dicebear.com data: blob:",
               "media-src 'self' data: blob:",
               "connect-src 'self' https://vitals.vercel-insights.com https://va.vercel-scripts.com",
+              "frame-src 'self' https://www.youtube-nocookie.com https://open.spotify.com",
               "frame-ancestors 'self'",
             ].join('; '),
           },

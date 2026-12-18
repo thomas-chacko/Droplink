@@ -194,6 +194,54 @@ const initialForm = {
 
 type LinkFormState = typeof initialForm;
 
+const LINK_TYPE_LABELS: Record<LinkType, string> = {
+  link: 'Standard Link',
+  header: 'Section Header',
+  social: 'Social Link',
+  email: 'Email',
+  phone: 'Phone',
+  youtube: 'YouTube Embed',
+  spotify: 'Spotify Embed',
+  whatsapp: 'WhatsApp Chat',
+  upi: 'UPI Pay Me',
+};
+
+function getTitlePlaceholder(type: LinkType): string {
+  switch (type) {
+    case 'header':
+      return 'e.g. Socials';
+    case 'youtube':
+      return 'e.g. Watch My Latest Video';
+    case 'spotify':
+      return 'e.g. My Top Track / Playlist';
+    case 'whatsapp':
+      return 'e.g. Chat on WhatsApp';
+    case 'upi':
+      return 'e.g. Support / Pay via UPI';
+    default:
+      return 'e.g. My Portfolio';
+  }
+}
+
+function getDestinationMeta(type: LinkType): { label: string; placeholder: string } {
+  switch (type) {
+    case 'email':
+      return { label: 'Email Address', placeholder: 'you@example.com' };
+    case 'phone':
+      return { label: 'Phone Number', placeholder: '+91 98765 43210' };
+    case 'youtube':
+      return { label: 'YouTube Video / Shorts URL', placeholder: 'https://www.youtube.com/watch?v=...' };
+    case 'spotify':
+      return { label: 'Spotify Track / Playlist URL', placeholder: 'https://open.spotify.com/track/...' };
+    case 'whatsapp':
+      return { label: 'WhatsApp Number or wa.me URL', placeholder: '+91 98765 43210 or https://wa.me/...' };
+    case 'upi':
+      return { label: 'UPI ID (or upi://pay link)', placeholder: 'yourname@okaxis' };
+    default:
+      return { label: 'Destination URL', placeholder: 'https://...' };
+  }
+}
+
 function LinkFormFields({
   form,
   onChange,
@@ -201,6 +249,20 @@ function LinkFormFields({
   form: LinkFormState;
   onChange: (next: LinkFormState) => void;
 }) {
+  const destMeta = getDestinationMeta(form.type);
+  const descLabel =
+    form.type === 'whatsapp'
+      ? 'Pre-filled Chat Message (optional)'
+      : form.type === 'upi'
+        ? 'Payment Note (optional)'
+        : 'Description (optional)';
+  const descPlaceholder =
+    form.type === 'whatsapp'
+      ? 'Hi! I saw your Droplink page...'
+      : form.type === 'upi'
+        ? 'Coffee / Freelance tip'
+        : 'Short subtitle under the link';
+
   return (
     <>
       <div className="grid md:grid-cols-3 gap-4 mb-4">
@@ -213,19 +275,21 @@ function LinkFormFields({
           >
             {LINK_TYPES.map((t) => (
               <option key={t} value={t} className="bg-slate-900">
-                {t.charAt(0).toUpperCase() + t.slice(1)}
+                {LINK_TYPE_LABELS[t]}
               </option>
             ))}
           </select>
         </div>
 
         <div className="space-y-2">
-          <label className="text-xs font-medium text-text-muted ml-1">Title</label>
+          <label className="text-xs font-medium text-text-muted ml-1">
+            {form.type === 'upi' ? 'Payee / Card Title' : 'Title'}
+          </label>
           <div className="relative group">
             <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
             <input
               type="text"
-              placeholder={form.type === 'header' ? 'e.g. Socials' : 'e.g. My Portfolio'}
+              placeholder={getTitlePlaceholder(form.type)}
               value={form.title}
               onChange={(e) => onChange({ ...form, title: e.target.value })}
               className="w-full pl-10 pr-4 py-3 bg-bg-primary/50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600"
@@ -235,20 +299,12 @@ function LinkFormFields({
 
         {form.type !== 'header' && (
           <div className="space-y-2">
-            <label className="text-xs font-medium text-text-muted ml-1">
-              {form.type === 'email' ? 'Email' : form.type === 'phone' ? 'Phone' : 'Destination URL'}
-            </label>
+            <label className="text-xs font-medium text-text-muted ml-1">{destMeta.label}</label>
             <div className="relative group">
               <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
               <input
                 type="text"
-                placeholder={
-                  form.type === 'email'
-                    ? 'you@example.com'
-                    : form.type === 'phone'
-                      ? '+1 555 123 4567'
-                      : 'https://...'
-                }
+                placeholder={destMeta.placeholder}
                 value={form.url}
                 onChange={(e) => onChange({ ...form, url: e.target.value })}
                 className="w-full pl-10 pr-4 py-3 bg-bg-primary/50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600"
@@ -260,10 +316,10 @@ function LinkFormFields({
 
       <div className="grid md:grid-cols-2 gap-4 mb-4">
         <div className="space-y-2">
-          <label className="text-xs font-medium text-text-muted ml-1">Description (optional)</label>
+          <label className="text-xs font-medium text-text-muted ml-1">{descLabel}</label>
           <input
             type="text"
-            placeholder="Short subtitle under the link"
+            placeholder={descPlaceholder}
             value={form.description}
             onChange={(e) => onChange({ ...form, description: e.target.value })}
             className="w-full px-4 py-2.5 bg-bg-primary/50 border border-border-subtle rounded-xl focus:ring-2 focus:ring-blue-500/50 outline-none text-white placeholder-slate-600 text-sm"

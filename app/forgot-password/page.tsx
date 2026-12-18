@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { FormEvent, useState } from 'react';
 import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, Mail } from 'lucide-react';
 import { authServices } from '@/services/authServices';
-import type { ApiErrorLike } from '@/types/api-error';
+import { extractApiErrorMessage } from '@/lib/api-error';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -23,8 +23,7 @@ export default function ForgotPasswordPage() {
         res.message || 'If an account with that email exists, a password reset link has been sent.'
       );
     } catch (err) {
-      const apiError = err as ApiErrorLike;
-      setError(apiError.response?.data?.message || 'Unable to process request. Please try again.');
+      setError(extractApiErrorMessage(err, 'Unable to process request. Please try again.'));
     } finally {
       setIsLoading(false);
     }

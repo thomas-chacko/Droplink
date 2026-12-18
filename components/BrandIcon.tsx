@@ -1,11 +1,12 @@
 import React from 'react';
-import { Globe, Mail, Phone } from 'lucide-react';
+import { Globe, IndianRupee, Mail, Phone } from 'lucide-react';
 
 export type BrandKey =
   | 'instagram'
   | 'youtube'
   | 'whatsapp'
   | 'spotify'
+  | 'upi'
   | 'github'
   | 'x'
   | 'linkedin'
@@ -77,6 +78,10 @@ export function detectBrand(url?: string, type?: string, iconKey?: string, title
   if (label.includes('twitch')) return { key: 'twitch', label: 'Twitch' };
   if (label === 'x' || label.includes('twitter')) return { key: 'x', label: 'X' };
 
+  if (type === 'youtube') return { key: 'youtube', label: 'YouTube' };
+  if (type === 'spotify') return { key: 'spotify', label: 'Spotify' };
+  if (type === 'whatsapp') return { key: 'whatsapp', label: 'WhatsApp' };
+  if (type === 'upi' || raw.startsWith('upi://')) return { key: 'upi', label: 'UPI' };
   if (type === 'email' || iconKey === 'email') return { key: 'email', label: 'Email' };
   if (type === 'phone' || iconKey === 'phone' || raw.startsWith('tel:')) return { key: 'phone', label: 'Phone' };
 
@@ -100,6 +105,7 @@ export default function BrandIcon({
 
   if (key === 'email') return <Mail className={className} aria-hidden="true" />;
   if (key === 'phone') return <Phone className={className} aria-hidden="true" />;
+  if (key === 'upi') return <IndianRupee className={className} aria-hidden="true" />;
 
   switch (key) {
     case 'instagram':

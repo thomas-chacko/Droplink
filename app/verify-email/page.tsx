@@ -7,7 +7,7 @@ import { AlertCircle, CheckCircle2, Loader2, MailCheck, RefreshCw } from 'lucide
 import RequireAuth from '@/components/RequireAuth';
 import { authServices } from '@/services/authServices';
 import { useAuthStore } from '@/store/useAuthStore';
-import type { ApiErrorLike } from '@/types/api-error';
+import { extractApiErrorMessage } from '@/lib/api-error';
 
 export default function VerifyEmailPage() {
   const router = useRouter();
@@ -45,8 +45,7 @@ export default function VerifyEmailPage() {
         setError(res.message || 'Verification failed');
       }
     } catch (err) {
-      const apiError = err as ApiErrorLike;
-      setError(apiError.response?.data?.message || 'Verification failed. Please try again.');
+      setError(extractApiErrorMessage(err, 'Verification failed. Please try again.'));
     } finally {
       setIsLoading(false);
     }
@@ -61,8 +60,7 @@ export default function VerifyEmailPage() {
       const res = await authServices.resendVerification();
       setMessage(res.message || 'A new verification code has been sent.');
     } catch (err) {
-      const apiError = err as ApiErrorLike;
-      setError(apiError.response?.data?.message || 'Could not resend verification code.');
+      setError(extractApiErrorMessage(err, 'Could not resend verification code.'));
     } finally {
       setIsResending(false);
     }

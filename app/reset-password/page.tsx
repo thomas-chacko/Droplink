@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { FormEvent, Suspense, useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2, Lock } from 'lucide-react';
 import { authServices } from '@/services/authServices';
-import type { ApiErrorLike } from '@/types/api-error';
+import { extractApiErrorMessage } from '@/lib/api-error';
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -43,8 +43,7 @@ function ResetPasswordForm() {
       setSuccessMessage(res.message || 'Password reset successfully.');
       setTimeout(() => router.push('/login'), 1500);
     } catch (err) {
-      const apiError = err as ApiErrorLike;
-      setError(apiError.response?.data?.message || 'Reset link is invalid or has expired.');
+      setError(extractApiErrorMessage(err, 'Reset link is invalid or has expired.'));
     } finally {
       setIsLoading(false);
     }

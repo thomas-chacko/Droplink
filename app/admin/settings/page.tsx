@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import axiosInstance from '@/axios/config';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
-import type { ApiErrorLike } from '@/types/api-error';
+import { extractApiErrorMessage } from '@/lib/api-error';
 
 interface AdminUser {
   _id: string;
@@ -75,8 +75,7 @@ export default function AdminSettingsPage() {
       });
       addToast('Platform settings saved', 'success');
     } catch (err) {
-      const apiErr = err as ApiErrorLike;
-      addToast(apiErr.response?.data?.message || 'Failed to save settings', 'error');
+      addToast(extractApiErrorMessage(err, 'Failed to save settings'), 'error');
     } finally {
       setSaving(false);
     }
@@ -93,8 +92,7 @@ export default function AdminSettingsPage() {
       const list = await axiosInstance.get('/api/admin/admins');
       if (list.data?.success) setAdmins(list.data.data);
     } catch (err) {
-      const apiErr = err as ApiErrorLike;
-      addToast(apiErr.response?.data?.message || 'Failed to update role', 'error');
+      addToast(extractApiErrorMessage(err, 'Failed to update role'), 'error');
     }
   };
 

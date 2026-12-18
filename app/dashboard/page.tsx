@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { extractApiErrorMessage } from '@/lib/api-error';
 import {
   Area,
   AreaChart,
@@ -33,7 +34,6 @@ import { LIVE_URL } from '@/constants/constant';
 import { formatDateDDMMYYYY } from '@/lib/date';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
-import type { ApiErrorLike } from '@/types/api-error';
 
 interface ActivityItem {
   id: string;
@@ -143,8 +143,7 @@ export default function DashboardPage() {
         addToast(data?.message || 'Could not start free trial', 'error');
       }
     } catch (err) {
-      const apiErr = err as ApiErrorLike;
-      addToast(apiErr.response?.data?.message || 'Failed to start free trial', 'error');
+      addToast(extractApiErrorMessage(err, 'Failed to start free trial'), 'error');
     } finally {
       setTrialModalOpen(false);
       setStartingTrial(false);

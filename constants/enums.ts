@@ -3,7 +3,17 @@
 export const USER_ROLES = ["user", "admin", "superadmin"] as const;
 export const USER_STATUSES = ["active", "suspended", "banned", "pending"] as const;
 export const PLAN_KEYS = ["free", "pro", "business"] as const;
-export const LINK_TYPES = ["link", "header", "social", "email", "phone"] as const;
+export const LINK_TYPES = [
+    "link",
+    "header",
+    "social",
+    "email",
+    "phone",
+    "youtube",
+    "spotify",
+    "whatsapp",
+    "upi",
+] as const;
 
 export const PAYMENT_PROVIDERS = ["razorpay", "stripe", "manual"] as const; // manual = admin grant
 export const BILLING_INTERVALS = ["month", "year"] as const;

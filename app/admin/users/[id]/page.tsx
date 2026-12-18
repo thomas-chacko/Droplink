@@ -8,7 +8,7 @@ import axiosInstance from '@/axios/config';
 import { PLAN_KEYS, USER_ROLES, type PlanKey, type UserRole } from '@/constants/enums';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
-import type { ApiErrorLike } from '@/types/api-error';
+import { extractApiErrorMessage } from '@/lib/api-error';
 
 interface UserDetail {
   _id: string;
@@ -68,8 +68,7 @@ export default function AdminUserDetailPage() {
       addToast(successMsg, 'success');
       await loadDetail();
     } catch (err) {
-      const apiErr = err as ApiErrorLike;
-      addToast(apiErr.response?.data?.message || 'Action failed', 'error');
+      addToast(extractApiErrorMessage(err, 'Action failed'), 'error');
     }
   };
 

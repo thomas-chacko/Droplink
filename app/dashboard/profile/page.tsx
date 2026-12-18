@@ -21,10 +21,10 @@ import {
   User,
 } from 'lucide-react';
 import { LIVE_URL } from '@/constants/constant';
+import { extractApiErrorMessage } from '@/lib/api-error';
 import { userServices } from '@/services/userServices';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
-import type { ApiErrorLike } from '@/types/api-error';
 
 type TabKey = 'identity' | 'seo';
 
@@ -106,8 +106,7 @@ export default function ProfilePage() {
       })
       .catch((err) => {
         if (!active) return;
-        const apiErr = err as ApiErrorLike;
-        addToast(apiErr.response?.data?.message || 'Failed to load profile', 'error');
+        addToast(extractApiErrorMessage(err, 'Failed to load profile'), 'error');
       })
       .finally(() => {
         if (active) setFetching(false);
@@ -199,8 +198,7 @@ export default function ProfilePage() {
         addToast('Profile saved', 'success');
       }
     } catch (err) {
-      const apiErr = err as ApiErrorLike;
-      addToast(apiErr.response?.data?.message || 'Failed to save profile', 'error');
+      addToast(extractApiErrorMessage(err, 'Failed to save profile'), 'error');
     } finally {
       setSaving(false);
     }

@@ -1,5 +1,11 @@
 import { z } from "zod";
 import { LINK_TYPES } from "@/constants/enums";
+import {
+    getSpotifyEmbedUrl,
+    getYouTubeEmbedUrl,
+    isValidUpiInput,
+    isValidWhatsAppInput,
+} from "@/lib/rich-cards";
 import { objectIdSchema } from "@/lib/validators/common";
 
 export function isSafeHttpUrl(value: string): boolean {
@@ -20,7 +26,38 @@ function isValidLinkDestination(type: string, value: string): boolean {
         const phone = value.startsWith("tel:") ? value.slice(4) : value;
         return /^[+\d\s().-]{5,25}$/.test(phone);
     }
+    if (type === "youtube") {
+        return isSafeHttpUrl(value) && Boolean(getYouTubeEmbedUrl(value));
+    }
+    if (type === "spotify") {
+        return isSafeHttpUrl(value) && Boolean(getSpotifyEmbedUrl(value));
+    }
+    if (type === "whatsapp") {
+        return isValidWhatsAppInput(value);
+    }
+    if (type === "upi") {
+        return isValidUpiInput(value);
+    }
     return isSafeHttpUrl(value);
+}
+
+function getDestinationErrorMessage(type: string): string {
+    switch (type) {
+        case "email":
+            return "Please enter a valid email address";
+        case "phone":
+            return "Please enter a valid phone number";
+        case "youtube":
+            return "Please enter a valid YouTube video or Shorts URL";
+        case "spotify":
+            return "Please enter a valid open.spotify.com URL (track, album, playlist, or episode)";
+        case "whatsapp":
+            return "Please enter a WhatsApp phone number (with country code) or wa.me URL";
+        case "upi":
+            return "Please enter a valid UPI ID (e.g. name@okaxis) or upi://pay link";
+        default:
+            return "URL must start with http:// or https://";
+    }
 }
 
 const optionalDate = z.preprocess(
@@ -56,12 +93,7 @@ export const createLinkSchema = baseLinkSchema.superRefine((data, ctx) => {
             ctx.addIssue({
                 code: "custom",
                 path: ["url"],
-                message:
-                    type === "email"
-                        ? "Please enter a valid email address"
-                        : type === "phone"
-                          ? "Please enter a valid phone number"
-                          : "URL must start with http:// or https://",
+                message: getDestinationErrorMessage(type),
             });
         }
     }
@@ -82,12 +114,7 @@ export const updateLinkSchema = baseLinkSchema.partial().superRefine((data, ctx)
             ctx.addIssue({
                 code: "custom",
                 path: ["url"],
-                message:
-                    type === "email"
-                        ? "Please enter a valid email address"
-                        : type === "phone"
-                          ? "Please enter a valid phone number"
-                          : "URL must start with http:// or https://",
+                message: getDestinationErrorMessage(type),
             });
         }
     }

@@ -10,11 +10,19 @@ import {
   Download,
   MapPin,
   Flag,
+  Copy,
+  IndianRupee,
 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import BrandIcon from '@/components/BrandIcon';
 import ProfileEffectOverlay from '@/components/ProfileEffectOverlay';
+import {
+  buildUpiDeepLink,
+  extractUpiId,
+  getSpotifyEmbedUrl,
+  getYouTubeEmbedUrl,
+} from '@/lib/rich-cards';
 import {
   getButtonClasses,
   getGoogleFontHref,
@@ -60,6 +68,106 @@ export interface PublicLinkData {
   icon?: string;
   type: LinkType;
   thumbnail?: string;
+}
+
+function UpiPayCard({
+  link,
+  buttonClasses,
+  subtextClass,
+}: {
+  link: PublicLinkData;
+  buttonClasses: string;
+  subtextClass: string;
+}) {
+  const [copiedId, setCopiedId] = useState(false);
+  const [showQr, setShowQr] = useState(false);
+  const [upiQrUrl, setUpiQrUrl] = useState<string | null>(null);
+
+  const upiId = extractUpiId(link.url) || link.url || '';
+  const deepLink = buildUpiDeepLink(link.url, link.title, link.description);
+
+  const handleCopyUpi = async () => {
+    if (!upiId || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    await navigator.clipboard.writeText(upiId);
+    setCopiedId(true);
+    setTimeout(() => setCopiedId(false), 1800);
+  };
+
+  const handleToggleQr = async () => {
+    const next = !showQr;
+    setShowQr(next);
+    if (next && !upiQrUrl && deepLink) {
+      try {
+        const dataUrl = await QRCode.toDataURL(deepLink, {
+          width: 220,
+          margin: 2,
+          color: { dark: '#0f172a', light: '#ffffff' },
+        });
+        setUpiQrUrl(dataUrl);
+      } catch {
+        setUpiQrUrl(null);
+      }
+    }
+  };
+
+  return (
+    <div className={`p-4 ${buttonClasses} transition-all duration-200 space-y-3`}>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shrink-0">
+            <IndianRupee className="w-4 h-4" />
+          </div>
+          <div className="min-w-0 text-left">
+            <p className="truncate font-semibold">{link.title}</p>
+            <p className={`text-xs truncate ${subtextClass}`}>
+              {upiId}
+              {link.description ? ` · ${link.description}` : ''}
+            </p>
+          </div>
+        </div>
+        <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 shrink-0">
+          UPI
+        </span>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <a
+          href={`/r/${link._id}`}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors"
+        >
+          <IndianRupee className="w-3.5 h-3.5" />
+          Pay via UPI
+        </a>
+        <button
+          type="button"
+          onClick={handleCopyUpi}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-medium transition-colors"
+        >
+          {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+          {copiedId ? 'Copied ID' : 'Copy UPI ID'}
+        </button>
+        {deepLink && (
+          <button
+            type="button"
+            onClick={handleToggleQr}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-medium transition-colors"
+          >
+            <QrCode className="w-3.5 h-3.5" />
+            {showQr ? 'Hide QR' : 'Scan QR'}
+          </button>
+        )}
+      </div>
+
+      {showQr && upiQrUrl && (
+        <div className="pt-2 flex flex-col items-center gap-2 border-t border-white/10">
+          <div className="bg-white p-2.5 rounded-xl">
+            <img src={upiQrUrl} alt={`UPI QR for ${upiId}`} className="w-40 h-40" />
+          </div>
+          <p className={`text-[11px] ${subtextClass}`}>Scan with GPay, PhonePe, Paytm, or any UPI app</p>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function PublicProfileClient({
@@ -111,6 +219,8 @@ export default function PublicProfileClient({
   const subtextClass = bgStyle === 'light' ? 'text-slate-600' : 'text-blue-200';
 
   const buttonClasses = getButtonClasses(buttonStyle, bgStyle);
+  // Multi-line embeds and UPI cards need card-friendly corners instead of pill (`rounded-full`) clipping.
+  const richCardClasses = buttonClasses.replace(/\brounded-full\b/g, 'rounded-2xl');
   const googleFontHref = getGoogleFontHref(fontFamily);
 
   useEffect(() => {
@@ -272,6 +382,125 @@ export default function PublicProfileClient({
                   >
                     {link.title}
                   </h2>
+                );
+              }
+
+              if (link.type === 'youtube') {
+                const embedUrl = getYouTubeEmbedUrl(link.url);
+                if (embedUrl) {
+                  return (
+                    <div key={link._id} className={`p-3 sm:p-4 ${richCardClasses} space-y-3`}>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <BrandIcon type="youtube" url={link.url} className="w-5 h-5 text-red-400 shrink-0" />
+                          <div className="min-w-0 text-left">
+                            <p className="truncate font-semibold text-sm">{link.title}</p>
+                            {link.description && (
+                              <p className={`text-xs truncate ${subtextClass}`}>{link.description}</p>
+                            )}
+                          </div>
+                        </div>
+                        <a
+                          href={`/r/${link._id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Open ${link.title} on YouTube`}
+                          className="p-1.5 rounded-lg bg-white/10 hover:bg-white/15 shrink-0 transition-colors"
+                        >
+                          <ExternalLink className="w-4 h-4 opacity-80" />
+                        </a>
+                      </div>
+                      <div className="aspect-video w-full overflow-hidden rounded-xl bg-black/40">
+                        <iframe
+                          src={embedUrl}
+                          title={link.title}
+                          loading="lazy"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                          className="w-full h-full border-0"
+                        />
+                      </div>
+                    </div>
+                  );
+                }
+              }
+
+              if (link.type === 'spotify') {
+                const embedUrl = getSpotifyEmbedUrl(link.url);
+                if (embedUrl) {
+                  return (
+                    <div key={link._id} className={`p-3 sm:p-4 ${richCardClasses} space-y-3`}>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <BrandIcon type="spotify" url={link.url} className="w-5 h-5 text-emerald-400 shrink-0" />
+                          <div className="min-w-0 text-left">
+                            <p className="truncate font-semibold text-sm">{link.title}</p>
+                            {link.description && (
+                              <p className={`text-xs truncate ${subtextClass}`}>{link.description}</p>
+                            )}
+                          </div>
+                        </div>
+                        <a
+                          href={`/r/${link._id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Open ${link.title} on Spotify`}
+                          className="p-1.5 rounded-lg bg-white/10 hover:bg-white/15 shrink-0 transition-colors"
+                        >
+                          <ExternalLink className="w-4 h-4 opacity-80" />
+                        </a>
+                      </div>
+                      <iframe
+                        src={embedUrl}
+                        title={link.title}
+                        width="100%"
+                        height="152"
+                        loading="lazy"
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                        className="rounded-xl border-0"
+                      />
+                    </div>
+                  );
+                }
+              }
+
+              if (link.type === 'upi') {
+                return (
+                  <UpiPayCard
+                    key={link._id}
+                    link={link}
+                    buttonClasses={richCardClasses}
+                    subtextClass={subtextClass}
+                  />
+                );
+              }
+
+              if (link.type === 'whatsapp') {
+                return (
+                  <a
+                    key={link._id}
+                    href={`/r/${link._id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`block p-4 ${buttonClasses} font-medium transition-all duration-200`}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
+                          <BrandIcon type="whatsapp" url={link.url} className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0 text-left">
+                          <p className="truncate font-semibold">{link.title}</p>
+                          <p className={`text-xs truncate ${subtextClass}`}>
+                            {link.description ? `Message: "${link.description}"` : 'Tap to start WhatsApp chat'}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 shrink-0">
+                        Chat
+                      </span>
+                    </div>
+                  </a>
                 );
               }
 

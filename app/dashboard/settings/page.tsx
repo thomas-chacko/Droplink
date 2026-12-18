@@ -21,6 +21,7 @@ import {
 import axiosInstance from '@/axios/config';
 import { authServices, SessionItem } from '@/services/authServices';
 import { formatDateDDMMYYYY } from '@/lib/date';
+import { extractApiErrorMessage } from '@/lib/api-error';
 import { userServices } from '@/services/userServices';
 import { useAuthStore } from '@/store/useAuthStore';
 import { usePwaStore } from '@/store/usePwaStore';
@@ -196,10 +197,9 @@ export default function SettingsPage() {
         setAccountMessage({ type: 'success', text: 'Account settings saved.' });
       }
     } catch (err) {
-      const apiError = err as ApiErrorLike;
       setAccountMessage({
         type: 'error',
-        text: apiError.response?.data?.message || 'Failed to update account.',
+        text: extractApiErrorMessage(err, 'Failed to update account.'),
       });
     } finally {
       setSavingAccount(false);
@@ -228,10 +228,9 @@ export default function SettingsPage() {
       setNewPassword('');
       setConfirmPassword('');
     } catch (err) {
-      const apiError = err as ApiErrorLike;
       setPasswordMessage({
         type: 'error',
-        text: apiError.response?.data?.message || 'Failed to update password.',
+        text: extractApiErrorMessage(err, 'Failed to update password.'),
       });
     } finally {
       setSavingPassword(false);

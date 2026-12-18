@@ -9,19 +9,26 @@ import {
 } from "@/lib/analytics";
 import { isBlocked } from "@/lib/auth/guards";
 import { getClientIp } from "@/lib/rate-limit";
+import { buildUpiDeepLink, buildWhatsAppUrl } from "@/lib/rich-cards";
 import { isSafeHttpUrl } from "@/lib/validators/link";
 import connectDB from "@/server/db/connection";
 import ClickEventModel from "@/server/models/ClickEvent";
 import LinkModel from "@/server/models/Link";
 import UserModel from "@/server/models/User";
 
-function formatDestination(type: string, rawUrl?: string): string | null {
+function formatDestination(type: string, rawUrl?: string, title?: string, description?: string): string | null {
     if (!rawUrl) return null;
     if (type === "email") {
         return rawUrl.startsWith("mailto:") ? rawUrl : `mailto:${rawUrl}`;
     }
     if (type === "phone") {
         return rawUrl.startsWith("tel:") ? rawUrl : `tel:${rawUrl}`;
+    }
+    if (type === "whatsapp") {
+        return buildWhatsAppUrl(rawUrl, description);
+    }
+    if (type === "upi") {
+        return buildUpiDeepLink(rawUrl, title, description);
     }
     return isSafeHttpUrl(rawUrl) ? rawUrl : null;
 }
@@ -40,7 +47,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         isActive: true,
         isArchived: { $ne: true },
         isFlagged: { $ne: true },
-    }).select("userId type url scheduledStart scheduledEnd");
+    }).select("userId type url title description scheduledStart scheduledEnd");
 
     if (!link) {
         return NextResponse.json({ success: false, message: "Link not found" }, { status: 404 });
@@ -58,7 +65,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         return NextResponse.json({ success: false, message: "Link not found" }, { status: 404 });
     }
 
-    const destination = formatDestination(link.type, link.url);
+    const destination = formatDestination(link.type, link.url, link.title, link.description);
     if (!destination) {
         return NextResponse.json({ success: false, message: "Invalid link destination" }, { status: 404 });
     }

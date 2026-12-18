@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Trash2, Plus } from 'lucide-react';
 import axiosInstance from '@/axios/config';
 import { useToastStore } from '@/store/useToastStore';
-import type { ApiErrorLike } from '@/types/api-error';
+import { extractApiErrorMessage } from '@/lib/api-error';
 
 interface AdminThemeRow {
   _id: string;
@@ -53,8 +53,7 @@ export default function AdminThemesPage() {
         loadThemes();
       }
     } catch (err) {
-      const apiErr = err as ApiErrorLike;
-      addToast(apiErr.response?.data?.message || 'Failed to create theme', 'error');
+      addToast(extractApiErrorMessage(err, 'Failed to create theme'), 'error');
     }
   };
 

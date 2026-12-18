@@ -163,10 +163,10 @@ export function getButtonClasses(
 
         case "soft":
             return isLight
-                ? "rounded-full bg-white text-slate-900 hover:bg-slate-50 border border-slate-200 shadow-md hover:shadow-lg hover:scale-[1.02]"
+                ? "rounded-full bg-white text-slate-900 hover:bg-slate-50 border border-slate-200 shadow-md hover:shadow-lg"
                 : bgStyle === "dark"
-                  ? "rounded-full bg-slate-900 text-white hover:bg-slate-800 border border-white/15 shadow-lg hover:scale-[1.02]"
-                  : "rounded-full bg-white/15 backdrop-blur-md text-white hover:bg-white/25 border border-white/25 shadow-lg hover:scale-[1.02]";
+                  ? "rounded-full bg-slate-900 text-white hover:bg-slate-800 border border-white/15 shadow-lg"
+                  : "rounded-full bg-white/15 backdrop-blur-md text-white hover:bg-white/25 border border-white/25 shadow-lg";
 
         case "outline":
             return isLight

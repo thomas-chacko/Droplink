@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   DndContext,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   KeyboardSensor,
   closestCenter,
   useSensor,
@@ -80,7 +81,9 @@ function SortableLinkRow({
     <div
       ref={setNodeRef}
       style={style}
-      className="group bg-surface-1/50 hover:bg-surface-1 border border-border-subtle hover:border-border-subtle rounded-xl p-3.5 sm:p-4 transition-all duration-200 shadow-sm hover:shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4"
+      className={`group bg-surface-1/50 hover:bg-surface-1 border rounded-xl p-3.5 sm:p-4 transition-all duration-200 shadow-sm hover:shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 ${
+        isDragging ? 'border-blue-500/50 ring-2 ring-blue-500/30 bg-surface-1 relative z-10' : 'border-border-subtle hover:border-border-subtle'
+      }`}
     >
       <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0 flex-1">
         <button
@@ -89,7 +92,7 @@ function SortableLinkRow({
           {...listeners}
           disabled={dragDisabled}
           aria-label="Drag to reorder"
-          className={`text-slate-600 hover:text-text-muted p-1 shrink-0 ${
+          className={`text-slate-500 hover:text-text-muted p-2 -ml-1 rounded-lg shrink-0 touch-none select-none ${
             dragDisabled ? 'opacity-30 cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'
           }`}
         >
@@ -339,7 +342,8 @@ export default function LinksPage() {
   } = useLinkStore();
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 120, tolerance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 

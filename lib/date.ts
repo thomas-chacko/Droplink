@@ -17,7 +17,9 @@ export function formatDateTimeDDMMYYYY(value: string | Date): string {
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return String(value);
 
-    const hours = String(d.getHours()).padStart(2, "0");
+    const rawHours = d.getHours();
+    const period = rawHours >= 12 ? "PM" : "AM";
+    const hours12 = String(rawHours % 12 || 12).padStart(2, "0");
     const minutes = String(d.getMinutes()).padStart(2, "0");
-    return `${formatDateDDMMYYYY(d)} ${hours}:${minutes}`;
+    return `${formatDateDDMMYYYY(d)}, ${hours12}:${minutes} ${period}`;
 }

@@ -16,7 +16,6 @@ import {
 import axiosInstance from '@/axios/config';
 import { PLAN_KEYS, USER_ROLES, USER_STATUSES } from '@/constants/enums';
 import { extractApiErrorMessage } from '@/lib/api-error';
-import { formatDateDDMMYYYY } from '@/lib/date';
 import { useToastStore } from '@/store/useToastStore';
 
 interface AdminUserRow {
@@ -24,16 +23,12 @@ interface AdminUserRow {
   username: string;
   email: string;
   name?: string;
-  avatar?: string;
   role: string;
   status: string;
   plan: string;
   planExpiresAt?: string | null;
   emailVerified: boolean;
   verifiedBadge?: boolean;
-  linkCount?: number;
-  loginCount?: number;
-  lastLoginAt?: string | null;
   createdAt: string;
 }
 
@@ -295,8 +290,7 @@ export default function AdminUsersPage() {
             <tr>
               <th className="px-4 py-3">User</th>
               <th className="px-4 py-3">Plan</th>
-              <th className="px-4 py-3">Status & Role</th>
-              <th className="px-4 py-3">Activity</th>
+              <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3">Verified Tick</th>
               <th className="px-4 py-3 text-right">Actions</th>
             </tr>
@@ -304,13 +298,13 @@ export default function AdminUsersPage() {
           <tbody className="divide-y divide-white/5">
             {loading ? (
               <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-text-muted">
+                <td colSpan={5} className="px-4 py-10 text-center text-text-muted">
                   Loading users...
                 </td>
               </tr>
             ) : users.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-text-muted">
+                <td colSpan={5} className="px-4 py-10 text-center text-text-muted">
                   No users found.
                 </td>
               </tr>
@@ -353,7 +347,7 @@ export default function AdminUsersPage() {
 
                     <td className="px-4 py-3">
                       <span
-                        className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${
+                        className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
                           u.plan === 'free'
                             ? 'bg-slate-800 text-slate-300 border border-border-subtle'
                             : 'bg-blue-500/15 text-blue-300 border border-blue-400/20'
@@ -380,13 +374,6 @@ export default function AdminUsersPage() {
                           </span>
                         )}
                       </div>
-                    </td>
-
-                    <td className="px-4 py-3 text-xs text-text-muted whitespace-nowrap">
-                      <div className="text-slate-200 font-medium">
-                        {u.linkCount ?? 0} links · {u.loginCount ?? 0} logins
-                      </div>
-                      <div>Joined {formatDateDDMMYYYY(u.createdAt)}</div>
                     </td>
 
                     <td className="px-4 py-3">

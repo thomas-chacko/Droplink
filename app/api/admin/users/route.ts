@@ -71,18 +71,29 @@ export async function GET(request: NextRequest) {
         ]);
 
         const userIds = items.map((u) => u._id);
-        const linkCounts = userIds.length
-            ? await LinkModel.aggregate<{ _id: unknown; count: number }>([
+        const linkStats = userIds.length
+            ? await LinkModel.aggregate<{ _id: unknown; linkCount: number; totalClicks: number }>([
                   { $match: { userId: { $in: userIds }, isArchived: { $ne: true } } },
-                  { $group: { _id: "$userId", count: { $sum: 1 } } },
+                  {
+                      $group: {
+                          _id: "$userId",
+                          linkCount: { $sum: 1 },
+                          totalClicks: { $sum: { $ifNull: ["$clickCount", 0] } },
+                      },
+                  },
               ])
             : [];
-        const linkCountMap = new Map(linkCounts.map((row) => [String(row._id), row.count]));
+        const linkStatsMap = new Map(linkStats.map((row) => [String(row._id), row]));
 
-        const enrichedItems = items.map((u) => ({
-            ...u,
-            linkCount: linkCountMap.get(String(u._id)) ?? 0,
-        }));
+        const enrichedItems = items.map((u) => {
+            const stats = linkStatsMap.get(String(u._id));
+            return {
+                ...u,
+                authProvider: u.googleId ? "google" : "email",
+                linkCount: stats?.linkCount ?? 0,
+                totalClicks: stats?.totalClicks ?? 0,
+            };
+        });
 
         return ok(enrichedItems, "Users fetched successfully", {
             meta: {

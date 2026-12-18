@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { Types } from "mongoose";
 import { z } from "zod";
 import { ADMIN_ROLES } from "@/constants/enums";
 import { writeAuditLog } from "@/lib/audit";
@@ -8,9 +9,11 @@ import { ok } from "@/lib/response";
 import { objectIdSchema, parseBody } from "@/lib/validators/common";
 import connectDB from "@/server/db/connection";
 import AuditLogModel from "@/server/models/AuditLog";
+import ClickEventModel from "@/server/models/ClickEvent";
 import LinkModel from "@/server/models/Link";
 import RefreshTokenModel from "@/server/models/RefreshToken";
 import UserModel from "@/server/models/User";
+import ViewEventModel from "@/server/models/ViewEvent";
 
 type Params = Promise<{ id: string }>;
 
@@ -45,12 +48,58 @@ export async function GET(request: NextRequest, { params }: { params: Params }) 
             throw notFound("User not found", "NOT_FOUND");
         }
 
-        const [links, auditLogs] = await Promise.all([
+        const userObjectId = new Types.ObjectId(id);
+        const since14d = new Date(Date.now() - 14 * 86400_000);
+
+        const [links, auditLogs, viewSeries, clickSeries] = await Promise.all([
             LinkModel.find({ userId: id, isArchived: { $ne: true } }).sort({ order: 1 }),
-            AuditLogModel.find({ targetType: "user", targetId: id }).sort({ createdAt: -1 }).limit(20),
+            AuditLogModel.find({ targetType: { $in: ["user", "User"] }, targetId: id })
+                .sort({ createdAt: -1 })
+                .limit(20),
+            ViewEventModel.aggregate<{ _id: string; count: number }>([
+                { $match: { userId: userObjectId, createdAt: { $gte: since14d } } },
+                { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } }, count: { $sum: 1 } } },
+            ]),
+            ClickEventModel.aggregate<{ _id: string; count: number }>([
+                { $match: { userId: userObjectId, createdAt: { $gte: since14d } } },
+                { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } }, count: { $sum: 1 } } },
+            ]),
         ]);
 
-        return ok({ user, links, auditLogs }, "User details fetched successfully");
+        const viewMap = new Map(viewSeries.map((v) => [v._id, v.count]));
+        const clickMap = new Map(clickSeries.map((c) => [c._id, c.count]));
+        const timeseries: Array<{ date: string; views: number; clicks: number }> = [];
+        let views14d = 0;
+        let clicks14d = 0;
+
+        for (let i = 13; i >= 0; i--) {
+            const d = new Date(Date.now() - i * 86400_000).toISOString().slice(0, 10);
+            const views = viewMap.get(d) ?? 0;
+            const clicks = clickMap.get(d) ?? 0;
+            views14d += views;
+            clicks14d += clicks;
+            timeseries.push({ date: d, views, clicks });
+        }
+
+        const totalClicks = links.reduce((sum, l) => sum + (l.clickCount ?? 0), 0);
+        const activeLinks = links.filter((l) => l.isActive).length;
+
+        return ok(
+            {
+                user,
+                links,
+                auditLogs,
+                timeseries,
+                stats: {
+                    totalLinks: links.length,
+                    activeLinks,
+                    totalClicks,
+                    views14d,
+                    clicks14d,
+                },
+            },
+            "User details fetched successfully"
+        );
     } catch (error) {
         return handleError(error);
     }

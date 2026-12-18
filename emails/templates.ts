@@ -9,9 +9,12 @@ function escapeHtml(value: string): string {
 
 function wrapLightEmail(bodyHtml: string): string {
     return `
-        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 28px 24px; background: #ffffff; color: #111827; border: 1px solid #e5e7eb; border-radius: 12px;">
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; width: 100%; box-sizing: border-box; padding: 28px 28px; background: #ffffff; color: #111827; border: 1px solid #e5e7eb; border-radius: 12px;">
+            <div style="padding-bottom: 16px; margin-bottom: 20px; border-bottom: 1px solid #f3f4f6;">
+                <span style="font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: #111827;">Droplink</span>
+            </div>
             ${bodyHtml}
-            <p style="margin: 24px 0 0; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 12px; color: #6b7280;">
+            <p style="margin: 28px 0 0; padding-top: 16px; border-top: 1px solid #f3f4f6; font-size: 12px; color: #6b7280;">
                 Droplink · Simple Link-in-Bio
             </p>
         </div>

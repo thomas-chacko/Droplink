@@ -180,6 +180,10 @@ const UsersSchema = new Schema<User>({
     emailVerifiedAt: {
         type: Date
     },
+    verifiedBadge: {
+        type: Boolean,
+        default: false
+    },
 
     plan: {
         type: String,
@@ -237,8 +241,9 @@ if (process.env.NODE_ENV !== 'production' && mongoose.models.User) {
     const missingBgStyle = !bgStyleEnum?.includes('image');
     const missingButtonStyle = BUTTON_STYLE_KEYS.some((k) => !buttonStyleEnum?.includes(k));
     const missingBgEffect = BACKGROUND_EFFECT_KEYS.some((k) => !bgEffectEnum?.includes(k));
+    const missingVerifiedBadge = !existingSchema.path('verifiedBadge');
 
-    if (missingBgStyle || missingButtonStyle || missingBgEffect) {
+    if (missingBgStyle || missingButtonStyle || missingBgEffect || missingVerifiedBadge) {
         mongoose.deleteModel('User');
     }
 }

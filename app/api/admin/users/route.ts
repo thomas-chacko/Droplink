@@ -5,6 +5,7 @@ import { handleError } from "@/lib/errors";
 import { ok } from "@/lib/response";
 import { paginationSchema } from "@/lib/validators/common";
 import connectDB from "@/server/db/connection";
+import LinkModel from "@/server/models/Link";
 import UserModel from "@/server/models/User";
 
 function escapeRegex(value: string) {
@@ -41,23 +42,61 @@ export async function GET(request: NextRequest) {
             filter.role = role;
         }
 
+        const badge = sp.get("badge");
+        if (badge === "verified") {
+            filter.verifiedBadge = true;
+        } else if (badge === "unverified") {
+            filter.verifiedBadge = { $ne: true };
+        }
+
         if (q) {
             const regex = new RegExp(escapeRegex(q), "i");
             filter.$or = [{ username: regex }, { email: regex }, { name: regex }];
         }
 
         const skip = (page - 1) * limit;
-        const [items, total] = await Promise.all([
+        const baseFilter = { deletedAt: { $exists: false } };
+        const [items, total, totalUsers, proUsers, verifiedBadges, suspendedUsers] = await Promise.all([
             UserModel.find(filter)
                 .sort({ createdAt: -1 })
                 .skip(skip)
                 .limit(limit)
-                .select("-password"),
+                .select("-password")
+                .lean(),
             UserModel.countDocuments(filter),
+            UserModel.countDocuments(baseFilter),
+            UserModel.countDocuments({ ...baseFilter, plan: { $ne: "free" } }),
+            UserModel.countDocuments({ ...baseFilter, verifiedBadge: true }),
+            UserModel.countDocuments({ ...baseFilter, status: { $in: ["suspended", "banned"] } }),
         ]);
 
-        return ok(items, "Users fetched successfully", {
-            meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+        const userIds = items.map((u) => u._id);
+        const linkCounts = userIds.length
+            ? await LinkModel.aggregate<{ _id: unknown; count: number }>([
+                  { $match: { userId: { $in: userIds }, isArchived: { $ne: true } } },
+                  { $group: { _id: "$userId", count: { $sum: 1 } } },
+              ])
+            : [];
+        const linkCountMap = new Map(linkCounts.map((row) => [String(row._id), row.count]));
+
+        const enrichedItems = items.map((u) => ({
+            ...u,
+            linkCount: linkCountMap.get(String(u._id)) ?? 0,
+        }));
+
+        return ok(enrichedItems, "Users fetched successfully", {
+            meta: {
+                page,
+                limit,
+                total,
+                totalPages: Math.ceil(total / limit),
+                summary: {
+                    totalUsers,
+                    proUsers,
+                    verifiedBadges,
+                    suspendedUsers,
+                },
+            },
         });
     } catch (error) {
         return handleError(error);

@@ -20,7 +20,7 @@ type PageProps = {
 const getPublicProfile = cache(async (username: string) => {
   await connectDB();
   const user = await UserModel.findOne({ username: username.toLowerCase() })
-    .select('username name bio avatar coverImage plan planExpiresAt trialEndsAt limitOverrides location theme socialLinks settings status emailVerified deletedAt')
+    .select('username name bio avatar coverImage plan planExpiresAt trialEndsAt limitOverrides location theme socialLinks settings status emailVerified verifiedBadge deletedAt')
     .lean();
 
   if (!user || !user.emailVerified || !user.settings?.isPublic || isBlocked(user.status) || user.deletedAt) {
@@ -87,6 +87,7 @@ const getPublicProfile = cache(async (username: string) => {
     avatar: user.avatar,
     coverImage: user.coverImage,
     isPremium: effectivePlan !== 'free',
+    isVerified: Boolean(user.verifiedBadge),
     location: user.location,
     theme: publicTheme,
     socialLinks: user.socialLinks ? Object.fromEntries(Object.entries(user.socialLinks)) : undefined,

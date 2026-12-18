@@ -44,6 +44,7 @@ export interface User {
     status: UserStatus
     emailVerified: boolean
     emailVerifiedAt?: Date
+    verifiedBadge?: boolean
 
     plan: PlanKey
     planExpiresAt?: Date

@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, ExternalLink } from 'lucide-react';
 import axiosInstance from '@/axios/config';
 import { PLAN_KEYS, USER_ROLES, type PlanKey, type UserRole } from '@/constants/enums';
+import { formatDateDDMMYYYY } from '@/lib/date';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
 import { extractApiErrorMessage } from '@/lib/api-error';
@@ -18,7 +19,11 @@ interface UserDetail {
   role: UserRole;
   status: string;
   plan: PlanKey;
+  planExpiresAt?: string | null;
   emailVerified: boolean;
+  verifiedBadge?: boolean;
+  loginCount?: number;
+  lastLoginAt?: string | null;
   limitOverrides?: { maxLinks?: number };
   createdAt: string;
 }
@@ -84,11 +89,27 @@ export default function AdminUserDetailPage() {
 
       <div className="bg-surface-1/50 border border-border-subtle rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">@{detail.username}</h1>
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-2xl font-bold text-white">@{detail.username}</h1>
+            {detail.verifiedBadge && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-medium">
+                <BadgeCheck className="w-3.5 h-3.5 text-blue-400" />
+                Verified
+              </span>
+            )}
+            <Link
+              href={`/${detail.username}`}
+              target="_blank"
+              className="text-xs text-brand-accent hover:underline inline-flex items-center gap-1"
+            >
+              View Profile
+              <ExternalLink className="w-3 h-3" />
+            </Link>
+          </div>
           <p className="text-sm text-text-muted">{detail.email}</p>
           <div className="flex flex-wrap gap-2 mt-3 text-xs">
             <span className="px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-300 uppercase font-semibold">
-              Plan: {detail.plan}
+              Plan: {detail.plan}{detail.plan !== 'free' ? (detail.planExpiresAt ? ` (Exp ${formatDateDDMMYYYY(detail.planExpiresAt)})` : ' · Lifetime') : ''}
             </span>
             <span className="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">
               Status: {detail.status}
@@ -99,10 +120,38 @@ export default function AdminUserDetailPage() {
             <span className="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">
               Links: {linksCount}
             </span>
+            <span className="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">
+              Email: {detail.emailVerified ? 'Verified' : 'Unverified'}
+            </span>
+            {typeof detail.loginCount === 'number' && (
+              <span className="px-2.5 py-1 rounded-full bg-white/10 text-slate-200">
+                Logins: {detail.loginCount}
+              </span>
+            )}
           </div>
         </div>
 
         <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              runAction(
+                () =>
+                  axiosInstance.post(`/api/admin/users/${userId}/verify-badge`, {
+                    verified: !detail.verifiedBadge,
+                  }),
+                detail.verifiedBadge ? 'Verified badge removed' : 'Verified badge granted'
+              )
+            }
+            className={`px-3 py-2 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition ${
+              detail.verifiedBadge
+                ? 'bg-blue-500/20 text-blue-300 border border-blue-400/30 hover:bg-blue-500/30'
+                : 'bg-white/5 text-slate-200 hover:bg-white/10 border border-border-subtle'
+            }`}
+          >
+            <BadgeCheck className="w-3.5 h-3.5" />
+            {detail.verifiedBadge ? 'Revoke Verified Tick' : 'Issue Verified Tick'}
+          </button>
           {detail.status === 'active' ? (
             <>
               <button

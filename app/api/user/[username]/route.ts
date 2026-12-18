@@ -45,6 +45,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
                     avatar: user.avatar,
                     coverImage: user.coverImage,
                     isPremium: user.isPremium,
+                    isVerified: Boolean(user.verifiedBadge),
                     location: user.location,
                     theme: user.theme,
                     socialLinks: user.socialLinks,

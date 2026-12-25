@@ -193,9 +193,24 @@ export default function SettingsPage() {
     setAccountMessage(null);
     setSavingAccount(true);
     try {
-      const res = await userServices.updateMe({ username: username.trim().toLowerCase() });
-      if (res.success && res.data) {
-        updateUser({ username: res.data.username });
+      const canEditWeekly = !weeklyDigestIsPro || user?.isPremium || (user?.plan && user.plan !== 'free');
+      const canEditBranding = Boolean(
+        user?.limits?.canRemoveBranding || user?.isPremium || (user?.plan && user.plan !== 'free')
+      );
+      const settingsPayload: { isPublic?: boolean; weeklyDigest?: boolean; hideBranding?: boolean } = {};
+      if (user?.emailVerified) settingsPayload.isPublic = isPublic;
+      if (canEditWeekly) settingsPayload.weeklyDigest = weeklyDigest;
+      if (canEditBranding) settingsPayload.hideBranding = hideBranding;
+
+      const [meRes] = await Promise.all([
+        userServices.updateMe({ username: username.trim().toLowerCase() }),
+        Object.keys(settingsPayload).length > 0
+          ? userServices.updateSettings(settingsPayload)
+          : Promise.resolve(null),
+      ]);
+
+      if (meRes.success && meRes.data) {
+        updateUser({ username: meRes.data.username });
         setAccountMessage({ type: 'success', text: 'Account settings saved.' });
       }
     } catch (err) {
@@ -349,24 +364,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 disabled={!user?.emailVerified}
-                onClick={async () => {
-                  const next = !isPublic;
-                  setIsPublic(next);
-                  try {
-                    await userServices.updateSettings({ isPublic: next });
-                    setAccountMessage({
-                      type: 'success',
-                      text: next ? 'Profile is now public.' : 'Profile is now private.',
-                    });
-                  } catch (err) {
-                    setIsPublic(!next);
-                    const apiError = err as ApiErrorLike;
-                    setAccountMessage({
-                      type: 'error',
-                      text: apiError.response?.data?.message || 'Failed to update visibility.',
-                    });
-                  }
-                }}
+                onClick={() => setIsPublic((prev) => !prev)}
                 className={`relative w-12 h-6 rounded-full transition-colors disabled:opacity-40 shrink-0 ${
                   isPublic ? 'bg-brand' : 'bg-slate-700'
                 }`}
@@ -399,24 +397,7 @@ export default function SettingsPage() {
               <button
                 type="button"
                 disabled={weeklyDigestIsPro && !(user?.isPremium || (user?.plan && user.plan !== 'free'))}
-                onClick={async () => {
-                  const next = !weeklyDigest;
-                  setWeeklyDigest(next);
-                  try {
-                    await userServices.updateSettings({ weeklyDigest: next });
-                    setAccountMessage({
-                      type: 'success',
-                      text: next ? 'Weekly analytics digest enabled.' : 'Weekly analytics digest paused.',
-                    });
-                  } catch (err) {
-                    setWeeklyDigest(!next);
-                    const apiError = err as ApiErrorLike;
-                    setAccountMessage({
-                      type: 'error',
-                      text: apiError.response?.data?.message || 'Failed to update digest preference.',
-                    });
-                  }
-                }}
+                onClick={() => setWeeklyDigest((prev) => !prev)}
                 className={`relative w-12 h-6 rounded-full transition-colors disabled:opacity-40 shrink-0 ${
                   weeklyDigest ? 'bg-brand' : 'bg-slate-700'
                 }`}
@@ -450,25 +431,7 @@ export default function SettingsPage() {
                 type="button"
                 aria-label="Remove Droplink branding"
                 disabled={!(user?.limits?.canRemoveBranding || user?.isPremium || (user?.plan && user.plan !== 'free'))}
-                onClick={async () => {
-                  const next = !hideBranding;
-                  setHideBranding(next);
-                  try {
-                    await userServices.updateSettings({ hideBranding: next });
-                    setAccountMessage({
-                      type: 'success',
-                      text: next
-                        ? 'Droplink branding hidden on your public page.'
-                        : 'Droplink branding restored on your public page.',
-                    });
-                  } catch (err) {
-                    setHideBranding(!next);
-                    setAccountMessage({
-                      type: 'error',
-                      text: extractApiErrorMessage(err, 'Failed to update branding preference.'),
-                    });
-                  }
-                }}
+                onClick={() => setHideBranding((prev) => !prev)}
                 className={`relative w-12 h-6 rounded-full transition-colors disabled:opacity-40 shrink-0 ${
                   hideBranding ? 'bg-brand' : 'bg-slate-700'
                 }`}
@@ -588,25 +551,7 @@ export default function SettingsPage() {
                 type="button"
                 aria-label="Remove Droplink branding"
                 disabled={!(user?.limits?.canRemoveBranding || user?.isPremium || (user?.plan && user.plan !== 'free'))}
-                onClick={async () => {
-                  const next = !hideBranding;
-                  setHideBranding(next);
-                  try {
-                    await userServices.updateSettings({ hideBranding: next });
-                    setAccountMessage({
-                      type: 'success',
-                      text: next
-                        ? 'Droplink branding hidden on your public page.'
-                        : 'Droplink branding restored on your public page.',
-                    });
-                  } catch (err) {
-                    setHideBranding(!next);
-                    setAccountMessage({
-                      type: 'error',
-                      text: extractApiErrorMessage(err, 'Failed to update branding preference.'),
-                    });
-                  }
-                }}
+                onClick={() => setHideBranding((prev) => !prev)}
                 className={`relative w-12 h-6 rounded-full transition-colors disabled:opacity-40 shrink-0 ${
                   hideBranding ? 'bg-brand' : 'bg-slate-700'
                 }`}

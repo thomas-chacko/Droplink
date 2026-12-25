@@ -290,6 +290,8 @@ export default function AdminHomePage() {
                 <XAxis dataKey="name" stroke="#71717a" fontSize={12} />
                 <YAxis stroke="#71717a" fontSize={11} allowDecimals={false} />
                 <Tooltip
+                  cursor={false}
+                  cursor={false}
                   contentStyle={{
                     backgroundColor: '#111318',
                     borderColor: 'rgba(255,255,255,0.1)',

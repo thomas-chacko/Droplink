@@ -19,16 +19,21 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+const siteUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://droplink-web.vercel.app").replace(/\/$/, "");
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://droplink-web.vercel.app"),
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "Droplink - Lifetime Link in Bio & Social Links Manager",
+    default: "Droplink - Free Link in Bio Tool, UPI Cards & Creator Analytics",
     template: "%s | Droplink",
   },
-  description: "Create a fast, customizable link-in-bio page with custom image & gradient themes, link scheduling, QR codes, and real-time analytics. Free forever or unlock Lifetime Pro with one payment — no monthly fees.",
+  description: "Create a fast, customizable link-in-bio page with YouTube & Spotify embeds, WhatsApp chat, UPI Pay Me cards, QR codes, and real-time analytics. Free forever or unlock Lifetime Pro with one payment — no monthly fees.",
   keywords: [
     "Droplink",
     "Link in bio",
+    "Link in bio tool",
+    "UPI link in bio",
+    "WhatsApp link in bio",
     "Lifetime link in bio",
     "Linktree alternative",
     "No monthly fee link in bio",
@@ -58,9 +63,9 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "Droplink - Lifetime Link in Bio & Social Links Manager",
-    description: "Share all your social links on one customizable page. Pay once for Lifetime Pro — no monthly subscriptions.",
-    url: "https://droplink-web.vercel.app/",
+    title: "Droplink - Free Link in Bio Tool, UPI Cards & Creator Analytics",
+    description: "Share your social links, YouTube & Spotify embeds, WhatsApp chat, and UPI Pay Me card on one customizable page. Pay once for Lifetime Pro — no monthly subscriptions.",
+    url: `${siteUrl}/`,
     siteName: "Droplink",
     locale: "en_US",
     type: "website",

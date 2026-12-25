@@ -2,6 +2,8 @@ import { MetadataRoute } from 'next';
 import connectDB from '@/server/db/connection';
 import UserModel from '@/server/models/User';
 
+export const revalidate = 3600;
+
 const STATIC_ROUTES: Array<{
   path: string;
   changeFrequency: 'daily' | 'weekly' | 'monthly';

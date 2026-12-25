@@ -58,9 +58,11 @@ const AUDIENCE_OPTIONS: Array<{
 function AdminEmailsStudio() {
   const searchParams = useSearchParams();
   const initialTo = searchParams.get('to') || '';
+  const initialPresetId = searchParams.get('preset') || '';
   const { addToast } = useToastStore();
 
-  const defaultPreset = ADMIN_EMAIL_PRESETS[0];
+  const defaultPreset =
+    ADMIN_EMAIL_PRESETS.find((p) => p.id === initialPresetId) || ADMIN_EMAIL_PRESETS[0];
   const [selectedPresetId, setSelectedPresetId] = useState(defaultPreset.id);
   const [audience, setAudience] = useState<AdminEmailAudience>(
     initialTo ? 'single' : defaultPreset.suggestedAudience

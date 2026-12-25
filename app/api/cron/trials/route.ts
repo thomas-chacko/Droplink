@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { recordCronRun } from "@/lib/cron-status";
 import { enforceDowngradeLimits } from "@/lib/entitlements";
 import { env } from "@/lib/env";
 import { handleError, unauthorized } from "@/lib/errors";
@@ -30,6 +31,8 @@ export async function GET(request: NextRequest) {
             );
             await enforceDowngradeLimits(String(user._id));
         }
+
+        await recordCronRun("trials", { downgradedCount: expiredUsers.length });
 
         return ok({ downgradedCount: expiredUsers.length }, "Trial expiry cron completed");
     } catch (error) {

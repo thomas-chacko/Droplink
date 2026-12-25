@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { Types } from "mongoose";
+import { recordCronRun } from "@/lib/cron-status";
 import { env } from "@/lib/env";
 import { handleError, unauthorized } from "@/lib/errors";
 import { ok } from "@/lib/response";
@@ -125,7 +126,10 @@ export async function GET(request: NextRequest) {
             await AnalyticsDailyModel.bulkWrite(ops);
         }
 
-        return ok({ date: dayStart.toISOString().slice(0, 10), usersAggregated: ops.length }, "Analytics aggregated");
+        const dateStr = dayStart.toISOString().slice(0, 10);
+        await recordCronRun("analytics", { date: dateStr, usersAggregated: ops.length });
+
+        return ok({ date: dateStr, usersAggregated: ops.length }, "Analytics aggregated");
     } catch (error) {
         return handleError(error);
     }

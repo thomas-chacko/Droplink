@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { Types } from "mongoose";
 import { z } from "zod";
 import { ADMIN_ROLES } from "@/constants/enums";
+import { normalizeReferrerSource } from "@/lib/analytics";
 import { writeAuditLog } from "@/lib/audit";
 import { requireAuth, requireRole } from "@/lib/auth/guards";
 import { forbidden, handleError, notFound } from "@/lib/errors";
@@ -50,8 +51,18 @@ export async function GET(request: NextRequest, { params }: { params: Params }) 
 
         const userObjectId = new Types.ObjectId(id);
         const since14d = new Date(Date.now() - 14 * 86400_000);
+        const since30d = new Date(Date.now() - 30 * 86400_000);
 
-        const [links, auditLogs, viewSeries, clickSeries] = await Promise.all([
+        const [
+            links,
+            auditLogs,
+            viewSeries,
+            clickSeries,
+            viewReferrersRaw,
+            clickReferrersRaw,
+            viewDevicesRaw,
+            clickDevicesRaw,
+        ] = await Promise.all([
             LinkModel.find({ userId: id, isArchived: { $ne: true } }).sort({ order: 1 }),
             AuditLogModel.find({ targetType: { $in: ["user", "User"] }, targetId: id })
                 .sort({ createdAt: -1 })
@@ -64,7 +75,42 @@ export async function GET(request: NextRequest, { params }: { params: Params }) 
                 { $match: { userId: userObjectId, createdAt: { $gte: since14d } } },
                 { $group: { _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } }, count: { $sum: 1 } } },
             ]),
+            ViewEventModel.aggregate<{ _id: string | null; count: number }>([
+                { $match: { userId: userObjectId, createdAt: { $gte: since30d } } },
+                { $group: { _id: "$referrer", count: { $sum: 1 } } },
+            ]),
+            ClickEventModel.aggregate<{ _id: string | null; count: number }>([
+                { $match: { userId: userObjectId, createdAt: { $gte: since30d } } },
+                { $group: { _id: "$referrer", count: { $sum: 1 } } },
+            ]),
+            ViewEventModel.aggregate<{ _id: string | null; count: number }>([
+                { $match: { userId: userObjectId, createdAt: { $gte: since30d } } },
+                { $group: { _id: "$device", count: { $sum: 1 } } },
+            ]),
+            ClickEventModel.aggregate<{ _id: string | null; count: number }>([
+                { $match: { userId: userObjectId, createdAt: { $gte: since30d } } },
+                { $group: { _id: "$device", count: { $sum: 1 } } },
+            ]),
         ]);
+
+        const referrerTotals = new Map<string, number>();
+        for (const row of [...viewReferrersRaw, ...clickReferrersRaw]) {
+            const label = normalizeReferrerSource(row._id);
+            referrerTotals.set(label, (referrerTotals.get(label) ?? 0) + row.count);
+        }
+        const referrers = Array.from(referrerTotals.entries())
+            .map(([source, count]) => ({ source, count }))
+            .sort((a, b) => b.count - a.count)
+            .slice(0, 6);
+
+        const deviceTotals = new Map<string, number>();
+        for (const row of [...viewDevicesRaw, ...clickDevicesRaw]) {
+            const device = (row._id || "unknown").toLowerCase();
+            deviceTotals.set(device, (deviceTotals.get(device) ?? 0) + row.count);
+        }
+        const devices = Array.from(deviceTotals.entries())
+            .map(([device, count]) => ({ device, count }))
+            .sort((a, b) => b.count - a.count);
 
         const viewMap = new Map(viewSeries.map((v) => [v._id, v.count]));
         const clickMap = new Map(clickSeries.map((c) => [c._id, c.count]));
@@ -90,6 +136,8 @@ export async function GET(request: NextRequest, { params }: { params: Params }) 
                 links,
                 auditLogs,
                 timeseries,
+                referrers,
+                devices,
                 stats: {
                     totalLinks: links.length,
                     activeLinks,

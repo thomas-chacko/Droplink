@@ -9,8 +9,11 @@ import {
   BarChart3,
   ExternalLink,
   Eye,
+  FileText,
+  Globe,
   Link2,
   MousePointerClick,
+  Smartphone,
 } from 'lucide-react';
 import {
   Area,
@@ -70,6 +73,24 @@ interface UserDetailStats {
   clicks14d: number;
 }
 
+interface ReferrerRow {
+  source: string;
+  count: number;
+}
+
+interface DeviceRow {
+  device: string;
+  count: number;
+}
+
+interface UserAuditRow {
+  _id: string;
+  action: string;
+  actorRole?: string;
+  reason?: string;
+  createdAt: string;
+}
+
 export default function AdminUserDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -80,6 +101,9 @@ export default function AdminUserDetailPage() {
   const [detail, setDetail] = useState<UserDetail | null>(null);
   const [links, setLinks] = useState<UserLinkRow[]>([]);
   const [timeseries, setTimeseries] = useState<UserTrafficPoint[]>([]);
+  const [referrers, setReferrers] = useState<ReferrerRow[]>([]);
+  const [devices, setDevices] = useState<DeviceRow[]>([]);
+  const [auditLogs, setAuditLogs] = useState<UserAuditRow[]>([]);
   const [stats, setStats] = useState<UserDetailStats>({
     totalLinks: 0,
     activeLinks: 0,
@@ -99,6 +123,9 @@ export default function AdminUserDetailPage() {
       user: UserDetail;
       links?: UserLinkRow[];
       timeseries?: UserTrafficPoint[];
+      referrers?: ReferrerRow[];
+      devices?: DeviceRow[];
+      auditLogs?: UserAuditRow[];
       stats?: UserDetailStats;
     }) => {
       const u = payload.user;
@@ -110,6 +137,9 @@ export default function AdminUserDetailPage() {
       );
       setLinks(payload.links ?? []);
       setTimeseries(payload.timeseries ?? []);
+      setReferrers(payload.referrers ?? []);
+      setDevices(payload.devices ?? []);
+      setAuditLogs(payload.auditLogs ?? []);
       if (payload.stats) {
         setStats(payload.stats);
       }
@@ -407,6 +437,75 @@ export default function AdminUserDetailPage() {
         </div>
       </div>
 
+      {/* Referrers & Devices (30d) */}
+      <div className="grid lg:grid-cols-2 gap-6">
+        <div className="bg-surface-1/50 border border-border-subtle rounded-xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Globe className="w-4 h-4 text-brand-accent" />
+            <h2 className="text-lg font-semibold text-white">Top Referrers (30d)</h2>
+          </div>
+          {referrers.length === 0 ? (
+            <p className="text-sm text-text-muted">No referrer data recorded in the last 30 days.</p>
+          ) : (
+            <div className="space-y-3">
+              {referrers.map((r) => {
+                const maxRef = Math.max(1, referrers[0]?.count ?? 1);
+                return (
+                  <div key={r.source} className="space-y-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-slate-200 font-medium">{r.source}</span>
+                      <span className="text-brand-accent font-semibold">{r.count}</span>
+                    </div>
+                    <div className="h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-blue-500 rounded-full"
+                        style={{ width: `${Math.max(8, Math.round((r.count / maxRef) * 100))}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="bg-surface-1/50 border border-border-subtle rounded-xl p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Smartphone className="w-4 h-4 text-brand-accent" />
+            <h2 className="text-lg font-semibold text-white">Device Breakdown (30d)</h2>
+          </div>
+          {devices.length === 0 ? (
+            <p className="text-sm text-text-muted">No device data recorded in the last 30 days.</p>
+          ) : (
+            <div className="space-y-3">
+              {devices.map((d) => {
+                const totalDev = Math.max(
+                  1,
+                  devices.reduce((sum, item) => sum + item.count, 0)
+                );
+                const pct = Math.round((d.count / totalDev) * 100);
+                return (
+                  <div key={d.device} className="space-y-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-slate-200 font-medium capitalize">{d.device}</span>
+                      <span className="text-emerald-300 font-semibold">
+                        {d.count} ({pct}%)
+                      </span>
+                    </div>
+                    <div className="h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-emerald-500 rounded-full"
+                        style={{ width: `${Math.max(6, pct)}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* User Links Breakdown */}
       <div className="bg-surface-1/50 border border-border-subtle rounded-xl p-6 space-y-4">
         <div className="flex items-center justify-between">
@@ -436,6 +535,31 @@ export default function AdminUserDetailPage() {
                 </div>
                 <span className="text-xs font-semibold text-slate-200 shrink-0">
                   {l.clickCount ?? 0} clicks
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Recent Audit Logs */}
+      <div className="bg-surface-1/50 border border-border-subtle rounded-xl p-6 space-y-4">
+        <div className="flex items-center gap-2">
+          <FileText className="w-4 h-4 text-brand-accent" />
+          <h2 className="text-lg font-semibold text-white">Recent Audit Logs</h2>
+        </div>
+        {auditLogs.length === 0 ? (
+          <p className="text-sm text-text-muted">No moderation or admin actions recorded for this user.</p>
+        ) : (
+          <div className="divide-y divide-white/5">
+            {auditLogs.map((log) => (
+              <div key={log._id} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                <div>
+                  <span className="font-mono text-blue-300">{log.action}</span>
+                  {log.reason && <span className="text-text-muted ml-2">— {log.reason}</span>}
+                </div>
+                <span className="text-text-muted shrink-0">
+                  {formatDateTimeDDMMYYYY(log.createdAt)}
                 </span>
               </div>
             ))}

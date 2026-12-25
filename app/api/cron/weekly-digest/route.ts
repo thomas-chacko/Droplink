@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { Types } from "mongoose";
 import { normalizeReferrerSource } from "@/lib/analytics";
+import { recordCronRun } from "@/lib/cron-status";
 import { sendEmail } from "@/lib/email";
 import { downgradeIfExpired, getEffectivePlanKey } from "@/lib/entitlements";
 import { env } from "@/lib/env";
@@ -323,6 +324,8 @@ export async function GET(request: NextRequest) {
 
             sentCount++;
         }
+
+        await recordCronRun("weekly-digest", { sentCount, skippedCount });
 
         return ok({ sentCount, skippedCount }, "Weekly digest cron completed");
     } catch (error) {

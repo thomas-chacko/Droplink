@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { ADMIN_ROLES } from "@/constants/enums";
+import { ADMIN_ROLES, LINK_TYPES } from "@/constants/enums";
 import { requireAuth, requireRole } from "@/lib/auth/guards";
 import { handleError } from "@/lib/errors";
 import { ok } from "@/lib/response";
@@ -37,6 +37,9 @@ export async function GET(request: NextRequest) {
             openTickets,
             totalViews,
             totalClicks,
+            publicUsers,
+            usersWithLinksRaw,
+            linkTypesRaw,
             topCountriesRaw,
             plans,
         ] = await Promise.all([
@@ -58,6 +61,20 @@ export async function GET(request: NextRequest) {
             SupportTicketModel.countDocuments({ status: { $in: ["open", "in_progress"] } }),
             ViewEventModel.countDocuments(),
             ClickEventModel.countDocuments(),
+            UserModel.countDocuments({
+                deletedAt: { $exists: false },
+                emailVerified: true,
+                "settings.isPublic": true,
+            }),
+            LinkModel.aggregate<{ count: number }>([
+                { $match: { isArchived: { $ne: true } } },
+                { $group: { _id: "$userId" } },
+                { $count: "count" },
+            ]),
+            LinkModel.aggregate<{ _id: string; count: number }>([
+                { $match: { isArchived: { $ne: true } } },
+                { $group: { _id: "$type", count: { $sum: 1 } } },
+            ]),
             ViewEventModel.aggregate<{ _id: string; views: number }>([
                 { $match: { createdAt: { $gte: thirtyDaysAgo }, country: { $exists: true, $nin: [null, ""] } } },
                 { $group: { _id: "$country", views: { $sum: 1 } } },
@@ -78,6 +95,33 @@ export async function GET(request: NextRequest) {
         const lifetimeProUsers = Math.max(proUsers - trialUsers, 0);
         const freeUsers = Math.max(totalUsers - proUsers - businessUsers, 0);
         const estimatedMrrCents = lifetimeProUsers * getUsdPrice("pro");
+        const usersWithLinks = usersWithLinksRaw[0]?.count ?? 0;
+
+        const activationFunnel = [
+            { stage: "Signed Up", users: totalUsers },
+            { stage: "Email Verified", users: verifiedUsers },
+            { stage: "Added ≥1 Link", users: usersWithLinks },
+            { stage: "Public Profile", users: publicUsers },
+            { stage: "Trial / Pro", users: proUsers + businessUsers },
+        ];
+
+        const LINK_TYPE_LABELS: Record<string, string> = {
+            link: "Standard Link",
+            youtube: "YouTube",
+            spotify: "Spotify",
+            whatsapp: "WhatsApp",
+            upi: "UPI Pay Me",
+            social: "Social",
+            email: "Email",
+            phone: "Phone",
+            header: "Header",
+        };
+        const linkTypeCountMap = new Map(linkTypesRaw.map((row) => [row._id, row.count]));
+        const linkTypeBreakdown = LINK_TYPES.map((typeKey) => ({
+            type: typeKey,
+            label: LINK_TYPE_LABELS[typeKey] ?? typeKey,
+            count: linkTypeCountMap.get(typeKey) ?? 0,
+        })).sort((a, b) => b.count - a.count);
 
         return ok(
             {
@@ -93,6 +137,8 @@ export async function GET(request: NextRequest) {
                     pro: proUsers,
                     business: businessUsers,
                 },
+                activationFunnel,
+                linkTypeBreakdown,
                 suspendedUsers,
                 totalLinks,
                 flaggedLinks,

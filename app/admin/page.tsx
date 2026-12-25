@@ -8,6 +8,9 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -36,6 +39,8 @@ interface AdminStats {
   trialUsers: number;
   lifetimeProUsers: number;
   planBreakdown: { free: number; pro: number; business: number };
+  activationFunnel?: Array<{ stage: string; users: number }>;
+  linkTypeBreakdown?: Array<{ type: string; label: string; count: number }>;
   suspendedUsers: number;
   totalLinks: number;
   flaggedLinks: number;
@@ -95,6 +100,24 @@ export default function AdminHomePage() {
   ];
 
   const maxCountryViews = Math.max(1, ...(stats?.topCountries || []).map((c) => c.views));
+  const funnelData = stats?.activationFunnel ?? [];
+  const totalSignupsForFunnel = Math.max(1, funnelData[0]?.users ?? 0);
+  const linkTypeData = (stats?.linkTypeBreakdown ?? []).filter((item) => item.count > 0);
+  const totalTypedLinks = Math.max(
+    1,
+    linkTypeData.reduce((sum, item) => sum + item.count, 0)
+  );
+  const LINK_TYPE_COLORS = [
+    '#3b82f6',
+    '#10b981',
+    '#8b5cf6',
+    '#f59e0b',
+    '#ec4899',
+    '#06b6d4',
+    '#f97316',
+    '#6366f1',
+    '#64748b',
+  ];
 
   return (
     <div className="space-y-8">
@@ -291,7 +314,6 @@ export default function AdminHomePage() {
                 <YAxis stroke="#71717a" fontSize={11} allowDecimals={false} />
                 <Tooltip
                   cursor={false}
-                  cursor={false}
                   contentStyle={{
                     backgroundColor: '#111318',
                     borderColor: 'rgba(255,255,255,0.1)',
@@ -331,6 +353,140 @@ export default function AdminHomePage() {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Activation Funnel + Link Types Breakdown */}
+      <div className="grid lg:grid-cols-2 gap-6">
+        <div className="bg-surface-1 border border-border-subtle rounded-xl p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-semibold text-white">User Activation Funnel</h2>
+              <p className="text-xs text-text-muted">
+                Conversion from signup to links, public page, and Pro
+              </p>
+            </div>
+          </div>
+
+          <div className="h-56 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={funnelData}
+                layout="vertical"
+                margin={{ top: 4, right: 18, left: 12, bottom: 4 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" horizontal={false} />
+                <XAxis type="number" stroke="#71717a" fontSize={11} allowDecimals={false} />
+                <YAxis
+                  type="category"
+                  dataKey="stage"
+                  stroke="#94a3b8"
+                  fontSize={12}
+                  width={102}
+                />
+                <Tooltip
+                  cursor={false}
+                  contentStyle={{
+                    backgroundColor: '#111318',
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    borderRadius: '0.75rem',
+                    color: '#fff',
+                    fontSize: '12px',
+                  }}
+                />
+                <Bar dataKey="users" name="Users" fill="#3b82f6" radius={[0, 8, 8, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          {funnelData.length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-2 border-t border-border-subtle">
+              {funnelData.map((step) => {
+                const pct = Math.round((step.users / totalSignupsForFunnel) * 100);
+                return (
+                  <span
+                    key={step.stage}
+                    className="text-[11px] px-2.5 py-1 rounded-full bg-white/5 border border-border-subtle text-slate-300"
+                  >
+                    {step.stage}: <strong className="text-white">{pct}%</strong>
+                  </span>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="bg-surface-1 border border-border-subtle rounded-xl p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-lg font-semibold text-white">Platform Link Types</h2>
+              <p className="text-xs text-text-muted">
+                Adoption across standard links and rich interactive cards
+              </p>
+            </div>
+            <span className="text-xs text-text-muted">{stats?.totalLinks ?? 0} total</span>
+          </div>
+
+          {linkTypeData.length === 0 ? (
+            <p className="text-sm text-text-muted py-12 text-center">No links created yet.</p>
+          ) : (
+            <div className="flex flex-col sm:flex-row items-center gap-6">
+              <div className="h-52 w-52 shrink-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={linkTypeData}
+                      dataKey="count"
+                      nameKey="label"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={48}
+                      outerRadius={78}
+                      paddingAngle={3}
+                      stroke="none"
+                    >
+                      {linkTypeData.map((entry, idx) => (
+                        <Cell
+                          key={entry.type}
+                          fill={LINK_TYPE_COLORS[idx % LINK_TYPE_COLORS.length]}
+                        />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#111318',
+                        borderColor: 'rgba(255,255,255,0.1)',
+                        borderRadius: '0.75rem',
+                        color: '#fff',
+                        fontSize: '12px',
+                      }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+
+              <div className="flex-1 w-full space-y-2.5">
+                {linkTypeData.map((entry, idx) => {
+                  const pct = Math.round((entry.count / totalTypedLinks) * 100);
+                  const color = LINK_TYPE_COLORS[idx % LINK_TYPE_COLORS.length];
+                  return (
+                    <div key={entry.type} className="flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className="w-2.5 h-2.5 rounded-full shrink-0"
+                          style={{ backgroundColor: color }}
+                        />
+                        <span className="text-slate-200 font-medium truncate">{entry.label}</span>
+                      </div>
+                      <span className="text-text-muted shrink-0">
+                        <strong className="text-white">{entry.count}</strong> ({pct}%)
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>

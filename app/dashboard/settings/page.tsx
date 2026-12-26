@@ -19,6 +19,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import axiosInstance from '@/axios/config';
+import { FREE_MAX_LINKS } from '@/constants/enums';
 import { authServices, SessionItem } from '@/services/authServices';
 import { formatDateDDMMYYYY } from '@/lib/date';
 import { extractApiErrorMessage } from '@/lib/api-error';
@@ -99,6 +100,7 @@ export default function SettingsPage() {
   const [weeklyDigest, setWeeklyDigest] = useState(true);
   const [weeklyDigestIsPro, setWeeklyDigestIsPro] = useState(true);
   const [hideBranding, setHideBranding] = useState(false);
+  const [freeMaxLinks, setFreeMaxLinks] = useState<number>(FREE_MAX_LINKS);
   const [usernameStatus, setUsernameStatus] = useState<{
     checking: boolean;
     available?: boolean;
@@ -144,6 +146,17 @@ export default function SettingsPage() {
       .then((json) => {
         if (json?.success && json.data?.featureGates?.features?.weeklyDigest) {
           setWeeklyDigestIsPro(json.data.featureGates.features.weeklyDigest === 'pro');
+        }
+      })
+      .catch(() => {});
+    fetch('/api/public/plans', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((json) => {
+        const freePlan = Array.isArray(json?.data?.plans)
+          ? json.data.plans.find((p: { key?: string; limits?: { maxLinks?: number } }) => p.key === 'free')
+          : null;
+        if (typeof freePlan?.limits?.maxLinks === 'number') {
+          setFreeMaxLinks(freePlan.limits.maxLinks);
         }
       })
       .catch(() => {});
@@ -737,9 +750,10 @@ export default function SettingsPage() {
 
           {confirmCancelPlan && (
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-200 leading-relaxed">
-              Deactivating immediately switches your account to the Free plan (2 active links, no
-              custom gradients). If you are on a free trial, you will not be able to claim the
-              free trial offer again.
+              Deactivating immediately switches your account to the Free plan (
+              {freeMaxLinks === -1 ? 'unlimited links' : `${freeMaxLinks} active links`}, no custom
+              gradients). If you are on a free trial, you will not be able to claim the free trial
+              offer again.
             </div>
           )}
         </div>

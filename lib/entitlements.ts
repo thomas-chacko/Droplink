@@ -1,4 +1,4 @@
-import type { PlanKey } from "@/constants/enums";
+import { FREE_MAX_LINKS, type PlanKey } from "@/constants/enums";
 import connectDB from "@/server/db/connection";
 import LinkModel from "@/server/models/Link";
 import PlanModel from "@/server/models/Plan";
@@ -21,7 +21,7 @@ export type BooleanLimitFeature =
 
 const FALLBACK_LIMITS: Record<PlanKey, PlanLimits> = {
     free: {
-        maxLinks: 2,
+        maxLinks: FREE_MAX_LINKS,
         maxTeamSeats: 1,
         analyticsRetentionDays: 7,
         canSchedule: false,

@@ -21,7 +21,7 @@ Legend: `[x]` done, `[ ]` not started, `[~]` in progress / partly done.
 | 0 | Foundation and security fixes | Done | 0A-0D and exit criteria complete |
 | 1 | Auth v2 | Done | Complete (Brevo SMTP verified locally; Google OAuth UI pending) |
 | 2 | Core creator product | Done | Complete (+ Edit Link modal, Activity infinite scroll) |
-| 3 | Plans, limits, price data | Done | Complete (Updated to 2-plan Free + One-Time Pro Lifetime: ₹49 IN / $1.99 USD) |
+| 3 | Plans, limits, price data | Done | Complete (Free `maxLinks: 6` default via `FREE_MAX_LINKS` + One-Time Pro Lifetime: ₹49 IN / $1.99 USD) |
 | 4 | Admin panel | Done | Complete (+ INR/USD one-time price editor, Contacts/Tickets) |
 | 5 | Analytics | Done | Complete (+ Country, Browser, OS, Most/Latest Clicked, Activity page) |
 | 6 | Themes, SEO | Done | Complete (+ Custom Image BG with overlay/blur, Sitewide SEO & JSON-LD; Custom Domains removed) |
@@ -119,7 +119,7 @@ New models (`server/models/`):
 Scripts:
 - [x] Add `tsx`; `seed:admin`, `seed:plans`, `db:indexes` scripts
 - [x] `scripts/seed-admin.ts` (creates/promotes a superadmin from `SEED_ADMIN_*`)
-- [x] `scripts/seed-plans.ts` (Free `maxLinks: 2`, Pro, Business; never overwrites admin edits)
+- [x] `scripts/seed-plans.ts` (Free `maxLinks: 6` via `FREE_MAX_LINKS`, Pro, Business; never overwrites admin edits)
 - [x] `scripts/sync-indexes.ts`
 
 Notes:

@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { FREE_MAX_LINKS } from "@/constants/enums";
 import connectDB from "@/server/db/connection";
 import Plan from "@/server/models/Plan";
 
@@ -10,13 +11,13 @@ const plans = [
         description: "Great for getting started with your bio link",
         features: [
             "Custom username URL",
-            "Up to 2 active links",
+            `Up to ${FREE_MAX_LINKS} active links`,
             "2 free gradient themes",
             "7-day analytics retention",
             "Mobile-optimized profile & QR code",
         ],
         limits: {
-            maxLinks: 2,
+            maxLinks: FREE_MAX_LINKS,
             maxTeamSeats: 1,
             analyticsRetentionDays: 7,
             canSchedule: false,

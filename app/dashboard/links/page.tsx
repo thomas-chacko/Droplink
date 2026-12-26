@@ -38,7 +38,7 @@ import {
 import DeleteConfirmationModal from '@/components/ui/DeleteConfirmationModal';
 import BrandIcon from '@/components/BrandIcon';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { LINK_TYPES, type LinkType } from '@/constants/enums';
+import { FREE_MAX_LINKS, LINK_TYPES, type LinkType } from '@/constants/enums';
 import type { LinkItem } from '@/services/linkServices';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useLinkStore } from '@/store/useLinkStore';
@@ -461,7 +461,7 @@ export default function LinksPage() {
   };
 
   const { user } = useAuthStore();
-  const maxLinks = user?.limits?.maxLinks ?? 2;
+  const maxLinks = user?.limits?.maxLinks ?? FREE_MAX_LINKS;
   const isAtLinkLimit = maxLinks !== -1 && links.length >= maxLinks;
 
   const isFiltering = searchQuery.trim().length > 0;

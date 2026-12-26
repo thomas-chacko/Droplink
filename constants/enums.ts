@@ -41,3 +41,5 @@ export type PlanKey = (typeof PLAN_KEYS)[number];
 export type LinkType = (typeof LINK_TYPES)[number];
 
 export const ADMIN_ROLES: readonly UserRole[] = ["admin", "superadmin"];
+
+export const FREE_MAX_LINKS = 6;

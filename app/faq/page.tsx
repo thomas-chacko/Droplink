@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PublicPageShell from '@/components/PublicPageShell';
+import { FREE_MAX_LINKS } from '@/constants/enums';
+import connectDB from '@/server/db/connection';
+import PlanModel from '@/server/models/Plan';
+
+export const revalidate = 300;
 
 const APP_URL = (process.env.NEXT_PUBLIC_APP_URL || 'https://droplink-web.vercel.app').replace(/\/$/, '');
 
@@ -33,19 +38,23 @@ export const metadata: Metadata = {
   },
 };
 
-const FAQS = [
-  {
-    q: 'What is Droplink and how does it work?',
-    a: 'Droplink is a fast, customizable link-in-bio platform that lets you combine your social profiles, portfolios, stores, WhatsApp links, and videos into one clean page. Share your unique Droplink URL across Instagram, YouTube, X, LinkedIn, and TikTok.',
-  },
-  {
-    q: 'How does Lifetime Pro work? Are there any monthly fees?',
-    a: 'Droplink uses a simple one-time payment model for Pro Lifetime instead of recurring monthly or yearly subscriptions. Once you unlock Pro Lifetime, you keep unlimited links, custom background images, link scheduling, SEO metadata, and branding removal forever.',
-  },
-  {
-    q: 'What is included in the Free plan and is there a Free Trial?',
-    a: 'The Free plan is free forever and includes your custom username URL, up to 2 active links, Light/Dark/free Gradient themes, built-in QR code sharing, and 7-day analytics retention. New users can also activate a one-time free Pro trial directly inside the Dashboard to test all Pro features before upgrading.',
-  },
+function buildFaqs(freeMaxLinks: number) {
+  const freeLinksText =
+    freeMaxLinks === -1 ? 'unlimited active links' : `up to ${freeMaxLinks} active links`;
+
+  return [
+    {
+      q: 'What is Droplink and how does it work?',
+      a: 'Droplink is a fast, customizable link-in-bio platform that lets you combine your social profiles, portfolios, stores, WhatsApp links, and videos into one clean page. Share your unique Droplink URL across Instagram, YouTube, X, LinkedIn, and TikTok.',
+    },
+    {
+      q: 'How does Lifetime Pro work? Are there any monthly fees?',
+      a: 'Droplink uses a simple one-time payment model for Pro Lifetime instead of recurring monthly or yearly subscriptions. Once you unlock Pro Lifetime, you keep unlimited links, custom background images, link scheduling, SEO metadata, and branding removal forever.',
+    },
+    {
+      q: 'What is included in the Free plan and is there a Free Trial?',
+      a: `The Free plan is free forever and includes your custom username URL, ${freeLinksText}, Light/Dark/free Gradient themes, built-in QR code sharing, and 7-day analytics retention. New users can also activate a one-time free Pro trial directly inside the Dashboard to test all Pro features before upgrading.`,
+    },
   {
     q: 'Can I upload custom background images and adjust blur or shadow overlay?',
     a: 'Yes. Pro users can upload a custom background image in Dashboard → Theme and fine-tune both the dark shadow overlay opacity and background blur slider so links and profile text always stay readable.',
@@ -70,13 +79,29 @@ const FAQS = [
     q: 'How do I verify my email and publish my public profile?',
     a: 'After signing up, enter the 6-digit verification code sent to your email on the Verify Email page. Once verified, your public Droplink page becomes live immediately.',
   },
-];
+  ];
+}
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  let freeMaxLinks = FREE_MAX_LINKS;
+  try {
+    await connectDB();
+    const freePlan = await PlanModel.findOne({ key: 'free' })
+      .select('limits.maxLinks')
+      .lean<{ limits?: { maxLinks?: number } } | null>();
+    if (typeof freePlan?.limits?.maxLinks === 'number') {
+      freeMaxLinks = freePlan.limits.maxLinks;
+    }
+  } catch {
+    // Fall back to FREE_MAX_LINKS when DB is unreachable during static build.
+  }
+
+  const faqs = buildFaqs(freeMaxLinks);
+
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: FAQS.map((item) => ({
+    mainEntity: faqs.map((item) => ({
       '@type': 'Question',
       name: item.q,
       acceptedAnswer: {
@@ -96,7 +121,7 @@ export default function FaqPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
       <div className="divide-y divide-white/10">
-        {FAQS.map((item) => (
+        {faqs.map((item) => (
           <article key={item.q} className="py-5 first:pt-0 last:pb-0">
             <h2 className="text-base sm:text-lg font-bold text-white mb-2">{item.q}</h2>
             <p className="text-sm sm:text-base text-blue-100/90 leading-relaxed">{item.a}</p>

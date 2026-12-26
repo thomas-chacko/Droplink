@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Check, Sparkles, Zap } from 'lucide-react';
+import { FREE_MAX_LINKS } from '@/constants/enums';
 import type { PlanLimits } from '@/types/plan';
 
 interface PublicPlan {
@@ -31,7 +32,7 @@ const FALLBACK_PLANS: PublicPlan[] = [
       'Mobile-optimized profile & QR code',
     ],
     limits: {
-      maxLinks: 2,
+      maxLinks: FREE_MAX_LINKS,
       maxTeamSeats: 1,
       analyticsRetentionDays: 7,
       canSchedule: false,

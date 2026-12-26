@@ -109,7 +109,7 @@ Keep limits in a single `plans` collection (editable by admin) rather than hard-
 Every number above lives in `Plan.limits` and is edited from `/admin/plans`; nothing is hard-coded in the app.
 ```
 Plan.limits = {
-  maxLinks: 2,            // -1 = unlimited
+  maxLinks: 6,            // -1 = unlimited
   maxCustomDomains: 0,
   maxTeamSeats: 1,
   analyticsRetentionDays: 7,
@@ -638,11 +638,11 @@ flowchart LR
 ### Phase 3 - Plans and entitlements (admin-configurable limits, worldwide price data)
 - Goal: all limits come from the database and are editable by admin.
 - Tasks:
-  - `Plan` model with `limits`, `features`, `prices[]` per currency/region (sections 2.4 and 2.5); `scripts/seed-plans.ts` (Free: `maxLinks: 2`, Pro, Business).
+  - `Plan` model with `limits`, `features`, `prices[]` per currency/region (sections 2.4 and 2.5); `scripts/seed-plans.ts` (Free: `maxLinks: 6`, Pro, Business).
   - `lib/entitlements.ts`: `canCreateLink`, `canUseFeature`, `getLimits(user)` with per-user `limitOverrides`; `requirePlan` helper.
   - Enforce limits in link create, scheduling, theme, domain, branding code paths.
   - Downgrade handling (auto-deactivate extra links), 14-day trial logic (`trialEndsAt`), cron to expire trials.
-  - `GET /api/billing/plans` + `GET /api/public/plans` with country-based currency; pricing page reads from API; dashboard shows usage ("2 of 2 links used") and upgrade prompts (upgrade button shows "coming soon" until Phase 10).
+  - `GET /api/billing/plans` + `GET /api/public/plans` with country-based currency; pricing page reads from API; dashboard shows usage ("6 of 6 links used") and upgrade prompts (upgrade button shows "coming soon" until Phase 10).
   - Manual plan grant API for admin (`grant-plan`).
 - Exit criteria: changing `maxLinks` in the DB changes behavior immediately; Free user cannot create a 3rd link; pricing page shows local currency.
 

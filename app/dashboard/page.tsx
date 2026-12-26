@@ -31,6 +31,7 @@ import {
 import axiosInstance from '@/axios/config';
 import { DashboardSkeleton } from '@/components/ui/Skeleton';
 import { LIVE_URL } from '@/constants/constant';
+import { FREE_MAX_LINKS } from '@/constants/enums';
 import { formatDateDDMMYYYY } from '@/lib/date';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useToastStore } from '@/store/useToastStore';
@@ -86,7 +87,7 @@ export default function DashboardPage() {
   const username = user?.username || 'user';
   const isPremium = user?.isPremium || false;
   const linkCount = user?.usage?.links ?? 0;
-  const maxLinks = user?.limits?.maxLinks ?? 2;
+  const maxLinks = user?.limits?.maxLinks ?? FREE_MAX_LINKS;
 
   const publicUrl = `${typeof window !== 'undefined' ? window.location.origin : LIVE_URL}/${username}`;
 

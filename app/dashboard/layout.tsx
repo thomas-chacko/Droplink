@@ -48,9 +48,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 )}
 
                 {/* Sidebar */}
-                <aside className={`fixed lg:static w-72 bg-surface-1 border-r border-border-subtle h-screen z-50 transition-transform duration-300 ease-out flex flex-col ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+                <aside className={`fixed lg:static w-64 lg:w-60 shrink-0 bg-surface-1 border-r border-border-subtle h-screen z-50 transition-transform duration-300 ease-out flex flex-col ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
                     }`}>
-                    <div className="flex items-center justify-between p-6 h-20 border-b border-border-subtle">
+                    <div className="flex items-center justify-between px-5 h-20 border-b border-border-subtle">
                         <Link href="/" className="flex items-center gap-3 group">
                             <div className="relative h-10 w-auto transition-transform">
                                 <Image

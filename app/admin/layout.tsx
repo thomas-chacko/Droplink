@@ -56,7 +56,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         )}
 
         <aside
-          className={`fixed lg:static w-64 bg-surface-1 border-r border-border-subtle h-screen z-50 transition-transform duration-200 flex flex-col ${
+          className={`fixed lg:static w-64 lg:w-60 shrink-0 bg-surface-1 border-r border-border-subtle h-screen z-50 transition-transform duration-200 flex flex-col ${
             sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
           }`}
         >

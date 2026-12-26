@@ -179,6 +179,7 @@ export default function PublicProfileClient({
   links: PublicLinkData[];
 }) {
   const [copied, setCopied] = useState(false);
+  const [coverFailed, setCoverFailed] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
@@ -336,8 +337,27 @@ export default function PublicProfileClient({
 
         {/* Profile Header */}
         <div className="text-center mb-8">
+          {userData.coverImage && !coverFailed && (
+            <div className="relative w-full h-36 sm:h-44 rounded-2xl overflow-hidden shadow-xl ring-1 ring-white/15 mb-0">
+              <Image
+                src={userData.coverImage}
+                alt={`${userData.name || userData.username} cover`}
+                fill
+                unoptimized
+                sizes="(max-width: 672px) 100vw, 672px"
+                onError={() => setCoverFailed(true)}
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
+            </div>
+          )}
+
           {userData.avatar ? (
-            <div className="w-24 h-24 mx-auto rounded-full mb-4 shadow-2xl overflow-hidden ring-2 ring-white/20">
+            <div
+              className={`relative z-10 w-24 h-24 mx-auto rounded-full mb-4 shadow-2xl overflow-hidden ring-4 ${
+                bgStyle === 'light' ? 'ring-white' : 'ring-slate-950/70'
+              } ${userData.coverImage && !coverFailed ? '-mt-12' : ''}`}
+            >
               <Image
                 src={userData.avatar}
                 alt={userData.name || userData.username}
@@ -347,7 +367,11 @@ export default function PublicProfileClient({
               />
             </div>
           ) : (
-            <div className="w-24 h-24 mx-auto bg-linear-to-br from-blue-500 to-purple-600 rounded-full mb-4 shadow-2xl flex items-center justify-center">
+            <div
+              className={`relative z-10 w-24 h-24 mx-auto bg-linear-to-br from-blue-500 to-purple-600 rounded-full mb-4 shadow-2xl flex items-center justify-center ring-4 ${
+                bgStyle === 'light' ? 'ring-white' : 'ring-slate-950/70'
+              } ${userData.coverImage && !coverFailed ? '-mt-12' : ''}`}
+            >
               <span className="text-4xl font-bold text-white">
                 {userData.name?.[0]?.toUpperCase() || userData.username[0].toUpperCase()}
               </span>
@@ -368,9 +392,6 @@ export default function PublicProfileClient({
               </span>
             )}
           </h1>
-          {userData.name && (
-            <p className={`text-sm sm:text-base ${subtextClass} mb-2 break-words max-w-full`}>@{userData.username}</p>
-          )}
           {userData.bio && (
             <p className={`text-sm max-w-md mx-auto ${subtextClass} mb-2 break-words`}>{userData.bio}</p>
           )}

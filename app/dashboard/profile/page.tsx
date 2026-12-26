@@ -10,7 +10,6 @@ import {
   Check,
   Copy,
   ExternalLink,
-  Globe,
   Loader2,
   MapPin,
   Save,
@@ -66,7 +65,6 @@ export default function ProfilePage() {
     email: '',
     bio: '',
     location: '',
-    website: '',
     avatar: '',
     coverImage: '',
     seoTitle: '',
@@ -97,7 +95,6 @@ export default function ProfilePage() {
           email: u.email || '',
           bio: u.bio || '',
           location: u.location || '',
-          website: u.socialLinks?.website || '',
           avatar: u.avatar || '',
           coverImage: u.coverImage || '',
           seoTitle: u.settings?.seoTitle || '',
@@ -181,7 +178,6 @@ export default function ProfilePage() {
         location: formData.location,
         avatar: formData.avatar,
         coverImage: formData.coverImage,
-        socialLinks: { website: formData.website },
         settings: {
           seoTitle: formData.seoTitle,
           seoDescription: formData.seoDescription,
@@ -414,20 +410,6 @@ export default function ProfilePage() {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-xs font-medium text-text-muted mb-1.5">Website</label>
-                  <div className="relative">
-                    <Globe className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={formData.website}
-                      onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-                      placeholder="https://yourwebsite.com"
-                      className="w-full pl-10 pr-4 py-2.5 bg-bg-primary/70 border border-border-subtle rounded-xl text-sm text-white placeholder-slate-500 outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
-                </div>
-
-                <div className="sm:col-span-2">
                   <div className="flex justify-between mb-1.5">
                     <label className="text-xs font-medium text-text-muted">Bio</label>
                     <span className="text-xs text-slate-500">{formData.bio.length}/300</span>
@@ -579,13 +561,6 @@ export default function ProfilePage() {
                 )}
 
                 <div className="pt-3 space-y-2.5">
-                  {formData.website && (
-                    <div
-                      className={`py-2.5 px-4 ${getButtonClasses(profileTheme.buttonStyle, profileTheme.bgStyle)} text-xs font-semibold truncate transition-all duration-200`}
-                    >
-                      Website
-                    </div>
-                  )}
                   <div
                     className={`py-2.5 px-4 ${getButtonClasses(profileTheme.buttonStyle, profileTheme.bgStyle)} text-xs font-medium opacity-85 transition-all duration-200`}
                   >
